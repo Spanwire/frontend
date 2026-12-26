@@ -62,6 +62,7 @@ export const EN_AGENTS_PAGE = {
   notBound: "Not bound to a session",
   boundTo: "{session} on {station}",
   unbind: "Unbind",
+  unbindConfirm: "Messages to it no longer wake the session.",
   unbound: "Unbound.",
   newToken: "New token",
   newTokenConfirm: "The old token stops at once.",

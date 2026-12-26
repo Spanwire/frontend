@@ -67,6 +67,7 @@ export const DE_AGENTS_PAGE: Copy["agentsPage"] = {
   notBound: "An keine Sitzung gebunden",
   boundTo: "{session} auf {station}",
   unbind: "Lösen",
+  unbindConfirm: "Nachrichten an ihn wecken die Sitzung dann nicht mehr.",
   unbound: "Gelöst.",
   newToken: "Neues Token",
   newTokenConfirm: "Das alte Token gilt sofort nicht mehr.",
