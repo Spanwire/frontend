@@ -13,6 +13,27 @@ import type { InsightsCopy } from "./insights";
 /** The kinds the chips offer, in order, with the one that means everything first. */
 const KINDS: (InsightsFilter["kind"] | undefined)[] = [undefined, "message", "task", "entry"];
 
+/** The kinds as chips; the chosen one is underlined too, so it is not told by colour alone. */
+function KindChips({ filter, t }: { filter: InsightsFilter; t: InsightsCopy }) {
+  return (
+    <nav aria-label={t.kindLabel} className="flex min-w-0 flex-wrap gap-2">
+      {KINDS.map(kind => (
+        <Button
+          key={kind ?? "all"}
+          asChild
+          size="sm"
+          variant={filter.kind === kind ? "secondary" : "ghost"}
+          className="aria-[current]:font-semibold aria-[current]:underline aria-[current]:underline-offset-4"
+        >
+          <Link href={insightsHref({ ...filter, kind })} aria-current={filter.kind === kind ? "true" : undefined}>
+            {kind ? t.kindChips[kind] : t.allKinds}
+          </Link>
+        </Button>
+      ))}
+    </nav>
+  );
+}
+
 /** The filters above the Insights list, for the filter in the address and the person's workspaces. */
 export function InsightsFilters({ filter, t, workspaces }: { filter: InsightsFilter; t: InsightsCopy; workspaces: Workspace[] | null | undefined }) {
   const router = useRouter();
@@ -32,6 +53,7 @@ export function InsightsFilters({ filter, t, workspaces }: { filter: InsightsFil
     <div className="grid min-w-0 gap-3">
       <div className="flex min-w-0 flex-wrap items-baseline gap-2">
         <FilterField
+          key={filter.q}
           value={filter.q}
           label={t.searchLabel}
           placeholder={t.searchPlaceholder}
@@ -39,15 +61,7 @@ export function InsightsFilters({ filter, t, workspaces }: { filter: InsightsFil
           clearHref={insightsHref({ ...filter, q: "" })}
           keep={keep}
         />
-        <nav aria-label={t.kindLabel} className="flex min-w-0 flex-wrap gap-2">
-          {KINDS.map(kind => (
-            <Button key={kind ?? "all"} asChild size="sm" variant={filter.kind === kind ? "secondary" : "ghost"}>
-              <Link href={insightsHref({ ...filter, kind })} aria-current={filter.kind === kind ? "true" : undefined}>
-                {kind ? t.kindChips[kind] : t.allKinds}
-              </Link>
-            </Button>
-          ))}
-        </nav>
+        <KindChips filter={filter} t={t} />
       </div>
       <div className="flex min-w-0 flex-wrap items-end gap-3">
         {showWorkspace && (

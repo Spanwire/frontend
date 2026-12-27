@@ -2,13 +2,13 @@
 // Pure, so the address round-trips and the time spans can be tested without a page.
 import type { Insight } from "@/client/types";
 
-/** The filters in the address: the words, and each of the rest left out when it means everything. */
-export type InsightsFilter = { q: string; kind?: Insight["kind"]; workspace?: string; span?: "night" | "day" | "week" };
-
-const KINDS: readonly Insight["kind"][] = ["message", "task", "entry"];
-
 /** The spans the address knows: a night, the last day, or the last week. */
 export type InsightsSpan = "night" | "day" | "week";
+
+/** The filters in the address: the words, and each of the rest left out when it means everything. */
+export type InsightsFilter = { q: string; kind?: Insight["kind"]; workspace?: string; span?: InsightsSpan };
+
+const KINDS: readonly Insight["kind"][] = ["message", "task", "entry"];
 
 const SPANS: readonly InsightsSpan[] = ["night", "day", "week"];
 

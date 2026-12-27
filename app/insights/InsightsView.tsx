@@ -16,9 +16,10 @@ import { AppShell } from "@/components/shell/Shell";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { STATE_LOOK } from "@/app/tasks/TaskCard";
+import { useWorkspaces } from "@/app/tasks/tasks";
 import { InsightsFilters } from "./InsightsFilters";
 import { filterOf, hasInsightsFilter, insightsHref } from "./filter";
-import { byDay, peopleOf, useInsights, useInsightsWorkspaces, type DayGroup, type InsightsCopy } from "./insights";
+import { byDay, peopleOf, useInsights, type Added, type DayGroup, type InsightsCopy, type Shown } from "./insights";
 
 type RowProps = { item: Insight; t: InsightsCopy; states: Copy["tasks"]["states"]; when: (at: string) => string };
 
@@ -96,12 +97,20 @@ function DayGroup({
   );
 }
 
+/** What the newest of the two announcements says: the count after a filter change, none included, or how many Show more added. */
+export function heardText(t: InsightsCopy, shown: Shown | null, added: Added | null): string {
+  if (shown && (!added || shown.at > added.at)) {
+    return fill(shown.more ? t.shownMore : t.shown, { n: shown.count });
+  }
+  return added ? fill(t.added, { n: added.count }) : "";
+}
+
 /** The Insights list: the states the hub can leave it in, the days, and Show more for the next page, with the filters above it. */
 function InsightsBody({ t, states }: { t: InsightsCopy; states: Copy["tasks"]["states"] }) {
   const params = useSearchParams();
   const filter = useMemo(() => filterOf(params), [params]);
   const s = useInsights(filter);
-  const workspaces = useInsightsWorkspaces();
+  const workspaces = useWorkspaces();
   const display = useDisplaySettings();
   const timeZone = display?.timeZone ?? "UTC";
   const lang = display?.lang ?? "en";
@@ -129,8 +138,11 @@ function InsightsBody({ t, states }: { t: InsightsCopy; states: Copy["tasks"]["s
 
   return (
     <div className="grid min-w-0 gap-5">
-      <InsightsFilters key={filter.q} filter={filter} t={t} workspaces={workspaces} />
+      <InsightsFilters filter={filter} t={t} workspaces={workspaces} />
       <InsightsContent s={s} filter={filter} t={t} states={states} timeZone={timeZone} lang={lang} when={when} groups={groups} showMoreRef={showMoreRef} />
+      <output aria-live="polite" className="sr-only">
+        {heardText(t, s.shown, s.lastAdded)}
+      </output>
     </div>
   );
 }
@@ -157,14 +169,6 @@ function InsightsContent({
   groups: DayGroup[];
   showMoreRef: RefObject<HTMLButtonElement | null>;
 }) {
-  /** What the newest of the two announcements says: the count after a filter change, or how many Show more added. */
-  const heardText = (() => {
-    if (s.shown && (!s.lastAdded || s.shown.at > s.lastAdded.at)) {
-      return s.shown.more ? fill(t.shownMore, { n: s.shown.count }) : fill(t.shown, { n: s.shown.count });
-    }
-    return s.lastAdded ? fill(t.added, { n: s.lastAdded.count }) : "";
-  })();
-
   if (s.status === "loading") {
     return <output className="text-sm text-muted-foreground">{t.loading}</output>;
   }
@@ -183,7 +187,9 @@ function InsightsContent({
   if (s.status === "noWorkspace") {
     return (
       <div className="grid gap-2">
-        <p className="text-sm text-muted-foreground">{t.noWorkspace}</p>
+        <p role="alert" className="text-sm text-muted-foreground">
+          {t.noWorkspace}
+        </p>
         <Button asChild variant="ghost" size="sm" className="w-fit">
           <Link href={insightsHref({ ...filter, workspace: undefined })}>{t.showAllWorkspaces}</Link>
         </Button>
@@ -202,12 +208,10 @@ function InsightsContent({
       <p className="text-sm text-muted-foreground">{t.empty}</p>
     );
   }
-  return (
-    <InsightsList s={s} t={t} states={states} timeZone={timeZone} lang={lang} when={when} groups={groups} heardText={heardText} showMoreRef={showMoreRef} />
-  );
+  return <InsightsList s={s} t={t} states={states} timeZone={timeZone} lang={lang} when={when} groups={groups} showMoreRef={showMoreRef} />;
 }
 
-/** The day groups, Show more and the live announcement. */
+/** The day groups and Show more. */
 function InsightsList({
   s,
   t,
@@ -216,7 +220,6 @@ function InsightsList({
   lang,
   when,
   groups,
-  heardText,
   showMoreRef,
 }: {
   s: ReturnType<typeof useInsights>;
@@ -226,7 +229,6 @@ function InsightsList({
   lang: string;
   when: (at: string) => string;
   groups: DayGroup[];
-  heardText: string;
   showMoreRef: RefObject<HTMLButtonElement | null>;
 }) {
   return (
@@ -244,9 +246,6 @@ function InsightsList({
           {t.showMore}
         </Button>
       )}
-      <output aria-live="polite" className="sr-only">
-        {heardText}
-      </output>
     </div>
   );
 }

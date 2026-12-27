@@ -19,6 +19,7 @@ vi.mock("@/client/navigation", () => {
 });
 
 const { InsightsFilters } = await import("@/app/insights/InsightsFilters");
+const { heardText } = await import("@/app/insights/InsightsView");
 
 const EN = copyFor("en");
 const BERLIN = "Europe/Berlin";
@@ -150,6 +151,25 @@ describe("the rendered filters", () => {
     expect(html).toContain(">Home<");
     expect(html).toContain(">Shop<");
     expect(html).toContain(EN.insights.allWorkspaces);
+  });
+});
+
+describe("heardText", () => {
+  const t = EN.insights;
+
+  it("says nothing before anything changed", () => {
+    expect(heardText(t, null, null)).toBe("");
+  });
+
+  it("says the count after a filter change, also when nothing matches or there is more", () => {
+    expect(heardText(t, { count: 0, more: false, at: 1 }, null)).toBe("0 shown.");
+    expect(heardText(t, { count: 50, more: true, at: 1 }, null)).toBe("More than 50 shown.");
+  });
+
+  it("says the newer of a filter change and Show more", () => {
+    const added = { count: 7, firstId: "m1", at: 2 };
+    expect(heardText(t, { count: 50, more: true, at: 1 }, added)).toBe(t.added.replace("{n}", "7"));
+    expect(heardText(t, { count: 3, more: false, at: 3 }, added)).toBe("3 shown.");
   });
 });
 

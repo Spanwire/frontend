@@ -5,15 +5,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useDisplaySettings } from "next-app-kit-ui";
 import { call } from "@/client/hub";
-import type { Insight, Workspace } from "@/client/types";
+import type { Insight } from "@/client/types";
 import type { Copy } from "@/components/copy";
 import { dateKey } from "@/components/dates";
-import { askUntilKnown } from "@/components/shell/has-tasks";
-import { readWorkspaces } from "@/app/tasks/tasks";
 import { insightsHref, latestOnly, queryOf, type InsightsFilter } from "./filter";
-
-export { filterOf, hasInsightsFilter, insightsHref, latestOnly, queryOf, spanOf } from "./filter";
-export type { InsightsFilter, InsightsSpan } from "./filter";
 
 /** The Insights copy, as the view reads it. */
 export type InsightsCopy = Copy["insights"];
@@ -67,13 +62,6 @@ export async function askPage(query: InsightsQuery = {}, after?: string): Promis
     return { status: "noWorkspace" };
   }
   return { status: r?.status === 404 ? "unavailable" : "unreachable" };
-}
-
-/** The person's workspaces: undefined while asked, null while the hub doesn't answer them (asked again every 10 seconds). */
-export function useInsightsWorkspaces(): Workspace[] | null | undefined {
-  const [workspaces, setWorkspaces] = useState<Workspace[] | null | undefined>(undefined);
-  useEffect(() => askUntilKnown(readWorkspaces, setWorkspaces), []);
-  return workspaces;
 }
 
 /** How many a filter change left shown, and whether there is a next page, so the view can announce the count. */
