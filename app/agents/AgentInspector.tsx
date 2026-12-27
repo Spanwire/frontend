@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { AgentCalls } from "./AgentCalls";
 import { AgentGrants } from "./AgentGrants";
+import { BindSession } from "./BindSession";
 import type { AgentForms } from "./agents";
 
 /** How an agent stands by its last call. */
@@ -51,7 +52,7 @@ function AgentHead({ a, status, t }: { a: MyAgent; status: Status; t: Copy }) {
   );
 }
 
-/** The agent's token prefix, last call and session; unbinding the session, and why waking it was refused, if it was. */
+/** The agent's token prefix, last call and session; binding or unbinding a session, and why waking it was refused, if it was. */
 function SessionFacts({ a, t, stamp, f }: { a: MyAgent; t: Copy; stamp: Stamp; f: Fields }) {
   const p = t.agentsPage;
   const trouble = a.wakeTrouble ?? null;
@@ -65,6 +66,12 @@ function SessionFacts({ a, t, stamp, f }: { a: MyAgent; t: Copy; stamp: Stamp; f
         <dt className="text-faint">{p.session}</dt>
         <dd>{a.session ? fill(p.boundTo, { session: a.session.sessionId.slice(0, 8), station: a.session.station }) : p.notBound}</dd>
       </dl>
+      {!a.session && (
+        <BindSession key={a.id} action={f.forms.bind} t={t}>
+          {f.id}
+          {f.done(p.bound)}
+        </BindSession>
+      )}
       {a.session && (
         <ActionForm action={f.forms.unbind} submit={p.unbind} confirm={p.unbindConfirm} failed={t.failed} cancel={p.cancel} danger>
           {f.id}

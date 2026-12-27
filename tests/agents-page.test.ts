@@ -57,7 +57,7 @@ describe("the Agents page's view", () => {
 
 describe("the Agents page's forms", () => {
   it("go to the hub for one agent and read the page again", async () => {
-    const asked = hub([200, { agentId: "a1", token: "sw_new" }], [200, { revoked: true }], [200, {}], [201, {}], [200, {}], [200, {}]);
+    const asked = hub([200, { agentId: "a1", token: "sw_new" }], [200, { revoked: true }], [200, {}], [201, {}], [200, {}], [200, {}], [200, {}]);
     const after = vi.fn();
     const f = agentForms(T, after);
     expect(await f.newToken(null, form({ agentId: "a1" }))).toEqual({ ok: true, secret: "sw_new" });
@@ -66,6 +66,7 @@ describe("the Agents page's forms", () => {
     await f.join(null, form({ agentId: "a1", workspaceId: "w2" }));
     await f.leave(null, form({ agentId: "a1", workspaceId: "w1" }));
     await f.unbind(null, form({ agentId: "a1" }));
+    await f.bind(null, form({ agentId: "a1", session: "st1 s1" }));
     expect(asked).toEqual([
       ["POST", "/api/v1/agents/a1/token", undefined],
       ["DELETE", "/api/v1/agents/a1/token", undefined],
@@ -73,8 +74,9 @@ describe("the Agents page's forms", () => {
       ["POST", "/api/v1/workspaces/w2/agents", { agent: "a1" }],
       ["DELETE", "/api/v1/workspaces/w1/agents/a1", undefined],
       ["DELETE", "/api/v1/agents/a1/session", undefined],
+      ["PUT", "/api/v1/agents/a1/session", { session: "s1", station: "st1" }],
     ]);
-    expect(after).toHaveBeenCalledTimes(6);
+    expect(after).toHaveBeenCalledTimes(7);
   });
 
   it("make an agent with its token shown once, or say why not, and remember a sort", async () => {
