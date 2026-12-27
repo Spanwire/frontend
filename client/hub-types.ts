@@ -3739,6 +3739,15 @@ export type ListTasksOk = {
       title: string;
       labelled_by: string;
     } | null;
+    origin: {
+      task: {
+        id: string;
+        path: string;
+      } | null;
+      message: string | null;
+      link: string | null;
+    } | null;
+    pull_requests: string[] | null;
     path: string;
     url: string;
   }[];
@@ -3835,6 +3844,15 @@ export type PostTaskOk = {
     title: string;
     labelled_by: string;
   } | null;
+  origin: {
+    task: {
+      id: string;
+      path: string;
+    } | null;
+    message: string | null;
+    link: string | null;
+  } | null;
+  pull_requests: string[] | null;
   path: string;
   url: string;
 };
@@ -3860,6 +3878,14 @@ export type PostTaskBody = {
    * The one station the task must run on, by name or id from list_stations; only a person names one. Left out: any that fits.
    */
   station?: string;
+  /**
+   * The id of the message this task comes out of. You must be able to read that message, or the post is refused as not found. The task you are working on is added by Spanwire itself.
+   */
+  from_message?: string;
+  /**
+   * One https address, at most 500 characters, the link this task comes out of (an issue, for example). A plain link, nothing more.
+   */
+  from_link?: string;
 };
 /** One task, whole: its full text and result */
 export type GetTaskOk = {
@@ -3926,6 +3952,15 @@ export type GetTaskOk = {
     title: string;
     labelled_by: string;
   } | null;
+  origin: {
+    task: {
+      id: string;
+      path: string;
+    } | null;
+    message: string | null;
+    link: string | null;
+  } | null;
+  pull_requests: string[] | null;
   path: string;
   url: string;
 };
@@ -3994,6 +4029,15 @@ export type ClaimTaskOk = {
     title: string;
     labelled_by: string;
   } | null;
+  origin: {
+    task: {
+      id: string;
+      path: string;
+    } | null;
+    message: string | null;
+    link: string | null;
+  } | null;
+  pull_requests: string[] | null;
   path: string;
   url: string;
 };
@@ -4062,6 +4106,15 @@ export type CompleteTaskOk = {
     title: string;
     labelled_by: string;
   } | null;
+  origin: {
+    task: {
+      id: string;
+      path: string;
+    } | null;
+    message: string | null;
+    link: string | null;
+  } | null;
+  pull_requests: string[] | null;
   path: string;
   url: string;
 };
@@ -4075,6 +4128,13 @@ export type CompleteTaskBody = {
    * What you did and where it is (a pull request, a file, the answer), for whoever posted the task.
    */
   result: string;
+  /**
+   * The pull requests you made for this task, 1 to 5 https addresses, each at most 500 characters: only for complete_task, and only ones you made for this task, not ones you only read.
+   *
+   * @minItems 1
+   * @maxItems 5
+   */
+  pull_requests?: [string] | [string, string] | [string, string, string] | [string, string, string, string] | [string, string, string, string, string];
 };
 /** Finish a task you hold as failed, with why */
 export type FailTaskOk = {
@@ -4141,6 +4201,15 @@ export type FailTaskOk = {
     title: string;
     labelled_by: string;
   } | null;
+  origin: {
+    task: {
+      id: string;
+      path: string;
+    } | null;
+    message: string | null;
+    link: string | null;
+  } | null;
+  pull_requests: string[] | null;
   path: string;
   url: string;
 };
@@ -4220,6 +4289,15 @@ export type ReleaseTaskOk = {
     title: string;
     labelled_by: string;
   } | null;
+  origin: {
+    task: {
+      id: string;
+      path: string;
+    } | null;
+    message: string | null;
+    link: string | null;
+  } | null;
+  pull_requests: string[] | null;
   path: string;
   url: string;
 };
@@ -4295,6 +4373,15 @@ export type CancelTaskOk = {
     title: string;
     labelled_by: string;
   } | null;
+  origin: {
+    task: {
+      id: string;
+      path: string;
+    } | null;
+    message: string | null;
+    link: string | null;
+  } | null;
+  pull_requests: string[] | null;
   path: string;
   url: string;
 };
@@ -4363,6 +4450,15 @@ export type FinishTaskOk = {
     title: string;
     labelled_by: string;
   } | null;
+  origin: {
+    task: {
+      id: string;
+      path: string;
+    } | null;
+    message: string | null;
+    link: string | null;
+  } | null;
+  pull_requests: string[] | null;
   path: string;
   url: string;
 };
@@ -4765,6 +4861,88 @@ export type ListTimelineQuery = {
    * Words an item contains (full-text, any order).
    */
   words?: string;
+  /**
+   * The next of the page before.
+   */
+  after?: string;
+  /**
+   * How many items to return (1-100, default 50).
+   */
+  limit?: number;
+};
+/** Search messages, tasks and journal entries in one list, each thing once */
+export type SearchEverythingOk = {
+  items: {
+    kind: "message" | "task" | "entry";
+    id: string;
+    /**
+     * An ISO 8601 time
+     */
+    time: string;
+    workspace: {
+      id: string;
+      name: string;
+    } | null;
+    agent: {
+      id: string | null;
+      name: string;
+      person: string | null;
+    } | null;
+    /**
+     * A message's recipients; empty otherwise
+     */
+    to: {
+      id: string;
+      name: string | null;
+      person: string | null;
+    }[];
+    what: string;
+    what_cut: boolean;
+    why: string | null;
+    against: string | null;
+    /**
+     * A task's state, always; null for a message or an entry
+     */
+    state: string | null;
+    result: string | null;
+    result_cut: boolean;
+    /**
+     * When a task ended; null until then
+     */
+    ended: string | null;
+    path: string | null;
+  }[];
+  /**
+   * Pass as after for the next page; null when there is none
+   */
+  next: string | null;
+};
+/** What searchEverything takes in its query. */
+export type SearchEverythingQuery = {
+  /**
+   * Words an item contains (full-text, any order).
+   */
+  words?: string;
+  /**
+   * A workspace's name or id from list_workspaces. Leave it out unless an error asks for it.
+   */
+  workspace?: string;
+  /**
+   * Only items of this kind; left out, all three.
+   */
+  kind?: "message" | "task" | "entry";
+  /**
+   * Only what happened at or after this time (ISO 8601).
+   */
+  since?: string;
+  /**
+   * Only what happened before this time (ISO 8601).
+   */
+  until?: string;
+  /**
+   * "newest" (the default) or "oldest".
+   */
+  order?: "newest" | "oldest";
   /**
    * The next of the page before.
    */
@@ -5211,6 +5389,7 @@ export type Operations = {
   addJournalEntry: { method: "POST"; path: "/journal"; params: never; query: never; body: AddJournalEntryBody; ok: AddJournalEntryOk };
   getJournalEntry: { method: "GET"; path: "/journal/{entry}"; params: "entry"; query: never; body: never; ok: GetJournalEntryOk };
   listTimeline: { method: "GET"; path: "/timeline"; params: never; query: ListTimelineQuery; body: never; ok: ListTimelineOk };
+  searchEverything: { method: "GET"; path: "/search"; params: never; query: SearchEverythingQuery; body: never; ok: SearchEverythingOk };
   listSetUpKeys: { method: "GET"; path: "/set-up-keys"; params: never; query: never; body: never; ok: ListSetUpKeysOk };
   createSetUpKey: { method: "POST"; path: "/set-up-keys"; params: never; query: never; body: CreateSetUpKeyBody; ok: CreateSetUpKeyOk };
   revokeSetUpKey: { method: "DELETE"; path: "/set-up-keys/{setUpKey}"; params: "setUpKey"; query: never; body: never; ok: RevokeSetUpKeyOk };
@@ -5359,6 +5538,7 @@ export const OPERATIONS = {
   addJournalEntry: { method: "POST", path: "/journal" },
   getJournalEntry: { method: "GET", path: "/journal/{entry}" },
   listTimeline: { method: "GET", path: "/timeline" },
+  searchEverything: { method: "GET", path: "/search" },
   listSetUpKeys: { method: "GET", path: "/set-up-keys" },
   createSetUpKey: { method: "POST", path: "/set-up-keys" },
   revokeSetUpKey: { method: "DELETE", path: "/set-up-keys/{setUpKey}" },
@@ -6023,6 +6203,15 @@ export type LiveTasksTasks = {
       title: string;
       labelled_by: string;
     } | null;
+    origin: {
+      task: {
+        id: string;
+        path: string;
+      } | null;
+      message: string | null;
+      link: string | null;
+    } | null;
+    pull_requests: string[] | null;
     path: string;
   }[];
   counts: {
