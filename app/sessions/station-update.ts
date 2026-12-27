@@ -2,6 +2,8 @@
 // one station after the other, since two stations of one machine share a package manager and would block each other. No React in here; the
 // hooks are in useStationUpdates.ts.
 import type { StationView } from "@/client/types";
+import { fill } from "@/components/fill";
+import type { SessionsCopy } from "./copy";
 import type { Done } from "./run-as";
 
 /** Why a station isn't asked to update itself now. */
@@ -114,4 +116,12 @@ export function readFrom(givesUpAt: string, read: () => void): () => void {
   };
   timer = setTimeout(again, Math.max(0, Date.parse(givesUpAt) - Date.now()) + READ_AFTER_MS);
   return () => clearTimeout(timer);
+}
+
+/** What looking for a new release came to, for the person: whether it worked, and the sentence that says so. */
+export function releaseFound(r: { latest: string | null; error: string | null }, t: SessionsCopy): { ok: boolean; text: string } {
+  if (r.error) {
+    return { ok: false, text: t.checkFailed };
+  }
+  return { ok: true, text: r.latest ? fill(t.checkedLatest, { version: r.latest }) : t.checkedNone };
 }

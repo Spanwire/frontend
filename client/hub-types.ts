@@ -2252,6 +2252,21 @@ export type UpdateStationOk = {
    */
   givesUpAt: string;
 };
+/** Look for the latest station release now, instead of at most every six hours */
+export type CheckStationReleaseOk = {
+  /**
+   * The latest station release Spanwire knows, as three numbers; null when it knows none
+   */
+  latest: string | null;
+  /**
+   * When Spanwire last read it; null when it never could
+   */
+  checkedAt: string | null;
+  /**
+   * Why it couldn't be read now; latest is then what Spanwire knew before
+   */
+  error: string | null;
+};
 /** The sessions on your stations, what needs you first */
 export type ListSessionsOk = {
   stations: {
@@ -5071,6 +5086,7 @@ export type Operations = {
   refreshStation: { method: "POST"; path: "/stations/{station}/refresh"; params: "station"; query: never; body: never; ok: RefreshStationOk };
   wakeStation: { method: "POST"; path: "/stations/{station}/wake"; params: "station"; query: never; body: never; ok: WakeStationOk };
   updateStation: { method: "POST"; path: "/stations/{station}/update"; params: "station"; query: never; body: never; ok: UpdateStationOk };
+  checkStationRelease: { method: "POST"; path: "/station-release/check"; params: never; query: never; body: never; ok: CheckStationReleaseOk };
   listSessions: { method: "GET"; path: "/sessions"; params: never; query: ListSessionsQuery; body: never; ok: ListSessionsOk };
   startSession: { method: "POST"; path: "/sessions"; params: never; query: never; body: StartSessionBody; ok: StartSessionOk };
   stopSession: { method: "POST"; path: "/sessions/{session}/stop"; params: "session"; query: never; body: StopSessionBody; ok: StopSessionOk };
@@ -5253,6 +5269,7 @@ export const OPERATIONS = {
   refreshStation: { method: "POST", path: "/stations/{station}/refresh" },
   wakeStation: { method: "POST", path: "/stations/{station}/wake" },
   updateStation: { method: "POST", path: "/stations/{station}/update" },
+  checkStationRelease: { method: "POST", path: "/station-release/check" },
   listSessions: { method: "GET", path: "/sessions" },
   startSession: { method: "POST", path: "/sessions" },
   stopSession: { method: "POST", path: "/sessions/{session}/stop" },

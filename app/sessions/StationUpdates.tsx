@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { SessionsCopy } from "./copy";
 import { canUpdate, isUpdating } from "./station-update";
-import { useReadAtGiveUp, useStationUpdate, useUpdateAll } from "./useStationUpdates";
+import { useReadAtGiveUp, useReleaseCheck, useStationUpdate, useUpdateAll } from "./useStationUpdates";
 
 type Of = { s: StationView; t: SessionsCopy };
 
@@ -64,30 +64,46 @@ export function UpdateButton({ s, t }: Of) {
   );
 }
 
-/** Update all, once two stations can be asked, and which one it is at. */
+/** Update all, once two stations can be asked, and which one it is at; nothing before that. */
 function UpdateAll({ stations, t }: { stations: StationView[]; t: SessionsCopy }) {
   const { count, turn, start } = useUpdateAll(stations, t);
   if (!turn && count < 2) {
     return null;
   }
   return (
-    <div className="flex flex-wrap items-baseline gap-x-3 gap-y-2">
+    <>
       <Button type="button" size="sm" variant="secondary" disabled={turn !== null} onClick={start}>
         <Icon icon={ACTION_ICONS.refresh} />
         {fill(t.updateAll, { n: turn?.total ?? count })}
       </Button>
       {turn && <span className="text-sm text-muted-foreground">{fill(t.updateAllTurn, turn)}</span>}
-    </div>
+    </>
   );
 }
 
-/** What stands above the stations: Update all on the page of every station, and, for a screen reader, which ones are being updated. */
+/** The button that has the hub look for a new release now (Spanwire #547). */
+function CheckNow({ read, t }: { read: () => void; t: SessionsCopy }) {
+  const { pending, check } = useReleaseCheck(read, t);
+  return (
+    <Button type="button" size="sm" variant="secondary" disabled={pending} onClick={check}>
+      <Icon icon={ACTION_ICONS.search} />
+      {t.checkNow}
+    </Button>
+  );
+}
+
+/** What stands above the stations: Update all and the look for a new version on the page of every station, and, for a screen reader, which ones are being updated. */
 export function StationUpdates({ stations, read, all = false, t }: { stations: StationView[]; read: () => void; all?: boolean; t: SessionsCopy }) {
   useReadAtGiveUp(stations, read);
   const names = stations.filter(isUpdating).map(s => s.name);
   return (
     <>
-      {all && <UpdateAll stations={stations} t={t} />}
+      {all && stations.length > 0 && (
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-2">
+          <UpdateAll stations={stations} t={t} />
+          <CheckNow read={read} t={t} />
+        </div>
+      )}
       <output aria-live="polite" className="sr-only">
         {names.length > 0 && fill(t.updatingNamed, { names: names.join(", ") })}
       </output>

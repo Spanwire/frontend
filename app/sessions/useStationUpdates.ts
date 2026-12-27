@@ -4,9 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import type { StationView } from "@/client/types";
 import { fill } from "@/components/fill";
 import { useToast } from "@/components/shell/Toasts";
-import { update } from "./actions";
+import { checkRelease, update } from "./actions";
 import type { SessionsCopy } from "./copy";
-import { canUpdate, nextGiveUp, readFrom, updateEach, watchedList } from "./station-update";
+import { canUpdate, nextGiveUp, readFrom, releaseFound, updateEach, watchedList } from "./station-update";
 
 /** Says that a station refused to be updated, and why. */
 function useSayRefused(t: SessionsCopy) {
@@ -63,4 +63,23 @@ export function useReadAtGiveUp(stations: StationView[], read: () => void) {
     latest.current = read;
   }, [read]);
   useEffect(() => (at ? readFrom(at, () => latest.current()) : undefined), [at]);
+}
+
+/** The button that looks for a new release: asks the hub, says what it found, and reads the list, which shows who is behind now. */
+export function useReleaseCheck(read: () => void, t: SessionsCopy) {
+  const say = useToast();
+  const [pending, setPending] = useState(false);
+  async function check() {
+    setPending(true);
+    const r = await checkRelease();
+    setPending(false);
+    if (!r.ok) {
+      say(false, r.error);
+      return;
+    }
+    const found = releaseFound(r.value, t);
+    say(found.ok, found.text);
+    read();
+  }
+  return { pending, check };
 }

@@ -5,8 +5,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { DisplaySettings } from "next-app-kit-ui";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { StationView } from "@/client/types";
-import { update as askUpdate } from "@/app/sessions/actions";
-import type { Blocked } from "@/app/sessions/station-update";
+import { checkRelease, update as askUpdate } from "@/app/sessions/actions";
+import { releaseFound, type Blocked } from "@/app/sessions/station-update";
 import { StationUpdates, StatusBadge, UpdateBadge, UpdateButton } from "@/app/sessions/StationUpdates";
 import { UpdateNotice } from "@/app/sessions/UpdateNotice";
 import { copyFor } from "@/components/copy";
@@ -68,6 +68,7 @@ describe("a station in the table (#67)", () => {
 
 describe("above the stations (#67)", () => {
   const above = (stations: StationView[], all = true) => renderToStaticMarkup(createElement(StationUpdates, { stations, read: () => {}, all, t: EN }));
+  const checkNowText = "Check for a new version";
 
   it("offers Update all from two stations on, counting only those that can be asked", () => {
     const offline = updatable("s3", { blocked: "offline" });
@@ -79,6 +80,27 @@ describe("above the stations (#67)", () => {
   it("tells a screen reader politely which stations are being updated", () => {
     expect(above([updatable("s1", asked("running")), updatable("s2")])).toMatch(/<output aria-live="polite"[^>]*>Updating s1…<\/output>/);
     expect(above([updatable("s1")])).toMatch(/<output aria-live="polite"[^>]*><\/output>/);
+  });
+
+  it("offers to look for a new version on the page of every station, once there is one", () => {
+    expect(above([updatable("s1")])).toContain(checkNowText);
+    expect(above([updatable("s1")], false)).not.toContain(checkNowText);
+    expect(above([])).not.toContain(checkNowText);
+  });
+
+  it("says what looking for a new version came to, in both languages", () => {
+    expect(releaseFound({ latest: "0.25.0", error: null }, EN)).toEqual({ ok: true, text: "The latest station version is 0.25.0." });
+    expect(releaseFound({ latest: "0.25.0", error: null }, DE)).toEqual({ ok: true, text: "Die neueste Version der Station ist 0.25.0." });
+    expect(releaseFound({ latest: null, error: null }, EN)).toEqual({ ok: true, text: "Spanwire knows no station version yet." });
+    expect(releaseFound({ latest: "0.25.0", error: "GitHub didn't answer" }, EN)).toEqual({ ok: false, text: EN.checkFailed });
+  });
+
+  it("asks the hub to look", async () => {
+    const asked = hub([200, { latest: "0.25.0", checkedAt: "2026-12-27T10:00:00.000Z", error: null }]);
+    expect(await checkRelease()).toMatchObject({ ok: true, value: { latest: "0.25.0" } });
+    expect(asked).toHaveLength(1);
+    expect(asked[0]?.[0]).toBe("POST");
+    expect(asked[0]?.[1]).toContain("/station-release/check");
   });
 });
 
