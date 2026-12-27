@@ -25,8 +25,8 @@ export function filterOf(params: URLSearchParams): InsightsFilter {
   };
 }
 
-/** The page's address for a filter, in the order q, kind, workspace, span, empty values left out. */
-export function insightsHref(filter: InsightsFilter): string {
+/** The page's address for a filter and, with `id`, the chosen row, in the order q, kind, workspace, span, id, empty values left out. */
+export function insightsHref(filter: InsightsFilter, id?: string): string {
   const params = new URLSearchParams();
   if (filter.q) {
     params.set("q", filter.q);
@@ -39,6 +39,9 @@ export function insightsHref(filter: InsightsFilter): string {
   }
   if (filter.span) {
     params.set("span", filter.span);
+  }
+  if (id) {
+    params.set("id", id);
   }
   return params.size ? `/insights?${params}` : "/insights";
 }

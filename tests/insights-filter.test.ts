@@ -46,6 +46,7 @@ describe("filterOf and insightsHref", () => {
     }
     expect(insightsHref({ q: "x", kind: "task", workspace: "w1", span: "day" })).toBe("/insights?q=x&kind=task&workspace=w1&span=day");
     expect(insightsHref({ q: "" })).toBe("/insights");
+    expect(insightsHref({ q: "", workspace: "w1" }, "m1")).toBe("/insights?workspace=w1&id=m1");
   });
 
   it("counts an unknown kind and span as none, and leaves empty values out", () => {
