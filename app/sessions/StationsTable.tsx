@@ -17,7 +17,7 @@ import type { SessionsCopy } from "./copy";
 import { CARD, LINKED, since } from "./session-text";
 import { joinStations, startsOverDoor, startValueOf, type JoinedStation } from "./joined-stations";
 import { groupByMachine, pageOf, shortName, wholeOf } from "./station-groups";
-import { MachineHeading, PresenceBadge, reachable, StartLink, StationMenu, UsageBadge, type StationsProps } from "./StationParts";
+import { MachineHeading, PresenceBadge, reachable, SpeedBadges, StartLink, StationMenu, UsageBadge, type StationsProps } from "./StationParts";
 import { StationWake } from "./StationWake";
 import { StatusBadge, UpdateBadge, UpdateButton } from "./StationUpdates";
 
@@ -155,6 +155,7 @@ function NameCell({ j, now, t, machine = null, grouped = false }: { j: JoinedSta
         )}
         {j.hub && <PresenceBadge s={j.hub} t={t} />}
         {j.hub && <UsageBadge s={j.hub} now={now} t={t} />}
+        {j.hub && <SpeedBadges s={j.hub} now={now} t={t} />}
         {j.hub && <UpdateBadge s={j.hub} t={t} />}
         {j.hub && <UpdateButton s={j.hub} t={t} />}
         {j.door && (

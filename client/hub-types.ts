@@ -1047,6 +1047,10 @@ export type ListStationsOk = {
             ms: number | null;
             at: string;
           } | null;
+          speed: {
+            tokensPerSecond: number;
+            at: string;
+          } | null;
           room: {
             free: boolean;
             reason?: string;
@@ -1070,6 +1074,10 @@ export type ListStationsOk = {
           connectors: boolean;
           wait: {
             ms: number | null;
+            at: string;
+          } | null;
+          speed: {
+            tokensPerSecond: number;
             at: string;
           } | null;
           room: {
@@ -1311,6 +1319,10 @@ export type AddStationOk = {
             ms: number | null;
             at: string;
           } | null;
+          speed: {
+            tokensPerSecond: number;
+            at: string;
+          } | null;
           room: {
             free: boolean;
             reason?: string;
@@ -1334,6 +1346,10 @@ export type AddStationOk = {
           connectors: boolean;
           wait: {
             ms: number | null;
+            at: string;
+          } | null;
+          speed: {
+            tokensPerSecond: number;
             at: string;
           } | null;
           room: {
@@ -1633,6 +1649,10 @@ export type ApprovePairingOk = {
             ms: number | null;
             at: string;
           } | null;
+          speed: {
+            tokensPerSecond: number;
+            at: string;
+          } | null;
           room: {
             free: boolean;
             reason?: string;
@@ -1656,6 +1676,10 @@ export type ApprovePairingOk = {
           connectors: boolean;
           wait: {
             ms: number | null;
+            at: string;
+          } | null;
+          speed: {
+            tokensPerSecond: number;
             at: string;
           } | null;
           room: {
@@ -1980,6 +2004,10 @@ export type ReissueStationOk = {
             ms: number | null;
             at: string;
           } | null;
+          speed: {
+            tokensPerSecond: number;
+            at: string;
+          } | null;
           room: {
             free: boolean;
             reason?: string;
@@ -2003,6 +2031,10 @@ export type ReissueStationOk = {
           connectors: boolean;
           wait: {
             ms: number | null;
+            at: string;
+          } | null;
+          speed: {
+            tokensPerSecond: number;
             at: string;
           } | null;
           room: {
@@ -2381,6 +2413,10 @@ export type ListSessionsOk = {
             ms: number | null;
             at: string;
           } | null;
+          speed: {
+            tokensPerSecond: number;
+            at: string;
+          } | null;
           room: {
             free: boolean;
             reason?: string;
@@ -2404,6 +2440,10 @@ export type ListSessionsOk = {
           connectors: boolean;
           wait: {
             ms: number | null;
+            at: string;
+          } | null;
+          speed: {
+            tokensPerSecond: number;
             at: string;
           } | null;
           room: {
@@ -5442,6 +5482,10 @@ export type LiveSessionsSessions = {
             ms: number | null;
             at: string;
           } | null;
+          speed: {
+            tokensPerSecond: number;
+            at: string;
+          } | null;
           room: {
             free: boolean;
             reason?: string;
@@ -5465,6 +5509,10 @@ export type LiveSessionsSessions = {
           connectors: boolean;
           wait: {
             ms: number | null;
+            at: string;
+          } | null;
+          speed: {
+            tokensPerSecond: number;
             at: string;
           } | null;
           room: {

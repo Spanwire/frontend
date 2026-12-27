@@ -159,6 +159,23 @@ export function usageOf(s: StationView, now: number, t: SessionsCopy): UsageLine
   };
 }
 
+/** A station agent's model speed as its badge shows it (#91): the agent's id, the rounded number, and a fuller title. */
+export type SpeedLine = { id: string; text: string; title: string };
+
+/** How fast each of a station's agents' local models writes (#91), measured from its sessions' answers: one entry per agent that reports a
+ * speed, none for a station without a host, agents or speeds. */
+export function speedsOf(s: StationView, now: number, t: SessionsCopy): SpeedLine[] {
+  const out: SpeedLine[] = [];
+  for (const a of s.host?.agents ?? []) {
+    if (!a.speed) {
+      continue;
+    }
+    const n = Math.round(a.speed.tokensPerSecond);
+    out.push({ id: a.id, text: fill(t.modelSpeed, { n }), title: fill(t.modelSpeedTitle, { name: a.name, n, ago: since(now, a.speed.at, t) }) });
+  }
+  return out;
+}
+
 /** The station's detail column: it needs an update, what it runs (or for a presence-only one, how many sessions need you), or when it was
  * last seen. */
 export function stationDetail(s: StationView, now: number, t: SessionsCopy): string {

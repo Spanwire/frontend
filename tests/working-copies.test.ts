@@ -39,7 +39,18 @@ const HOST = {
   load: null,
   workingCopies: "keep",
   agents: [
-    { id: "claude-code", name: "Claude Code", model: null, modes: [], defaultMode: "auto", remoteControl: true, connectors: true, wait: null, room: null },
+    {
+      id: "claude-code",
+      name: "Claude Code",
+      model: null,
+      modes: [],
+      defaultMode: "auto",
+      remoteControl: true,
+      connectors: true,
+      wait: null,
+      speed: null,
+      room: null,
+    },
   ],
 } satisfies NonNullable<StationView["host"]>;
 

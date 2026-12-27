@@ -187,6 +187,7 @@ describe("an agent's room for another task (#490)", () => {
     remoteControl: false,
     connectors: false,
     wait: null,
+    speed: null,
     room: r,
   });
 

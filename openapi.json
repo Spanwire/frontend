@@ -7541,6 +7541,33 @@
                                             }
                                           ]
                                         },
+                                        "speed": {
+                                          "default": null,
+                                          "anyOf": [
+                                            {
+                                              "type": "object",
+                                              "properties": {
+                                                "tokensPerSecond": {
+                                                  "type": "number",
+                                                  "minimum": 0,
+                                                  "maximum": 100000
+                                                },
+                                                "at": {
+                                                  "type": "string",
+                                                  "maxLength": 40
+                                                }
+                                              },
+                                              "required": [
+                                                "tokensPerSecond",
+                                                "at"
+                                              ],
+                                              "additionalProperties": false
+                                            },
+                                            {
+                                              "type": "null"
+                                            }
+                                          ]
+                                        },
                                         "room": {
                                           "default": null,
                                           "anyOf": [
@@ -7592,6 +7619,7 @@
                                         "remoteControl",
                                         "connectors",
                                         "wait",
+                                        "speed",
                                         "room"
                                       ],
                                       "additionalProperties": false
@@ -8738,6 +8766,33 @@
                                           }
                                         ]
                                       },
+                                      "speed": {
+                                        "default": null,
+                                        "anyOf": [
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "tokensPerSecond": {
+                                                "type": "number",
+                                                "minimum": 0,
+                                                "maximum": 100000
+                                              },
+                                              "at": {
+                                                "type": "string",
+                                                "maxLength": 40
+                                              }
+                                            },
+                                            "required": [
+                                              "tokensPerSecond",
+                                              "at"
+                                            ],
+                                            "additionalProperties": false
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
                                       "room": {
                                         "default": null,
                                         "anyOf": [
@@ -8789,6 +8844,7 @@
                                       "remoteControl",
                                       "connectors",
                                       "wait",
+                                      "speed",
                                       "room"
                                     ],
                                     "additionalProperties": false
@@ -10087,6 +10143,33 @@
                                           }
                                         ]
                                       },
+                                      "speed": {
+                                        "default": null,
+                                        "anyOf": [
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "tokensPerSecond": {
+                                                "type": "number",
+                                                "minimum": 0,
+                                                "maximum": 100000
+                                              },
+                                              "at": {
+                                                "type": "string",
+                                                "maxLength": 40
+                                              }
+                                            },
+                                            "required": [
+                                              "tokensPerSecond",
+                                              "at"
+                                            ],
+                                            "additionalProperties": false
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
                                       "room": {
                                         "default": null,
                                         "anyOf": [
@@ -10138,6 +10221,7 @@
                                       "remoteControl",
                                       "connectors",
                                       "wait",
+                                      "speed",
                                       "room"
                                     ],
                                     "additionalProperties": false
@@ -11863,6 +11947,33 @@
                                           }
                                         ]
                                       },
+                                      "speed": {
+                                        "default": null,
+                                        "anyOf": [
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "tokensPerSecond": {
+                                                "type": "number",
+                                                "minimum": 0,
+                                                "maximum": 100000
+                                              },
+                                              "at": {
+                                                "type": "string",
+                                                "maxLength": 40
+                                              }
+                                            },
+                                            "required": [
+                                              "tokensPerSecond",
+                                              "at"
+                                            ],
+                                            "additionalProperties": false
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
                                       "room": {
                                         "default": null,
                                         "anyOf": [
@@ -11914,6 +12025,7 @@
                                       "remoteControl",
                                       "connectors",
                                       "wait",
+                                      "speed",
                                       "room"
                                     ],
                                     "additionalProperties": false
@@ -14009,6 +14121,33 @@
                                             }
                                           ]
                                         },
+                                        "speed": {
+                                          "default": null,
+                                          "anyOf": [
+                                            {
+                                              "type": "object",
+                                              "properties": {
+                                                "tokensPerSecond": {
+                                                  "type": "number",
+                                                  "minimum": 0,
+                                                  "maximum": 100000
+                                                },
+                                                "at": {
+                                                  "type": "string",
+                                                  "maxLength": 40
+                                                }
+                                              },
+                                              "required": [
+                                                "tokensPerSecond",
+                                                "at"
+                                              ],
+                                              "additionalProperties": false
+                                            },
+                                            {
+                                              "type": "null"
+                                            }
+                                          ]
+                                        },
                                         "room": {
                                           "default": null,
                                           "anyOf": [
@@ -14060,6 +14199,7 @@
                                         "remoteControl",
                                         "connectors",
                                         "wait",
+                                        "speed",
                                         "room"
                                       ],
                                       "additionalProperties": false
