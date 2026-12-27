@@ -134,6 +134,8 @@ jobs:
         with:
           path: ${{ matrix.dir }}/lcov.info
           key: ${{ matrix.key }}-lcov-${{ github.run_id }}-${{ github.run_attempt }}
+          # A re-run of only the failed jobs: the others saved their report in an earlier attempt.
+          restore-keys: ${{ matrix.key }}-lcov-${{ github.run_id }}-
           fail-on-cache-miss: true
       - uses: ./.github/actions/teamscale-coverage
         with:
