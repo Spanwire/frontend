@@ -59,7 +59,7 @@ test("Insights lists what happened, a page at a time", async ({ page }) => {
 });
 
 test("Insights can be searched and filtered by kind, kept in the address", async ({ page }) => {
-  await seedMessage(page, { email: "ines@example.com", workspace: "Insights", agent: "lead", text: TEXT });
+  await seedMessage(page, { email: "frida@example.com", workspace: "Bakery", agent: "lead", text: TEXT });
   await page.getByRole("navigation").getByRole("link", { name: "Insights" }).click();
   await expect(page.getByRole("heading", { name: "Insights", level: 1 })).toBeVisible();
   await page.getByRole("searchbox", { name: "Search insights" }).fill(TEXT);
