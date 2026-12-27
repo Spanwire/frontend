@@ -45,10 +45,10 @@ describe("a station's agents (#106)", () => {
   it("renders the line with a label for screen readers", () => {
     const html = renderToStaticMarkup(createElement(AgentsLine, { s: station(TWO), t: EN }));
     expect(html).toContain('data-testid="station-agents"');
-    expect(html).toContain(`<span class="sr-only">${EN.agentsLabel}</span>`);
+    expect(html).toContain(`<span class="sr-only">${EN.agentsLabel} </span>`);
     expect(html).toContain(LINE);
     const german = renderToStaticMarkup(createElement(AgentsLine, { s: station(TWO), t: DE }));
-    expect(german).toContain(`<span class="sr-only">${DE.agentsLabel}</span>`);
+    expect(german).toContain(`<span class="sr-only">${DE.agentsLabel} </span>`);
     expect(german).toContain(LINE);
   });
 });

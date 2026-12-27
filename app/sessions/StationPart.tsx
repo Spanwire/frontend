@@ -10,7 +10,6 @@ import { Input } from "@/components/ui/input";
 import { edit } from "./actions";
 import { InstallFields } from "./AddStation";
 import type { SessionsCopy } from "./copy";
-import { AgentsLine } from "./StationParts";
 import { waitsForReinstall } from "./folders";
 import type { Say } from "./SessionDialogs";
 
@@ -145,7 +144,6 @@ export function StationPart(p: StationPartProps) {
         {t.stationSettings}
       </h3>
       <p className="text-sm text-muted-foreground">{t.stationSettingsBody}</p>
-      <AgentsLine s={station} t={t} />
       <form className="grid gap-4" onSubmit={submit} aria-labelledby="station-settings-h">
         <StationFields station={station} stations={p.stations} t={t} />
         <Failed error={error} t={t} />

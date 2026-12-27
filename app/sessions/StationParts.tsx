@@ -106,7 +106,7 @@ export function AgentsLine({ s, t }: { s: StationView; t: SessionsCopy }) {
   }
   return (
     <small data-testid="station-agents" className="block min-w-0 break-words text-label text-muted-foreground">
-      <span className="sr-only">{t.agentsLabel}</span>
+      <span className="sr-only">{t.agentsLabel} </span>
       {text}
     </small>
   );
