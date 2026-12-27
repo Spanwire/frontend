@@ -1113,6 +1113,10 @@ export type ListStationsOk = {
        */
       blocked: ("online" | "presence" | "no_address" | "no_helper") | null;
       /**
+       * Whether Wake-on-LAN is switched on for its network card, as its station last said; null when that isn't known
+       */
+      wakeOnLan: boolean | null;
+      /**
        * What can keep it from waking, once it failed
        */
       message: string | null;
@@ -1372,6 +1376,10 @@ export type AddStationOk = {
        * Why its machine can't be woken now; null when it can
        */
       blocked: ("online" | "presence" | "no_address" | "no_helper") | null;
+      /**
+       * Whether Wake-on-LAN is switched on for its network card, as its station last said; null when that isn't known
+       */
+      wakeOnLan: boolean | null;
       /**
        * What can keep it from waking, once it failed
        */
@@ -1690,6 +1698,10 @@ export type ApprovePairingOk = {
        * Why its machine can't be woken now; null when it can
        */
       blocked: ("online" | "presence" | "no_address" | "no_helper") | null;
+      /**
+       * Whether Wake-on-LAN is switched on for its network card, as its station last said; null when that isn't known
+       */
+      wakeOnLan: boolean | null;
       /**
        * What can keep it from waking, once it failed
        */
@@ -2033,6 +2045,10 @@ export type ReissueStationOk = {
        * Why its machine can't be woken now; null when it can
        */
       blocked: ("online" | "presence" | "no_address" | "no_helper") | null;
+      /**
+       * Whether Wake-on-LAN is switched on for its network card, as its station last said; null when that isn't known
+       */
+      wakeOnLan: boolean | null;
       /**
        * What can keep it from waking, once it failed
        */
@@ -2415,6 +2431,10 @@ export type ListSessionsOk = {
        * Why its machine can't be woken now; null when it can
        */
       blocked: ("online" | "presence" | "no_address" | "no_helper") | null;
+      /**
+       * Whether Wake-on-LAN is switched on for its network card, as its station last said; null when that isn't known
+       */
+      wakeOnLan: boolean | null;
       /**
        * What can keep it from waking, once it failed
        */
@@ -5470,6 +5490,10 @@ export type LiveSessionsSessions = {
        * Why its machine can't be woken now; null when it can
        */
       blocked: ("online" | "presence" | "no_address" | "no_helper") | null;
+      /**
+       * Whether Wake-on-LAN is switched on for its network card, as its station last said; null when that isn't known
+       */
+      wakeOnLan: boolean | null;
       /**
        * What can keep it from waking, once it failed
        */

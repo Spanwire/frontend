@@ -19,7 +19,11 @@ const DE = copyFor("de").sessions;
 const ASKED_AT = "2026-12-26T12:00:00Z";
 const NOW = Date.parse(ASKED_AT);
 const wake = (x: Partial<StationView["wake"]>): StationView =>
-  ({ id: "s1", name: "devbox", wake: { forTasks: false, state: null, askedAt: null, blocked: null, message: null, ...x } }) as unknown as StationView;
+  ({
+    id: "s1",
+    name: "devbox",
+    wake: { forTasks: false, state: null, askedAt: null, blocked: null, message: null, wakeOnLan: null, ...x },
+  }) as unknown as StationView;
 const markup = (s: StationView | null, t = EN, full = false) => renderToStaticMarkup(createElement(StationWake, { s, t, now: NOW, full }));
 /** Copy as static markup shows it: an apostrophe becomes `&#x27;`. */
 const esc = (s: string) => s.replaceAll("'", "&#x27;");
@@ -57,6 +61,14 @@ describe("the wake control (#61)", () => {
   it("keeps the causes out of a station that is waking or wakeable", () => {
     expect(markup(wake({ state: "waking", askedAt: null }))).not.toContain(EN.wakeMachineCauses);
     expect(markup(wake({ blocked: null }))).not.toContain(EN.wakeMachineCauses);
+  });
+
+  it("says on the station's own page that Wake-on-LAN is off, also while the machine is on, and nothing when it isn't known", () => {
+    expect(markup(wake({ blocked: "online", wakeOnLan: false }), EN, true)).toContain(esc(EN.wakeOnLanOff));
+    expect(markup(wake({ wakeOnLan: false }), DE, true)).toContain(esc(DE.wakeOnLanOff));
+    expect(markup(wake({ blocked: "online", wakeOnLan: false }))).toBe("");
+    expect(markup(wake({ blocked: "online", wakeOnLan: true }), EN, true)).toBe("");
+    expect(markup(wake({ blocked: "online" }), EN, true)).toBe("");
   });
 });
 

@@ -779,6 +779,13 @@
                       ],
                       "description": "Why its machine can't be woken now; null when it can"
                     },
+                    "wakeOnLan": {
+                      "description": "Whether Wake-on-LAN is switched on for its network card, as its station last said; null when that isn't known",
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    },
                     "message": {
                       "description": "What can keep it from waking, once it failed",
                       "type": [
@@ -792,6 +799,7 @@
                     "state",
                     "askedAt",
                     "blocked",
+                    "wakeOnLan",
                     "message"
                   ],
                   "additionalProperties": false,
