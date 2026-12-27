@@ -9,6 +9,7 @@ import { NativeSignIn } from "@/components/NativeSignIn";
 import { copyFor } from "@/components/copy";
 import { AccountView } from "./account/AccountView";
 import { AgentsView } from "./agents/AgentsView";
+import { InsightsView } from "./insights/InsightsView";
 import { MessagesView } from "./messages/MessagesView";
 import { NotificationsView } from "./notifications/NotificationsView";
 import { OrganizationsView } from "./organizations/OrganizationsView";
@@ -113,6 +114,8 @@ const TREE = ROOT.addChildren([
   page("/set-up-keys", SetUpKeysView),
   // The task board (#453, Spanwire ADR 0090); a hub without tasks makes it say so, and the side bar leaves it out.
   page("/tasks", TasksView),
+  // Everything the person may read, newest first; a hub without the one search makes it say so, and the side bar leaves it out.
+  page("/insights", InsightsView),
   // Where a station installed without a token is approved by the code it printed (#398, Spanwire ADR 0080); its link is /pair?code=….
   page("/pair", PairView),
   // The app's build (`vite build --mode native`, Spanwire/native) signs in through the app, in the browser, and has no consent page: the
