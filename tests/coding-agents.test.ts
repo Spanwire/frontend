@@ -50,6 +50,7 @@ const CLAUDE: CodingAgent = {
   remoteControl: true,
   connectors: true,
   wait: null,
+  speed: null,
   room: null,
 };
 const QWEN: CodingAgent = {
@@ -66,6 +67,7 @@ const QWEN: CodingAgent = {
   remoteControl: false,
   connectors: false,
   wait: null,
+  speed: null,
   room: null,
 };
 /** What a station of protocol 12 offers, as the hub fills it in: Claude Code, its modes not reported. */

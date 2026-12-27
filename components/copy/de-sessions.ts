@@ -73,6 +73,8 @@ export const DE_SESSIONS: Copy["sessions"] = {
   claudeUsageResets: "Verbrauch ihres Claude-Logins: Das 5-Stunden-Limit {five}, das 7-Tage-Limit {seven}; gelesen vor {ago}.",
   claudeUsageResetsIn: "setzt sich in {d} zurück",
   claudeUsageHasReset: "ist seitdem zurückgesetzt",
+  modelSpeed: "{n} Tokens/s",
+  modelSpeedTitle: "Das Modell von {name} schreibt {n} Tokens pro Sekunde, gemessen vor {ago} an den Antworten seiner Sitzungen.",
   presenceNeedsYou: "{n} Sitzungen brauchen dich",
   presenceNeedsYouOne: "1 Sitzung braucht dich",
   presenceQuiet: "Keine Sitzung braucht dich",

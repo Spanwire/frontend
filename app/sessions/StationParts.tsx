@@ -15,7 +15,7 @@ import type { Closing, Say } from "./SessionDialogs";
 import { StationWake } from "./StationWake";
 import { StatusBadge, UpdateBadge } from "./StationUpdates";
 import { UpdateNotice } from "./UpdateNotice";
-import { CARD, LINKED, stationDetail, usageOf } from "./session-text";
+import { CARD, LINKED, speedsOf, stationDetail, usageOf } from "./session-text";
 import type { JoinedStation } from "./joined-stations";
 
 /** What the stations section takes: the stations, the time, the words and what its menus open. */
@@ -78,6 +78,23 @@ export function UsageBadge({ s, now, t }: { s: StationView; now: number; t: Sess
     <Badge variant={u.high ? "warning" : "neutral"} title={u.title} aria-label={`${u.text}. ${u.title}`} data-testid="claude-usage" className="tabular-nums">
       {u.text}
     </Badge>
+  );
+}
+
+/** How fast a station's agents' local models write (#91): one neutral badge each, or nothing when none reports a speed. */
+export function SpeedBadges({ s, now, t }: { s: StationView; now: number; t: SessionsCopy }) {
+  const speeds = speedsOf(s, now, t);
+  if (!speeds.length) {
+    return null;
+  }
+  return (
+    <>
+      {speeds.map(sp => (
+        <Badge key={sp.id} variant="neutral" title={sp.title} aria-label={`${sp.text}. ${sp.title}`} data-testid="model-speed" className="tabular-nums">
+          {sp.text}
+        </Badge>
+      ))}
+    </>
   );
 }
 

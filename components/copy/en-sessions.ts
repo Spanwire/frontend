@@ -70,6 +70,8 @@ export const EN_SESSIONS = {
   claudeUsageResets: "Its Claude login's use: the 5-hour limit {five}, the 7-day limit {seven}; read {ago} ago.",
   claudeUsageResetsIn: "resets in {d}",
   claudeUsageHasReset: "has reset since",
+  modelSpeed: "{n} tokens/s",
+  modelSpeedTitle: "{name}'s model writes {n} tokens a second, measured from its sessions' answers {ago} ago.",
   presenceNeedsYou: "{n} sessions need you",
   presenceNeedsYouOne: "1 session needs you",
   presenceQuiet: "No session needs you",
