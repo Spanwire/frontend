@@ -568,6 +568,15 @@ export type ListMyAgentsOk = {
        */
       start: boolean;
       /**
+       * The stations it may start sessions on, by name; empty: none is left of those named, so it may start nowhere; null: every station, or start is off
+       */
+      startStations:
+        | {
+            id: string;
+            name: string;
+          }[]
+        | null;
+      /**
        * Read and prompt sessions: off, own (those it started or whose task it posted) or all (its owner's)
        */
       read: "off" | "own" | "all";
@@ -641,6 +650,15 @@ export type CreateAgentOk = {
        * Start sessions on its owner's stations
        */
       start: boolean;
+      /**
+       * The stations it may start sessions on, by name; empty: none is left of those named, so it may start nowhere; null: every station, or start is off
+       */
+      startStations:
+        | {
+            id: string;
+            name: string;
+          }[]
+        | null;
       /**
        * Read and prompt sessions: off, own (those it started or whose task it posted) or all (its owner's)
        */
@@ -722,6 +740,15 @@ export type UpdateAgentOk = {
      * Start sessions on its owner's stations
      */
     start: boolean;
+    /**
+     * The stations it may start sessions on, by name; empty: none is left of those named, so it may start nowhere; null: every station, or start is off
+     */
+    startStations:
+      | {
+          id: string;
+          name: string;
+        }[]
+      | null;
     /**
      * Read and prompt sessions: off, own (those it started or whose task it posted) or all (its owner's)
      */
@@ -4365,6 +4392,15 @@ export type SetAgentGrantsOk = {
      */
     start: boolean;
     /**
+     * The stations it may start sessions on, by name; empty: none is left of those named, so it may start nowhere; null: every station, or start is off
+     */
+    startStations:
+      | {
+          id: string;
+          name: string;
+        }[]
+      | null;
+    /**
      * Read and prompt sessions: off, own (those it started or whose task it posted) or all (its owner's)
      */
     read: "off" | "own" | "all";
@@ -4384,6 +4420,10 @@ export type SetAgentGrantsBody = {
    * Whether the agent may start sessions on its owner's stations, as many at once as the owner lets their agents' tasks run.
    */
   start?: boolean;
+  /**
+   * The stations (names or ids) the agent may start sessions on; null: every station its owner directs, also ones added later. Left out, they stay as they are. A revoked station leaves the list, and when none is left the agent may start nowhere. Tasks the agent posts are not under this: they start where a station takes tasks.
+   */
+  startStations?: [string, ...string[]] | null;
   /**
    * Whose sessions the agent may read and prompt: off, own (those it started or whose task it posted) or all (all of its owner's).
    */
@@ -4447,6 +4487,215 @@ export type ListAgentCallsQuery = {
   before?: number;
   /**
    * How many calls to return, newest first (1-100, default 50).
+   */
+  limit?: number;
+};
+/** Write down what you did or decided, and why */
+export type AddJournalEntryOk = {
+  kind: "task_posted" | "task_claimed" | "task_finished" | "call" | "entry";
+  /**
+   * The entry's or task's id, or the call's number
+   */
+  id: string;
+  /**
+   * An ISO 8601 time
+   */
+  time: string;
+  workspace: {
+    id: string;
+    name: string;
+  } | null;
+  agent: {
+    id: string | null;
+    name: string;
+    person: string | null;
+  } | null;
+  station: {
+    id: string | null;
+    name: string;
+  } | null;
+  session: string | null;
+  what: string;
+  what_cut: boolean;
+  why: string | null;
+  against: string | null;
+  links: string[];
+  replaces: string | null;
+  replaced_by: string[];
+  task: string | null;
+  /**
+   * A finished task's state, or a call's outcome
+   */
+  state: string | null;
+  result: string | null;
+  result_cut: boolean;
+  path: string | null;
+};
+/** What addJournalEntry takes in its body. */
+export type AddJournalEntryBody = {
+  /**
+   * What you did or decided (1-500 characters).
+   */
+  what: string;
+  /**
+   * Why (1-2000 characters).
+   */
+  why: string;
+  /**
+   * A workspace's name or id from list_workspaces. Leave it out unless an error asks for it.
+   */
+  workspace?: string;
+  /**
+   * What you decided against, and why not.
+   */
+  against?: string;
+  /**
+   * Up to 5 https addresses: a pull request, an issue, a release.
+   *
+   * @maxItems 5
+   */
+  links?: [] | [string] | [string, string] | [string, string, string] | [string, string, string, string] | [string, string, string, string, string];
+  /**
+   * The id of an entry this one overrules, in the same workspace.
+   */
+  replaces?: string;
+};
+/** One entry of the journal, with what replaced it */
+export type GetJournalEntryOk = {
+  kind: "task_posted" | "task_claimed" | "task_finished" | "call" | "entry";
+  /**
+   * The entry's or task's id, or the call's number
+   */
+  id: string;
+  /**
+   * An ISO 8601 time
+   */
+  time: string;
+  workspace: {
+    id: string;
+    name: string;
+  } | null;
+  agent: {
+    id: string | null;
+    name: string;
+    person: string | null;
+  } | null;
+  station: {
+    id: string | null;
+    name: string;
+  } | null;
+  session: string | null;
+  what: string;
+  what_cut: boolean;
+  why: string | null;
+  against: string | null;
+  links: string[];
+  replaces: string | null;
+  replaced_by: string[];
+  task: string | null;
+  /**
+   * A finished task's state, or a call's outcome
+   */
+  state: string | null;
+  result: string | null;
+  result_cut: boolean;
+  path: string | null;
+};
+/** What happened over a span of time: entries, tasks and agents' calls, oldest first */
+export type ListTimelineOk = {
+  items: {
+    kind: "task_posted" | "task_claimed" | "task_finished" | "call" | "entry";
+    /**
+     * The entry's or task's id, or the call's number
+     */
+    id: string;
+    /**
+     * An ISO 8601 time
+     */
+    time: string;
+    workspace: {
+      id: string;
+      name: string;
+    } | null;
+    agent: {
+      id: string | null;
+      name: string;
+      person: string | null;
+    } | null;
+    station: {
+      id: string | null;
+      name: string;
+    } | null;
+    session: string | null;
+    what: string;
+    what_cut: boolean;
+    why: string | null;
+    against: string | null;
+    links: string[];
+    replaces: string | null;
+    replaced_by: string[];
+    task: string | null;
+    /**
+     * A finished task's state, or a call's outcome
+     */
+    state: string | null;
+    result: string | null;
+    result_cut: boolean;
+    path: string | null;
+  }[];
+  /**
+   * Pass as after for the next page; null when there is none
+   */
+  next: string | null;
+  /**
+   * How far back each kind goes
+   */
+  kept: {
+    entries: string;
+    tasks: string;
+    calls: string;
+  };
+};
+/** What listTimeline takes in its query. */
+export type ListTimelineQuery = {
+  /**
+   * Only what happened at or after this time (ISO 8601).
+   */
+  since?: string;
+  /**
+   * Only what happened before this time (ISO 8601).
+   */
+  until?: string;
+  /**
+   * A workspace's name or id from list_workspaces. Leave it out unless an error asks for it.
+   */
+  workspace?: string;
+  /**
+   * Only what this agent did (name or id).
+   */
+  agent?: string;
+  /**
+   * Only what happened in this session (its id, as items give it).
+   */
+  session?: string;
+  /**
+   * Only what happened on this station (name or id), where you see it.
+   */
+  station?: string;
+  /**
+   * Only items of this kind.
+   */
+  kind?: "task_posted" | "task_claimed" | "task_finished" | "call" | "entry";
+  /**
+   * Words an item contains (full-text, any order).
+   */
+  words?: string;
+  /**
+   * The next of the page before.
+   */
+  after?: string;
+  /**
+   * How many items to return (1-100, default 50).
    */
   limit?: number;
 };
@@ -4883,6 +5132,9 @@ export type Operations = {
   deleteConnectorGroup: { method: "DELETE"; path: "/connector-groups/{group}"; params: "group"; query: never; body: never; ok: DeleteConnectorGroupOk };
   setAgentGrants: { method: "PATCH"; path: "/agents/{agentId}/grants"; params: "agentId"; query: never; body: SetAgentGrantsBody; ok: SetAgentGrantsOk };
   listAgentCalls: { method: "GET"; path: "/agent-calls"; params: never; query: ListAgentCallsQuery; body: never; ok: ListAgentCallsOk };
+  addJournalEntry: { method: "POST"; path: "/journal"; params: never; query: never; body: AddJournalEntryBody; ok: AddJournalEntryOk };
+  getJournalEntry: { method: "GET"; path: "/journal/{entry}"; params: "entry"; query: never; body: never; ok: GetJournalEntryOk };
+  listTimeline: { method: "GET"; path: "/timeline"; params: never; query: ListTimelineQuery; body: never; ok: ListTimelineOk };
   listSetUpKeys: { method: "GET"; path: "/set-up-keys"; params: never; query: never; body: never; ok: ListSetUpKeysOk };
   createSetUpKey: { method: "POST"; path: "/set-up-keys"; params: never; query: never; body: CreateSetUpKeyBody; ok: CreateSetUpKeyOk };
   revokeSetUpKey: { method: "DELETE"; path: "/set-up-keys/{setUpKey}"; params: "setUpKey"; query: never; body: never; ok: RevokeSetUpKeyOk };
@@ -5027,6 +5279,9 @@ export const OPERATIONS = {
   deleteConnectorGroup: { method: "DELETE", path: "/connector-groups/{group}" },
   setAgentGrants: { method: "PATCH", path: "/agents/{agentId}/grants" },
   listAgentCalls: { method: "GET", path: "/agent-calls" },
+  addJournalEntry: { method: "POST", path: "/journal" },
+  getJournalEntry: { method: "GET", path: "/journal/{entry}" },
+  listTimeline: { method: "GET", path: "/timeline" },
   listSetUpKeys: { method: "GET", path: "/set-up-keys" },
   createSetUpKey: { method: "POST", path: "/set-up-keys" },
   revokeSetUpKey: { method: "DELETE", path: "/set-up-keys/{setUpKey}" },

@@ -24,6 +24,58 @@ export function turned(name: GrantName, on: boolean): SetAgentGrantsBody {
   return { [name]: on ? "own" : "off" };
 }
 
+/** A station of the person's, as the switch names it. */
+export type Station = { id: string; name: string };
+
+/** The ids as a change takes them: a non-empty list, since the hub refuses an empty one; null for none. */
+const idsBody = (ids: string[]): SetAgentGrantsBody | null => {
+  const [first, ...rest] = ids;
+  return first === undefined ? null : { start: true, startStations: [first, ...rest] };
+};
+
+/** The change a click on "all stations" sends: all, also ones added later, or the ids of the stations as they are now. */
+export const allStationsBody = (checked: boolean, stations: Station[]): SetAgentGrantsBody | null =>
+  checked ? { start: true, startStations: null } : idsBody(stations.map(s => s.id));
+
+/** The change a click on one station sends: the list the agent has now, with that station added or taken out. */
+export const oneStationBody = (listed: Station[], id: string, checked: boolean): SetAgentGrantsBody | null => {
+  const others = listed.map(s => s.id).filter(x => x !== id);
+  return idsBody(checked ? [...others, id] : others);
+};
+
+/** The stations a saved change makes the grants show, before the hub answers: named by their ids until it does. */
+const startStationsAfter = (g: AgentGrants, change: SetAgentGrantsBody): AgentGrants["startStations"] => {
+  if (change.start === false) {
+    return null;
+  }
+  if (change.startStations === undefined) {
+    return g.startStations;
+  }
+  return change.startStations?.map(id => ({ id, name: id })) ?? null;
+};
+
+/** The grants as a saved change makes them show before the hub answers. */
+export function withChange(g: AgentGrants, change: SetAgentGrantsBody): AgentGrants {
+  return { ...g, ...change, startStations: startStationsAfter(g, change) };
+}
+
+/** The person's stations as the hub has them, or undefined when it refuses. */
+export const readStations = (): Promise<Station[] | undefined> =>
+  call("listSessions").then(r => (r.ok ? r.value.stations.map(({ id, name }) => ({ id, name })) : undefined));
+
+/** The person's stations, read once when the caller shows; undefined until they are read. */
+export function useStations(): Station[] | undefined {
+  const [stations, setStations] = useState<Station[] | undefined>(undefined);
+  useEffect(() => {
+    let live = true;
+    void readStations().then(s => live && s && setStations(s));
+    return () => {
+      live = false;
+    };
+  }, []);
+  return stations;
+}
+
 /** Saves a change; the answer has all the agent's grants as they are now. */
 const saveGrants = (agentId: string, change: SetAgentGrantsBody): Promise<Answer<SetAgentGrantsOk>> =>
   call("setAgentGrants", { params: { agentId }, body: change });
@@ -54,7 +106,7 @@ export function grantSaver(agentId: string, first: AgentGrants, show: (g: AgentG
   };
   return change => {
     waiting++;
-    shown = { ...shown, ...change };
+    shown = withChange(shown, change);
     show(shown);
     const sent = queue.then(() => send(change));
     queue = sent;
