@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 import { start as actStart } from "./actions";
+import { StationOptions } from "./StationOptions";
 import type { LocalStation } from "@/client/local";
 import { FIRST_LOCAL_DRIVE, namesAgents, placesOf, useChosenStation, useDoorStart, type Place } from "./start-places";
 import type { SessionsCopy } from "./copy";
@@ -33,11 +34,7 @@ function StationField({ places, chosen, setStation, t }: { places: Place[]; chos
     <label className="grid gap-1.5">
       <span className="text-[0.8125rem] font-medium">{t.station}</span>
       <NativeSelect value={chosen} onChange={e => setStation(e.target.value)} required>
-        {places.map(p => (
-          <NativeSelectOption key={p.value} value={p.value} disabled={!p.enabled}>
-            {p.label}
-          </NativeSelectOption>
-        ))}
+        <StationOptions options={places.map(p => ({ value: p.value, label: p.label, machine: p.hub?.machine ?? null, disabled: !p.enabled }))} />
       </NativeSelect>
     </label>
   );
