@@ -110,6 +110,11 @@ export async function update(stationId: string) {
   return done(call("updateStation", { params: { station: stationId } }));
 }
 
+/** Has the hub look for the latest station release now (Spanwire #547), instead of at most every six hours. */
+export async function checkRelease() {
+  return done(call("checkStationRelease"));
+}
+
 /** Revokes a station's token, so it can no longer connect. */
 export async function revoke(stationId: string) {
   return done(call("revokeStation", { params: { station: stationId } }));
