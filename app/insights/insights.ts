@@ -5,12 +5,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { call } from "@/client/hub";
 import type { Insight } from "@/client/types";
 import type { Copy } from "@/components/copy";
+import { dateKey } from "@/components/dates";
 
 /** The Insights copy, as the view reads it. */
 export type InsightsCopy = Copy["insights"];
-
-/** The calendar day of an instant in a time zone, as 2026-12-26. */
-const dayKey = (at: string, timeZone: string) => new Intl.DateTimeFormat("en-CA", { timeZone }).format(new Date(at));
 
 /** One day's rows, in the order given; only rows on the same day as the one before join it, so a day going on stays one group. */
 export type DayGroup = { day: string; items: Insight[] };
@@ -19,7 +17,7 @@ export type DayGroup = { day: string; items: Insight[] };
 export function byDay(items: Insight[], timeZone: string): DayGroup[] {
   const groups: DayGroup[] = [];
   for (const item of items) {
-    const day = dayKey(item.time, timeZone);
+    const day = dateKey(item.time, timeZone);
     const last = groups[groups.length - 1];
     if (last && last.day === day) {
       last.items.push(item);
@@ -38,14 +36,24 @@ export function peopleOf(item: Insight): { from: string | null; to: string[] } {
   };
 }
 
-/** What a first page that failed means: 404, this hub has no Insights yet; anything else, it can't be reached. */
-const firstState = (status: number): "unavailable" | "unreachable" => (status === 404 ? "unavailable" : "unreachable");
-
 /** How many insights were added by the last page, and the first of them, so the view can say so and move the focus there. */
 export type Added = { count: number; firstId: string; at: number };
 
-/** What the first page said: ready with its rows, or why the page says so instead. */
-type FirstPage = { status: "ready"; items: Insight[]; next: string | null } | { status: "unavailable" | "unreachable" };
+/** How many insights a page holds. */
+const PAGE = 50;
+
+/** What the hub said to one page: its rows and where the next one starts, or why there are none: no Insights on this hub, or no answer. */
+export type Answered = { status: "ready"; items: Insight[]; next: string | null } | { status: "unavailable" | "unreachable" };
+
+/** Asks one page: the first, or the one that starts at `after`. A 404 means this hub has no Insights yet; any other failure, no answer. */
+export async function askPage(after?: string): Promise<Answered> {
+  // Offline, the call rejects: the same as no answer.
+  const r = await call("searchEverything", { query: { limit: PAGE, after } }).catch(() => null);
+  if (r?.ok) {
+    return { status: "ready", items: r.value.items, next: r.value.next };
+  }
+  return { status: r?.status === 404 ? "unavailable" : "unreachable" };
+}
 
 /** The Insights page's state: the rows so far, whether there are more, and how the last ask went. */
 export function useInsights() {
@@ -57,18 +65,8 @@ export function useInsights() {
   const [lastAdded, setLastAdded] = useState<Added | null>(null);
   const serial = useRef(0);
 
-  /** Asks the first page, and what its answer means, without touching the state. */
-  const fetchFirst = useCallback(async (): Promise<FirstPage> => {
-    try {
-      const r = await call("searchEverything", { query: { limit: 50 } });
-      return r.ok ? { status: "ready", items: r.value.items, next: r.value.next } : { status: firstState(r.status) };
-    } catch {
-      return { status: "unreachable" };
-    }
-  }, []);
-
   /** Shows the first page's answer as the page's state. */
-  const showFirst = useCallback((page: FirstPage) => {
+  const showFirst = useCallback((page: Answered) => {
     if (page.status === "ready") {
       setItems(page.items);
       setNext(page.next);
@@ -78,18 +76,18 @@ export function useInsights() {
 
   useEffect(() => {
     let live = true;
-    void fetchFirst().then(page => live && showFirst(page));
+    void askPage().then(page => live && showFirst(page));
     return () => {
       live = false;
     };
-  }, [fetchFirst, showFirst]);
+  }, [showFirst]);
 
   /** Asks the first page again, showing the loading state while it is asked. */
   const retry = useCallback(() => {
     setStatus("loading");
     setMoreFailed(false);
-    void fetchFirst().then(showFirst);
-  }, [fetchFirst, showFirst]);
+    void askPage().then(showFirst);
+  }, [showFirst]);
 
   /** Asks the next page with `after`, adds its items below the ones there, and says how many were added. */
   const loadMore = useCallback(async () => {
@@ -98,22 +96,17 @@ export function useInsights() {
     }
     setLoadingMore(true);
     setMoreFailed(false);
-    try {
-      const r = await call("searchEverything", { query: { limit: 50, after: next } });
-      if (r.ok) {
-        setItems(before => [...before, ...r.value.items]);
-        setNext(r.value.next);
-        if (r.value.items.length) {
-          serial.current += 1;
-          setLastAdded({ count: r.value.items.length, firstId: r.value.items[0]!.id, at: serial.current });
-        }
-      } else {
-        setMoreFailed(true);
-      }
-    } catch {
+    const page = await askPage(next);
+    setLoadingMore(false);
+    if (page.status !== "ready") {
       setMoreFailed(true);
-    } finally {
-      setLoadingMore(false);
+      return;
+    }
+    setItems(before => [...before, ...page.items]);
+    setNext(page.next);
+    if (page.items.length) {
+      serial.current += 1;
+      setLastAdded({ count: page.items.length, firstId: page.items[0]!.id, at: serial.current });
     }
   }, [next, loadingMore]);
 

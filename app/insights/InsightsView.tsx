@@ -7,6 +7,7 @@ import type { Language } from "@/client/language";
 import type { Insight } from "@/client/types";
 import Link from "@/components/Link";
 import { copyFor, type Copy } from "@/components/copy";
+import { longDay } from "@/components/dates";
 import { fill } from "@/components/fill";
 import { Icon, INSIGHT_ICONS, NAV_ICONS } from "@/components/icons";
 import { Page } from "@/components/shell/AppShell";
@@ -34,7 +35,7 @@ function whoOf(item: Insight, t: InsightsCopy): string | null {
 export function InsightRow({ item, t, states, when }: RowProps) {
   const who = whoOf(item, t);
   const workspace = item.workspace?.name ?? null;
-  const stateWord = item.kind === "task" && item.state && item.state in states ? states[item.state as keyof typeof states] : null;
+  const state = item.state && item.state in STATE_LOOK ? (item.state as keyof typeof STATE_LOOK) : null;
   return (
     <li data-insight={item.id} tabIndex={-1} className="grid min-w-0 gap-1 rounded-xl border border-border bg-card p-3">
       <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
@@ -45,9 +46,7 @@ export function InsightRow({ item, t, states, when }: RowProps) {
           <Icon icon={INSIGHT_ICONS[item.kind]} />
           {t.kinds[item.kind]}
         </span>
-        {stateWord && (
-          <Badge variant={(STATE_LOOK as Record<string, (typeof STATE_LOOK)[keyof typeof STATE_LOOK]>)[item.state!] ?? "neutral"}>{stateWord}</Badge>
-        )}
+        {state && <Badge variant={STATE_LOOK[state]}>{states[state]}</Badge>}
       </div>
       <div className="min-w-0 text-sm break-words line-clamp-2">
         {item.kind === "task" && item.path ? <Link href={item.path}>{item.what}</Link> : item.what}
@@ -55,6 +54,7 @@ export function InsightRow({ item, t, states, when }: RowProps) {
       {(who || workspace) && (
         <p className="flex min-w-0 flex-wrap gap-x-1.5 text-label text-muted-foreground">
           {who && <span className="min-w-0 break-words">{who}</span>}
+          {who && workspace && <span aria-hidden="true">·</span>}
           {workspace && <span className="min-w-0 break-words">{workspace}</span>}
         </p>
       )}
@@ -101,10 +101,6 @@ function InsightsBody({ t, states }: { t: InsightsCopy; states: Copy["tasks"]["s
   const lang = display?.lang ?? "en";
   const when = useDates("clock");
   const groups = useMemo(() => byDay(s.items, timeZone), [s.items, timeZone]);
-  const dayLabel = useMemo(
-    () => (at: string) => new Intl.DateTimeFormat(lang, { day: "numeric", month: "long", year: "numeric", timeZone }).format(new Date(at)),
-    [lang, timeZone],
-  );
   const showMoreRef = useRef<HTMLButtonElement>(null);
   const handled = useRef(0);
 
@@ -145,7 +141,7 @@ function InsightsBody({ t, states }: { t: InsightsCopy; states: Copy["tasks"]["s
   return (
     <div className="grid min-w-0 gap-5">
       {groups.map(group => (
-        <DayGroup key={group.day} day={group.day} label={dayLabel(group.items[0]!.time)} items={group.items} t={t} states={states} when={when} />
+        <DayGroup key={group.day} day={group.day} label={longDay(group.items[0]!.time, lang, timeZone)} items={group.items} t={t} states={states} when={when} />
       ))}
       {s.moreFailed && (
         <p role="alert" className="text-sm text-muted-foreground">

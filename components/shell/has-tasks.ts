@@ -24,4 +24,6 @@ export function useTasksKnown(): boolean | null | undefined {
 }
 
 /** Whether the side bar shows Tasks: only once the hub said it has them. */
-export const useHasTasks = (): boolean => useTasksKnown() === true;
+export function useHasTasks(): boolean {
+  return TASKS.useHas();
+}

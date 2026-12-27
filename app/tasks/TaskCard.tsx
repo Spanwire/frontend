@@ -21,8 +21,8 @@ import {
   type TasksCopy,
 } from "./board";
 
-/** The look of a finished task's state; open and claimed tasks are neutral, as Insights shows them. */
-export const STATE_LOOK = { done: "success", failed: "destructive", cancelled: "neutral" } as const;
+/** The look of a task's state as a badge. */
+export const STATE_LOOK = { open: "neutral", claimed: "neutral", done: "success", failed: "destructive", cancelled: "neutral" } as const;
 
 /** Why an open task waits, and the links that would start it. */
 export function Waiting({ task, t }: { task: Pick<Task, "waiting">; t: TasksCopy }) {

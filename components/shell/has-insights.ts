@@ -16,10 +16,7 @@ export function forgetInsights() {
   INSIGHTS.forget();
 }
 
-/** Whether the hub has Insights: undefined while asked, null after an answer that said nothing (asked again every 10 seconds). */
-export function useInsightsKnown(): boolean | null | undefined {
-  return INSIGHTS.useKnown();
-}
-
 /** Whether the side bar shows Insights: only once the hub said it has them. */
-export const useHasInsights = (): boolean => useInsightsKnown() === true;
+export function useHasInsights(): boolean {
+  return INSIGHTS.useHas();
+}

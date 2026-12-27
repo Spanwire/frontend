@@ -4,7 +4,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Insight } from "@/client/types";
-import { byDay, peopleOf } from "@/app/insights/insights";
+import { askPage, byDay, peopleOf } from "@/app/insights/insights";
 import { forgetInsights, hasInsights } from "@/components/shell/has-insights";
 import { copyFor } from "@/components/copy";
 import { sideLists } from "@/components/shell/side-lists";
@@ -190,5 +190,23 @@ describe("the Insights copy", () => {
       from: "lead",
       to: [BUILDER],
     });
+  });
+});
+
+describe("askPage", () => {
+  it("asks 50 at a time, the next page with after, and keeps the hub's order", async () => {
+    const [first, second] = [insight({ id: "b" }), insight({ id: "a" })];
+    const asked = hub([200, { items: [first], next: "cursor 1" }], [200, { items: [second], next: null }]);
+    expect(await askPage()).toEqual({ status: "ready", items: [first], next: "cursor 1" });
+    expect(await askPage("cursor 1")).toEqual({ status: "ready", items: [second], next: null });
+    expect(asked.map(a => a[1])).toEqual(["/api/v1/search?limit=50", "/api/v1/search?limit=50&after=cursor+1"]);
+  });
+
+  it("tells a hub without the search from one that can't be reached", async () => {
+    hub([404, {}], [500, {}]);
+    expect(await askPage()).toEqual({ status: "unavailable" });
+    expect(await askPage()).toEqual({ status: "unreachable" });
+    vi.stubGlobal("fetch", () => Promise.reject(new TypeError("offline")));
+    expect(await askPage()).toEqual({ status: "unreachable" });
   });
 });

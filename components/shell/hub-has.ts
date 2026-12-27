@@ -37,7 +37,7 @@ type Question<T> = () => Promise<Answer<T>>;
 
 /**
  * The answer to one question: `has` asks it (true, false for a 404, or null when the answer said nothing; a yes or no is kept), `forget`
- * drops a kept answer, `useKnown` asks from a hook and `useHas` says only once the hub said yes.
+ * drops a kept answer, `useKnown` asks from a hook, and `useHas` is true only once the hub said yes.
  */
 export function hubHas<T>(ask: Question<T>) {
   let known: boolean | undefined;

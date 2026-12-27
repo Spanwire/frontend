@@ -1,0 +1,59 @@
+// The Insights page (#100): the message a person just wrote is there; more pages come with Show more, which keeps what is listed when it
+// fails and moves the focus to the first new row at the end; an unreachable hub is said, and Try again asks again.
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "./fixtures";
+import { seedMessage } from "./seed";
+
+const TEXT = "the price is rounded twice";
+
+/** A made-up task as the search gives it. */
+const found = (n: number) => ({
+  kind: "task",
+  id: `00000000-0000-4000-8000-00000000000${n}`,
+  time: `2026-12-2${6 - n}T12:00:00Z`,
+  workspace: { id: "w", name: "Shop" },
+  agent: { id: "a", name: "api-builder", person: "ana" },
+  to: [],
+  what: `Made-up task ${n}`,
+  what_cut: false,
+  why: null,
+  against: null,
+  state: "done",
+  result: null,
+  result_cut: false,
+  ended: null,
+  path: `/tasks/${n}`,
+});
+
+/** Lets the page's own asks be answered by `answers`, one after the other; the side bar's question (limit 1) still goes to the hub. */
+async function answer(page: Page, answers: { status: number; json: object }[]) {
+  await page.route(/\/api\/v1\/search\?limit=50/, route => route.fulfill(answers.shift() ?? { status: 500, json: {} }));
+}
+
+test("Insights lists what happened, a page at a time", async ({ page }) => {
+  await seedMessage(page, { email: "ines@example.com", workspace: "Insights", agent: "lead", text: TEXT });
+  await page.getByRole("navigation").getByRole("link", { name: "Insights" }).click();
+  await expect(page.getByRole("heading", { name: "Insights", level: 1 })).toBeVisible();
+  await expect(page.getByRole("listitem").filter({ hasText: TEXT }).filter({ hasText: "Message" })).toContainText("to lead");
+  const a11y = await new AxeBuilder({ page }).include("main").analyze();
+  expect(a11y.violations.map(v => v.id)).toEqual([]);
+
+  await answer(page, [
+    { status: 500, json: {} },
+    { status: 200, json: { items: [found(1)], next: "one" } },
+    { status: 500, json: {} },
+    { status: 200, json: { items: [found(2)], next: null } },
+  ]);
+  await page.reload();
+  await expect(page.getByText("Spanwire can't be reached right now.")).toBeVisible();
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(page.getByRole("link", { name: "Made-up task 1" })).toBeVisible();
+
+  const more = page.getByRole("button", { name: "Show more" });
+  await more.click();
+  await expect(page.getByRole("alert")).toContainText("More didn't load.");
+  await expect(page.getByRole("link", { name: "Made-up task 1" })).toBeVisible();
+  await more.click();
+  await expect(page.getByRole("listitem").filter({ hasText: "Made-up task 2" })).toBeFocused();
+  await expect(more).toBeHidden();
+});
