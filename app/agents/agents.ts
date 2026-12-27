@@ -4,6 +4,7 @@ import { useSearchParams } from "@/client/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AGENT_SHOWS, AGENT_SORTS, shows, type AgentShow, type AgentSort } from "@/client/agent-order";
 import { call } from "@/client/hub";
+import type { ListSessionsOk } from "@/client/hub-types";
 import type { MyAgent, Workspace } from "@/client/types";
 import type { FormAction } from "@/components/ActionForm";
 import type { Copy } from "@/components/copy";
@@ -17,7 +18,15 @@ export type AgentMade = { ok: true; name: string; token: string } | { ok: false;
 export type View = { q: string; sort?: AgentSort; show: AgentShow };
 
 /** What the agent's forms do. */
-export type AgentForms = { newToken: FormAction; revokeToken: FormAction; remove: FormAction; join: FormAction; leave: FormAction; unbind: FormAction };
+export type AgentForms = {
+  newToken: FormAction;
+  revokeToken: FormAction;
+  remove: FormAction;
+  join: FormAction;
+  leave: FormAction;
+  bind: FormAction;
+  unbind: FormAction;
+};
 
 /** The Agents page's address with the view and the selected agent. */
 export function agentsHref(view: View, agentId?: string): string {
@@ -60,6 +69,14 @@ export function agentForms(t: Copy, after: () => void): AgentForms {
       after,
     ),
     leave: hubAction(t, form => call("removeAgentFromWorkspace", { params: inWorkspace(form) }), after),
+    bind: hubAction(
+      t,
+      form => {
+        const [station, session] = field(form, "session").split(" ");
+        return call("bindAgent", { params: agentId(form), body: { session, station } });
+      },
+      after,
+    ),
     unbind: hubAction(t, form => call("unbindAgent", { params: agentId(form) }), after),
   };
 }
@@ -80,6 +97,23 @@ export function makeAgent(t: Copy, after: () => void) {
 /** Remembers the sort the person picked (#287). */
 export async function rememberSort(sort: AgentSort): Promise<void> {
   await call("setAgentsSort", { body: { sort } });
+}
+
+/** The person's sessions as the hub lists them, for the bind picker (#82); null until they are read. */
+export function useSessions(): ListSessionsOk["sessions"] | null {
+  const [sessions, setSessions] = useState<ListSessionsOk["sessions"] | null>(null);
+  useEffect(() => {
+    let live = true;
+    void call("listSessions").then(r => {
+      if (live && r.ok) {
+        setSessions(r.value.sessions);
+      }
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
+  return sessions;
 }
 
 type Read = { agents: MyAgent[]; sort: AgentSort; workspaces: Workspace[] };
