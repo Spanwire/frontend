@@ -50,14 +50,11 @@ jobs:
       - run: npm ci
       # With coverage (vitest.config.ts: coverage/unit/lcov.info) for Teamscale's Test Gap analysis.
       - run: npx vitest run --coverage
-      # Each test job uploads its own partition, named as the job: December's artifact storage is used up (Spanwire #352), so no job can
-      # hand its report to a later one. Teamscale's "Included build jobs" for spanwire-web lists the four job names.
-      - uses: ./.github/actions/teamscale-coverage
+      # For Coverage Upload, through the Actions cache: no artifact (Spanwire #352, #416). Failed tests leave nothing, so they upload nothing.
+      - uses: actions/cache/save@v4
         with:
-          lcov-dir: coverage/unit
-          partition: Unit Tests
-          user: ${{ vars.TEAMSCALE_USER }}
-          accesskey: ${{ secrets.TEAMSCALE_ACCESS_KEY }}
+          path: coverage/unit/lcov.info
+          key: unit-lcov-${{ github.run_id }}-${{ github.run_attempt }}
 
   # The built UI against the hub image with a throwaway Postgres (e2e/compose.yaml, e2e/server.mjs; Spanwire ADR 0073).
   e2e-tests:
@@ -105,12 +102,10 @@ jobs:
       - run: node e2e/coverage.mjs coverage/e2e-raw coverage/e2e
         env:
           NODE_OPTIONS: --max-old-space-size=4096
-      - uses: ./.github/actions/teamscale-coverage
+      - uses: actions/cache/save@v4
         with:
-          lcov-dir: coverage/e2e
-          partition: E2E Tests (${{ matrix.shard }}/3)
-          user: ${{ vars.TEAMSCALE_USER }}
-          accesskey: ${{ secrets.TEAMSCALE_ACCESS_KEY }}
+          path: coverage/e2e/lcov.info
+          key: e2e-${{ matrix.shard }}-lcov-${{ github.run_id }}-${{ github.run_attempt }}
       - if: failure()
         uses: actions/upload-artifact@v4
         continue-on-error: true # December's artifact storage is used up (Spanwire #352).
@@ -118,6 +113,36 @@ jobs:
           name: playwright-results-${{ matrix.shard }}
           path: test-results/
           retention-days: 7
+
+  # The coverage to Teamscale, one partition per test job, after those jobs ended. Teamscale's "Included build jobs" for spanwire-web lists
+  # the four test jobs: an upload from inside the last one found it still running, and Teamscale then never voted on its own (#81).
+  coverage-upload:
+    name: Coverage Upload (${{ matrix.partition }})
+    needs: [unit-tests, e2e-tests]
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { partition: Unit Tests, dir: coverage/unit, key: unit }
+          - { partition: E2E Tests (1/3), dir: coverage/e2e, key: e2e-1 }
+          - { partition: E2E Tests (2/3), dir: coverage/e2e, key: e2e-2 }
+          - { partition: E2E Tests (3/3), dir: coverage/e2e, key: e2e-3 }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/cache/restore@v4
+        with:
+          path: ${{ matrix.dir }}/lcov.info
+          key: ${{ matrix.key }}-lcov-${{ github.run_id }}-${{ github.run_attempt }}
+          # A re-run of only the failed jobs: the others saved their report in an earlier attempt.
+          restore-keys: ${{ matrix.key }}-lcov-${{ github.run_id }}-
+          fail-on-cache-miss: true
+      - uses: ./.github/actions/teamscale-coverage
+        with:
+          lcov-dir: ${{ matrix.dir }}
+          partition: ${{ matrix.partition }}
+          user: ${{ vars.TEAMSCALE_USER }}
+          accesskey: ${{ secrets.TEAMSCALE_ACCESS_KEY }}
 
   # ghcr.io/spanwire/web: Caddy with the built UI and the Caddyfile, which sends the hub's paths to the hub (Spanwire ADR 0073).
   image:
