@@ -5,10 +5,9 @@ import type { Insight } from "@/client/types";
 import type { Copy } from "@/components/copy";
 import Link from "@/components/Link";
 import { ACTION_ICONS, Icon } from "@/components/icons";
-import { Button } from "@/components/ui/button";
 import { insightsHref } from "./filter";
 import { useWorkspaceInsights, type InsightsCopy } from "./insights";
-import { InsightRow } from "./InsightsView";
+import { InsightRow, InsightsUnreachable } from "./InsightsView";
 
 type WorkspaceInsightsBodyProps = {
   workspace: string;
@@ -27,16 +26,7 @@ export function WorkspaceInsightsBody({ workspace, t, states, when, status, item
     return <output className="text-sm text-muted-foreground">{t.loading}</output>;
   }
   if (status === "unreachable") {
-    return (
-      <div className="grid gap-2">
-        <p role="alert" className="text-sm text-muted-foreground">
-          {t.unreachable}
-        </p>
-        <Button onClick={retry} className="w-fit">
-          {t.retry}
-        </Button>
-      </div>
-    );
+    return <InsightsUnreachable t={t} retry={retry} />;
   }
   if (status === "noWorkspace") {
     return (
@@ -68,5 +58,5 @@ export function WorkspaceInsightsBody({ workspace, t, states, when, status, item
 export function WorkspaceInsights({ workspace, t, states }: { workspace: string; t: InsightsCopy; states: Copy["tasks"]["states"] }) {
   const s = useWorkspaceInsights(workspace);
   const when = useDates("short");
-  return <WorkspaceInsightsBody workspace={workspace} t={t} states={states} when={when} status={s.status} items={s.items} retry={() => void s.retry()} />;
+  return <WorkspaceInsightsBody workspace={workspace} t={t} states={states} when={when} status={s.status} items={s.items} retry={s.retry} />;
 }

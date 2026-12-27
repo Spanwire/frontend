@@ -156,6 +156,20 @@ function InsightsBody({ t, states }: { t: InsightsCopy; states: Copy["tasks"]["s
   );
 }
 
+/** That the hub can't be reached, with the button to ask again. */
+export function InsightsUnreachable({ t, retry }: { t: InsightsCopy; retry: () => void }) {
+  return (
+    <div className="grid gap-2">
+      <p role="alert" className="text-sm text-muted-foreground">
+        {t.unreachable}
+      </p>
+      <Button onClick={retry} className="w-fit">
+        {t.retry}
+      </Button>
+    </div>
+  );
+}
+
 /** The list, or why it is not there, under the filters. */
 function InsightsContent({
   s,
@@ -182,16 +196,7 @@ function InsightsContent({
     return <output className="text-sm text-muted-foreground">{t.loading}</output>;
   }
   if (s.status === "unreachable") {
-    return (
-      <div className="grid gap-2">
-        <p role="alert" className="text-sm text-muted-foreground">
-          {t.unreachable}
-        </p>
-        <Button onClick={() => void s.retry()} className="w-fit">
-          {t.retry}
-        </Button>
-      </div>
-    );
+    return <InsightsUnreachable t={t} retry={s.retry} />;
   }
   if (s.status === "noWorkspace") {
     return (

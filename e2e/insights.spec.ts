@@ -82,6 +82,9 @@ test("a workspace's Insights tab leads to the Insights page for that workspace",
   await page.goto("/");
   await page.getByRole("tab", { name: "Insights" }).click();
   await expect(page.getByRole("listitem").filter({ hasText: TEXT }).filter({ hasText: "Message" })).toBeVisible();
+  // On a phone the tabs scroll within themselves, not the page.
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await page.getByRole("main").evaluate(m => m.scrollWidth - m.clientWidth)).toBe(0);
   await page.getByRole("link", { name: "Open in Insights" }).click();
   await expect(page).toHaveURL(`/insights?workspace=${workspaces[0]!.id}`);
   await expect(page.getByRole("listitem").filter({ hasText: TEXT }).filter({ hasText: "Message" })).toBeVisible();

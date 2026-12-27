@@ -44,7 +44,7 @@ export function WorkspaceView(props: WorkspaceViewProps) {
     insights: props.insights?.label,
   };
   return (
-    <div className="grid h-full min-h-0 wide:grid-cols-[minmax(0,1fr)_320px]">
+    <div className="grid h-full min-h-0 grid-cols-[minmax(0,1fr)] wide:grid-cols-[minmax(0,1fr)_320px]">
       <Tabs defaultValue="graph" className="h-full min-h-0 gap-0">
         <main className="flex h-full min-h-0 flex-col overflow-auto bg-card pb-(--safe-bottom)">
           <ViewHeader {...header} rain={v.reduce ? null : v.rain} t={t} />

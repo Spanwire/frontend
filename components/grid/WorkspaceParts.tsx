@@ -43,7 +43,7 @@ export function ViewHeader({ id, name, rain, onRain, onDetails, tasks, insights,
       href={`/?workspace=${id}`}
       icon={NAV_ICONS.workspaces}
       extra={
-        <TabsList aria-label={t.tabsLabel} className="max-w-full overflow-x-auto">
+        <TabsList aria-label={t.tabsLabel} className="max-w-full overflow-x-auto p-1">
           <TabsTrigger value="graph">{t.tabGraph}</TabsTrigger>
           <TabsTrigger value="agents">{t.tabAgents}</TabsTrigger>
           <TabsTrigger value="messages">{t.tabMessages}</TabsTrigger>
