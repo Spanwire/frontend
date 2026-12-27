@@ -7,6 +7,7 @@ import { Workbench } from "@/components/shell/AppShell";
 import { NoWorkspaceCard } from "@/components/shell/NoWorkspaceCard";
 import { AppShell } from "@/components/shell/Shell";
 import { FormDialog } from "@/components/shell/FormDialog";
+import { useHasInsights } from "@/components/shell/has-insights";
 import { LinkedRow } from "@/components/shell/LinkedRow";
 import { FilterField, NothingSelected, RowLink } from "@/components/shell/TableBits";
 import { Badge } from "@/components/ui/badge";
@@ -88,15 +89,25 @@ function WorkspaceRow({ w, current, href, listing, t }: { w: Workspace; current:
   );
 }
 
-type InspectorChoice = { chosen: Workspace | null; listing: Listing; agents: WorkspaceAgent[]; forms: InspectorForms; t: Copy };
+type InspectorChoice = { chosen: Workspace | null; listing: Listing; agents: WorkspaceAgent[]; forms: InspectorForms; t: Copy; hasInsights: boolean };
 
 /** The selected workspace in the inspector with its agents and people, or that none is selected. */
-function Inspector({ chosen, listing, agents, forms, t }: InspectorChoice) {
+function Inspector({ chosen, listing, agents, forms, t, hasInsights }: InspectorChoice) {
   if (!chosen) {
     return <NothingSelected text={t.shell.inspectorEmpty} />;
   }
   const members = listing.members.get(chosen.id) ?? [];
-  return <WorkspaceInspector w={chosen} t={t} shared={listing.shared.includes(chosen.id)} agents={agents} members={members} forms={forms} />;
+  return (
+    <WorkspaceInspector
+      w={chosen}
+      t={t}
+      shared={listing.shared.includes(chosen.id)}
+      agents={agents}
+      members={members}
+      forms={forms}
+      hasInsights={hasInsights}
+    />
+  );
 }
 
 /**
@@ -108,8 +119,9 @@ export function WorkspacesView({ lang }: { lang: Language }) {
   const t = copyFor(lang);
   const router = useRouter();
   const { id, q, make, loaded, workspaces, shown, orgs, listing, chosen, agents, actions } = useWorkspaces(t);
+  const hasInsights = useHasInsights();
   const newCopy = { workspaceName: t.workspaceName, organization: t.organization, newWorkspace: t.newWorkspace, failed: t.failed };
-  const inspector = <Inspector chosen={chosen} listing={listing} agents={agents} forms={actions} t={t} />;
+  const inspector = <Inspector chosen={chosen} listing={listing} agents={agents} forms={actions} t={t} hasInsights={hasInsights} />;
   return (
     <AppShell lang={lang} place={{ nav: "workspaces", here: t.workspaces }}>
       <Workbench

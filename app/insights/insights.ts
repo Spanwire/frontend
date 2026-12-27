@@ -51,10 +51,10 @@ export type Answered = { status: "ready"; items: Insight[]; next: string | null 
 /** What the filters ask searchEverything for, besides limit and after. */
 export type InsightsQuery = ReturnType<typeof queryOf>;
 
-/** Asks one page: the first, or the one that starts at `after`, with the filters' query. A 404 means this hub has no Insights yet, or, while a workspace is asked for, that workspace isn't there; a 403 with a workspace asked for says the same; any other failure, no answer. */
-export async function askPage(query: InsightsQuery = {}, after?: string): Promise<Answered> {
+/** Asks one page: the first, or the one that starts at `after`, with the filters' query, `limit` rows (50 when left out). A 404 means this hub has no Insights yet, or, while a workspace is asked for, that workspace isn't there; a 403 with a workspace asked for says the same; any other failure, no answer. */
+export async function askPage(query: InsightsQuery = {}, after?: string, limit: number = PAGE): Promise<Answered> {
   // Offline, the call rejects: the same as no answer.
-  const r = await call("searchEverything", { query: { ...query, limit: PAGE, after } }).catch(() => null);
+  const r = await call("searchEverything", { query: { ...query, limit, after } }).catch(() => null);
   if (r?.ok) {
     return { status: "ready", items: r.value.items, next: r.value.next };
   }
@@ -142,4 +142,38 @@ export function useInsights(filter: InsightsFilter) {
   }, [next, loadingMore, refreshing]);
 
   return { items, next, status, loadingMore, refreshing, moreFailed, lastAdded, shown, loadMore, retry };
+}
+
+/** The newest five things of one workspace, as the workspace's Insights tab shows them, or why they are not there. */
+export function useWorkspaceInsights(workspace: string) {
+  const [items, setItems] = useState<Insight[]>([]);
+  const [status, setStatus] = useState<"loading" | "ready" | "unreachable" | "noWorkspace">("loading");
+  const latest = useRef(latestOnly<Answered>());
+
+  /** Shows one answer as the tab's state, dropping a hub without Insights into the unreachable state. */
+  const show = useCallback((page: Answered) => {
+    if (page.status === "ready") {
+      setItems(page.items);
+      setStatus("ready");
+    } else if (page.status === "noWorkspace") {
+      setStatus("noWorkspace");
+    } else {
+      setStatus("unreachable");
+    }
+  }, []);
+
+  useEffect(() => {
+    const gate = latest.current;
+    gate.bump();
+    void gate.run(() => askPage({ workspace }, undefined, 5)).then(page => page && show(page));
+    return () => gate.bump();
+  }, [workspace, show]);
+
+  /** Asks the five again, showing the loading state while it is asked. */
+  const retry = useCallback(() => {
+    setStatus("loading");
+    void latest.current.run(() => askPage({ workspace }, undefined, 5)).then(page => page && show(page));
+  }, [workspace, show]);
+
+  return { items, status, retry };
 }

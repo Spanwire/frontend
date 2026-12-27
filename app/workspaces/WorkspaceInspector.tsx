@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { insightsHref } from "@/app/insights/filter";
 
 const LABEL = "tabular-nums text-label font-medium tracking-[0.04em] text-faint";
 
@@ -146,10 +147,18 @@ function AdminForms({ workspaceId, t, forms }: { workspaceId: string; t: Copy; f
 /** What an admin's forms do. */
 export type InspectorForms = { invite: FormAction; remove: FormAction };
 
-type InspectorProps = { w: Workspace; t: Copy; shared: boolean; agents: WorkspaceAgent[]; members: WorkspaceMember[]; forms: InspectorForms };
+type InspectorProps = {
+  w: Workspace;
+  t: Copy;
+  shared: boolean;
+  agents: WorkspaceAgent[];
+  members: WorkspaceMember[];
+  forms: InspectorForms;
+  hasInsights?: boolean;
+};
 
-/** The selected workspace: its facts, the way into it, who is in it, and for an admin inviting someone and deleting it. */
-export function WorkspaceInspector({ w, t, shared, agents, members, forms }: InspectorProps) {
+/** The selected workspace: its facts, the way into it, who is in it, and for an admin inviting someone and deleting it. With `hasInsights`, a second way into its Insights. */
+export function WorkspaceInspector({ w, t, shared, agents, members, forms, hasInsights }: InspectorProps) {
   return (
     <div className="flex flex-col gap-4" data-testid="inspector">
       <Head w={w} shared={shared} t={t} />
@@ -159,6 +168,14 @@ export function WorkspaceInspector({ w, t, shared, agents, members, forms }: Ins
           {t.workspacesPage.open}
         </Link>
       </Button>
+      {hasInsights && (
+        <Button asChild variant="secondary">
+          <Link href={insightsHref({ q: "", workspace: w.id })}>
+            <Icon icon={ACTION_ICONS.to} />
+            {t.insights.openInInsights}
+          </Link>
+        </Button>
+      )}
       <People agents={agents} members={members} t={t} />
       {w.role === "admin" && <AdminForms workspaceId={w.id} t={t} forms={forms} />}
     </div>

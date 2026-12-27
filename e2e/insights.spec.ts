@@ -73,3 +73,16 @@ test("Insights can be searched and filtered by kind, kept in the address", async
   await expect(page).toHaveURL(/\/insights$/);
   await expect(page.getByRole("listitem").filter({ hasText: TEXT }).filter({ hasText: "Message" })).toBeVisible();
 });
+
+test("a workspace's Insights tab leads to the Insights page for that workspace", async ({ page }) => {
+  await seedMessage(page, { email: "ines2@example.com", workspace: "Bakery", agent: "lead", text: TEXT });
+  const r = await page.request.get("/api/v1/workspaces", { headers: { "x-spanwire-page": "1" } });
+  expect(r.status()).toBe(200);
+  const { workspaces } = (await r.json()) as { workspaces: { id: string }[] };
+  await page.goto("/");
+  await page.getByRole("tab", { name: "Insights" }).click();
+  await expect(page.getByRole("listitem").filter({ hasText: TEXT }).filter({ hasText: "Message" })).toBeVisible();
+  await page.getByRole("link", { name: "Open in Insights" }).click();
+  await expect(page).toHaveURL(`/insights?workspace=${workspaces[0]!.id}`);
+  await expect(page.getByRole("listitem").filter({ hasText: TEXT }).filter({ hasText: "Message" })).toBeVisible();
+});

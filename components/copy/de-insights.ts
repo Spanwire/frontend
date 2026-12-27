@@ -21,6 +21,8 @@ export const DE_INSIGHTS: typeof EN_INSIGHTS = {
   last7Days: "Letzte 7 Tage",
   loading: "Wird geladen…",
   empty: "Noch ist nichts passiert.",
+  emptyWorkspace: "In diesem Workspace ist noch nichts passiert.",
+  openInInsights: "In Einblicke öffnen",
   noMatch: "Nichts passt dazu.",
   clearAllFilters: "Alle Filter entfernen",
   unavailable: "Dieser Spanwire-Server kennt noch keine Einblicke.",
