@@ -1,13 +1,14 @@
 # The web image (#316, ADR 0073; Dockerfile.web): one origin for the hub and the UI. The hub's paths (backend/hub/paths.ts, HUB_PATHS;
-# tests/hub-paths.test.ts keeps the two the same) go to the hub at SPANWIRE_HUB_ADDRESS; every other path is the UI's built files, and an
+# the same list here) go to the hub at SPANWIRE_HUB_ADDRESS; every other path is the UI's built files, and an
 # address that is no file gets index.html, whose router shows the page. Plain HTTP inside the stack; TLS ends in front of it.
+# /plugin/v1/ is the hub's private door for plugins: never sent on. /plugins/ is the hub's, so no page lives below it.
 {
 	admin off
 	auto_https off
 }
 
 :3000 {
-	@hub path /api/auth/* /api/v1/* /api/live/* /api/view/* /api/test/* /mcp /agent/v1/* /station/v1/* /webhooks/* /.well-known/* /health
+	@hub path /api/auth/* /api/v1/* /api/live/* /api/view/* /api/test/* /mcp /agent/v1/* /station/v1/* /webhooks/* /plugins/* /.well-known/* /health
 	handle @hub {
 		# Event streams (live views, the stations' command stream) go through as they are written.
 		reverse_proxy {$SPANWIRE_HUB_ADDRESS:hub:3001} {
