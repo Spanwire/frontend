@@ -7,6 +7,7 @@ import type { Insight } from "@/client/types";
 import { askPage, byDay, peopleOf } from "@/app/insights/insights";
 import { forgetInsights, hasInsights } from "@/components/shell/has-insights";
 import { copyFor } from "@/components/copy";
+import { longDay } from "@/components/dates";
 import { sideLists } from "@/components/shell/side-lists";
 import { hub } from "./fake-hub";
 
@@ -209,4 +210,10 @@ describe("askPage", () => {
     vi.stubGlobal("fetch", () => Promise.reject(new TypeError("offline")));
     expect(await askPage()).toEqual({ status: "unreachable" });
   });
+});
+
+it("writes a day's heading in the reader's language and time zone", () => {
+  expect(longDay(LATE, "en", BERLIN)).toBe("December 27, 2026");
+  expect(longDay(LATE, "de", BERLIN)).toBe("27. Dezember 2026");
+  expect(longDay(LATE, "en", "UTC")).toBe("December 26, 2026");
 });
