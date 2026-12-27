@@ -1,11 +1,19 @@
 // The Insights page's hook: everything the person may read, from the hub's one search (searchEverything, Spanwire ADR 0121), newest
 // first, 50 at a time, asked again with `after` while the hub says there is more. The page never sorts or merges: the hub's order counts.
-// A hub without the search answers 404, and then the page says so; any other failure on the first page says the hub can't be reached.
+// A hub without the search answers 404, and then the page says so; any other failure on the first page says the hub can't be reached. A 404
+// or 403 while a workspace is asked for says that workspace isn't there, or the person isn't in it.
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useDisplaySettings } from "next-app-kit-ui";
 import { call } from "@/client/hub";
-import type { Insight } from "@/client/types";
+import type { Insight, Workspace } from "@/client/types";
 import type { Copy } from "@/components/copy";
 import { dateKey } from "@/components/dates";
+import { askUntilKnown } from "@/components/shell/has-tasks";
+import { readWorkspaces } from "@/app/tasks/tasks";
+import { insightsHref, latestOnly, queryOf, type InsightsFilter } from "./filter";
+
+export { filterOf, hasInsightsFilter, insightsHref, latestOnly, queryOf, spanOf } from "./filter";
+export type { InsightsFilter, InsightsSpan } from "./filter";
 
 /** The Insights copy, as the view reads it. */
 export type InsightsCopy = Copy["insights"];
@@ -42,64 +50,99 @@ export type Added = { count: number; firstId: string; at: number };
 /** How many insights a page holds. */
 const PAGE = 50;
 
-/** What the hub said to one page: its rows and where the next one starts, or why there are none: no Insights on this hub, or no answer. */
-export type Answered = { status: "ready"; items: Insight[]; next: string | null } | { status: "unavailable" | "unreachable" };
+/** What the hub said to one page: its rows and where the next one starts, or why there are none: no Insights on this hub, a workspace that isn't there, or no answer. */
+export type Answered = { status: "ready"; items: Insight[]; next: string | null } | { status: "unavailable" | "unreachable" | "noWorkspace" };
 
-/** Asks one page: the first, or the one that starts at `after`. A 404 means this hub has no Insights yet; any other failure, no answer. */
-export async function askPage(after?: string): Promise<Answered> {
+/** What the filters ask searchEverything for, besides limit and after. */
+export type InsightsQuery = ReturnType<typeof queryOf>;
+
+/** Asks one page: the first, or the one that starts at `after`, with the filters' query. A 404 means this hub has no Insights yet, or, while a workspace is asked for, that workspace isn't there; a 403 with a workspace asked for says the same; any other failure, no answer. */
+export async function askPage(query: InsightsQuery = {}, after?: string): Promise<Answered> {
   // Offline, the call rejects: the same as no answer.
-  const r = await call("searchEverything", { query: { limit: PAGE, after } }).catch(() => null);
+  const r = await call("searchEverything", { query: { ...query, limit: PAGE, after } }).catch(() => null);
   if (r?.ok) {
     return { status: "ready", items: r.value.items, next: r.value.next };
+  }
+  if (query.workspace && (r?.status === 404 || r?.status === 403)) {
+    return { status: "noWorkspace" };
   }
   return { status: r?.status === 404 ? "unavailable" : "unreachable" };
 }
 
-/** The Insights page's state: the rows so far, whether there are more, and how the last ask went. */
-export function useInsights() {
+/** The person's workspaces: undefined while asked, null while the hub doesn't answer them (asked again every 10 seconds). */
+export function useInsightsWorkspaces(): Workspace[] | null | undefined {
+  const [workspaces, setWorkspaces] = useState<Workspace[] | null | undefined>(undefined);
+  useEffect(() => askUntilKnown(readWorkspaces, setWorkspaces), []);
+  return workspaces;
+}
+
+/** How many a filter change left shown, and whether there is a next page, so the view can announce the count. */
+export type Shown = { count: number; more: boolean; at: number };
+
+/** The Insights page's state: the rows so far, whether there are more, and how the last ask went, for the filter in the address. */
+export function useInsights(filter: InsightsFilter) {
   const [items, setItems] = useState<Insight[]>([]);
   const [next, setNext] = useState<string | null>(null);
-  const [status, setStatus] = useState<"loading" | "ready" | "unavailable" | "unreachable">("loading");
+  const [status, setStatus] = useState<"loading" | "ready" | "unavailable" | "unreachable" | "noWorkspace">("loading");
   const [loadingMore, setLoadingMore] = useState(false);
   const [moreFailed, setMoreFailed] = useState(false);
   const [lastAdded, setLastAdded] = useState<Added | null>(null);
+  const [shown, setShown] = useState<Shown | null>(null);
+  const [settled, setSettled] = useState("");
   const serial = useRef(0);
+  const latest = useRef(latestOnly<Answered>());
+  const currentQuery = useRef<InsightsQuery>({});
+  const hasShown = useRef(false);
+  const timeZone = useDisplaySettings()?.timeZone ?? "UTC";
+  const filterKey = insightsHref(filter);
+  const refreshing = settled !== filterKey;
 
-  /** Shows the first page's answer as the page's state. */
-  const showFirst = useCallback((page: Answered) => {
+  /** Shows the first page's answer as the page's state, announcing the count when a filter change brought it. */
+  const showFirst = useCallback((page: Answered, wasShown: boolean, key: string) => {
+    setMoreFailed(false);
+    setLastAdded(null);
+    setShown(null);
     if (page.status === "ready") {
       setItems(page.items);
       setNext(page.next);
+      if (wasShown) {
+        serial.current += 1;
+        setShown({ count: page.items.length, more: page.next !== null, at: serial.current });
+      }
     }
     setStatus(page.status);
+    setSettled(key);
+    hasShown.current = true;
   }, []);
 
   useEffect(() => {
-    let live = true;
-    void askPage().then(page => live && showFirst(page));
-    return () => {
-      live = false;
-    };
-  }, [showFirst]);
+    latest.current.bump();
+    const wasShown = hasShown.current;
+    const query = queryOf(filter, new Date(), timeZone);
+    currentQuery.current = query;
+    void latest.current.run(() => askPage(query)).then(page => page && showFirst(page, wasShown, insightsHref(filter)));
+  }, [filter, timeZone, showFirst]);
 
   /** Asks the first page again, showing the loading state while it is asked. */
   const retry = useCallback(() => {
     setStatus("loading");
     setMoreFailed(false);
-    void askPage().then(showFirst);
-  }, [showFirst]);
+    void latest.current.run(() => askPage(currentQuery.current)).then(page => page && showFirst(page, hasShown.current, insightsHref(filter)));
+  }, [filter, showFirst]);
 
-  /** Asks the next page with `after`, adds its items below the ones there, and says how many were added. */
+  /** Asks the next page with `after`, reusing the first page's query, adds its items below the ones there, and says how many were added. */
   const loadMore = useCallback(async () => {
-    if (!next || loadingMore) {
+    if (!next || loadingMore || refreshing) {
       return;
     }
     setLoadingMore(true);
     setMoreFailed(false);
-    const page = await askPage(next);
+    const page = await latest.current.run(() => askPage(currentQuery.current, next));
     setLoadingMore(false);
-    if (page.status !== "ready") {
-      setMoreFailed(true);
+    if (!page || page.status !== "ready") {
+      if (page) {
+        setMoreFailed(true);
+      }
       return;
     }
     setItems(before => [...before, ...page.items]);
@@ -108,7 +151,7 @@ export function useInsights() {
       serial.current += 1;
       setLastAdded({ count: page.items.length, firstId: page.items[0]!.id, at: serial.current });
     }
-  }, [next, loadingMore]);
+  }, [next, loadingMore, refreshing]);
 
-  return { items, next, status, loadingMore, moreFailed, lastAdded, loadMore, retry };
+  return { items, next, status, loadingMore, refreshing, moreFailed, lastAdded, shown, loadMore, retry };
 }

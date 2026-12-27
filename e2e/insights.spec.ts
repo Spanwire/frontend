@@ -57,3 +57,19 @@ test("Insights lists what happened, a page at a time", async ({ page }) => {
   await expect(page.getByRole("listitem").filter({ hasText: "Made-up task 2" })).toBeFocused();
   await expect(more).toBeHidden();
 });
+
+test("Insights can be searched and filtered by kind, kept in the address", async ({ page }) => {
+  await seedMessage(page, { email: "ines@example.com", workspace: "Insights", agent: "lead", text: TEXT });
+  await page.getByRole("navigation").getByRole("link", { name: "Insights" }).click();
+  await expect(page.getByRole("heading", { name: "Insights", level: 1 })).toBeVisible();
+  await page.getByRole("searchbox", { name: "Search insights" }).fill(TEXT);
+  await page.getByRole("searchbox", { name: "Search insights" }).press("Enter");
+  await expect(page).toHaveURL(/\/insights\?q=the\+price\+is\+rounded\+twice/);
+  await expect(page.getByRole("listitem").filter({ hasText: TEXT }).filter({ hasText: "Message" })).toBeVisible();
+  await page.getByRole("navigation", { name: "Kind" }).getByRole("link", { name: "Tasks" }).click();
+  await expect(page).toHaveURL(/\/insights\?q=the\+price\+is\+rounded\+twice&kind=task/);
+  await expect(page.getByText("Nothing matches.")).toBeVisible();
+  await page.getByRole("link", { name: "Clear all filters" }).click();
+  await expect(page).toHaveURL(/\/insights$/);
+  await expect(page.getByRole("listitem").filter({ hasText: TEXT }).filter({ hasText: "Message" })).toBeVisible();
+});

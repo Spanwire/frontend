@@ -2,7 +2,8 @@
 // the view only draws it, with the day and the clock from next-app-kit-ui. A task's text links to its page, its state wears the task
 // board's look; what is null is left out.
 import { useDates, useDisplaySettings } from "next-app-kit-ui";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, type RefObject } from "react";
+import { useSearchParams } from "@/client/navigation";
 import type { Language } from "@/client/language";
 import type { Insight } from "@/client/types";
 import Link from "@/components/Link";
@@ -15,7 +16,9 @@ import { AppShell } from "@/components/shell/Shell";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { STATE_LOOK } from "@/app/tasks/TaskCard";
-import { byDay, peopleOf, useInsights, type InsightsCopy } from "./insights";
+import { InsightsFilters } from "./InsightsFilters";
+import { filterOf, hasInsightsFilter, insightsHref } from "./filter";
+import { byDay, peopleOf, useInsights, useInsightsWorkspaces, type DayGroup, type InsightsCopy } from "./insights";
 
 type RowProps = { item: Insight; t: InsightsCopy; states: Copy["tasks"]["states"]; when: (at: string) => string };
 
@@ -93,9 +96,12 @@ function DayGroup({
   );
 }
 
-/** The Insights list: the states the hub can leave it in, the days, and Show more for the next page. */
+/** The Insights list: the states the hub can leave it in, the days, and Show more for the next page, with the filters above it. */
 function InsightsBody({ t, states }: { t: InsightsCopy; states: Copy["tasks"]["states"] }) {
-  const s = useInsights();
+  const params = useSearchParams();
+  const filter = useMemo(() => filterOf(params), [params]);
+  const s = useInsights(filter);
+  const workspaces = useInsightsWorkspaces();
   const display = useDisplaySettings();
   const timeZone = display?.timeZone ?? "UTC";
   const lang = display?.lang ?? "en";
@@ -117,11 +123,50 @@ function InsightsBody({ t, states }: { t: InsightsCopy; states: Copy["tasks"]["s
     }
   }, [s.lastAdded]);
 
-  if (s.status === "loading") {
-    return <output className="text-sm text-muted-foreground">{t.loading}</output>;
-  }
   if (s.status === "unavailable") {
     return <p className="text-sm text-muted-foreground">{t.unavailable}</p>;
+  }
+
+  return (
+    <div className="grid min-w-0 gap-5">
+      <InsightsFilters key={filter.q} filter={filter} t={t} workspaces={workspaces} />
+      <InsightsContent s={s} filter={filter} t={t} states={states} timeZone={timeZone} lang={lang} when={when} groups={groups} showMoreRef={showMoreRef} />
+    </div>
+  );
+}
+
+/** The list, or why it is not there, under the filters. */
+function InsightsContent({
+  s,
+  filter,
+  t,
+  states,
+  timeZone,
+  lang,
+  when,
+  groups,
+  showMoreRef,
+}: {
+  s: ReturnType<typeof useInsights>;
+  filter: ReturnType<typeof filterOf>;
+  t: InsightsCopy;
+  states: Copy["tasks"]["states"];
+  timeZone: string;
+  lang: string;
+  when: (at: string) => string;
+  groups: DayGroup[];
+  showMoreRef: RefObject<HTMLButtonElement | null>;
+}) {
+  /** What the newest of the two announcements says: the count after a filter change, or how many Show more added. */
+  const heardText = (() => {
+    if (s.shown && (!s.lastAdded || s.shown.at > s.lastAdded.at)) {
+      return s.shown.more ? fill(t.shownMore, { n: s.shown.count }) : fill(t.shown, { n: s.shown.count });
+    }
+    return s.lastAdded ? fill(t.added, { n: s.lastAdded.count }) : "";
+  })();
+
+  if (s.status === "loading") {
+    return <output className="text-sm text-muted-foreground">{t.loading}</output>;
   }
   if (s.status === "unreachable") {
     return (
@@ -135,11 +180,57 @@ function InsightsBody({ t, states }: { t: InsightsCopy; states: Copy["tasks"]["s
       </div>
     );
   }
+  if (s.status === "noWorkspace") {
+    return (
+      <div className="grid gap-2">
+        <p className="text-sm text-muted-foreground">{t.noWorkspace}</p>
+        <Button asChild variant="ghost" size="sm" className="w-fit">
+          <Link href={insightsHref({ ...filter, workspace: undefined })}>{t.showAllWorkspaces}</Link>
+        </Button>
+      </div>
+    );
+  }
   if (!s.items.length) {
-    return <p className="text-sm text-muted-foreground">{t.empty}</p>;
+    return hasInsightsFilter(filter) ? (
+      <div className="grid gap-2">
+        <p className="text-sm text-muted-foreground">{t.noMatch}</p>
+        <Button asChild variant="ghost" size="sm" className="w-fit">
+          <Link href="/insights">{t.clearAllFilters}</Link>
+        </Button>
+      </div>
+    ) : (
+      <p className="text-sm text-muted-foreground">{t.empty}</p>
+    );
   }
   return (
-    <div className="grid min-w-0 gap-5">
+    <InsightsList s={s} t={t} states={states} timeZone={timeZone} lang={lang} when={when} groups={groups} heardText={heardText} showMoreRef={showMoreRef} />
+  );
+}
+
+/** The day groups, Show more and the live announcement. */
+function InsightsList({
+  s,
+  t,
+  states,
+  timeZone,
+  lang,
+  when,
+  groups,
+  heardText,
+  showMoreRef,
+}: {
+  s: ReturnType<typeof useInsights>;
+  t: InsightsCopy;
+  states: Copy["tasks"]["states"];
+  timeZone: string;
+  lang: string;
+  when: (at: string) => string;
+  groups: DayGroup[];
+  heardText: string;
+  showMoreRef: RefObject<HTMLButtonElement | null>;
+}) {
+  return (
+    <div className="grid min-w-0 gap-5" aria-busy={s.refreshing || undefined}>
       {groups.map(group => (
         <DayGroup key={group.day} day={group.day} label={longDay(group.items[0]!.time, lang, timeZone)} items={group.items} t={t} states={states} when={when} />
       ))}
@@ -149,12 +240,12 @@ function InsightsBody({ t, states }: { t: InsightsCopy; states: Copy["tasks"]["s
         </p>
       )}
       {s.next && (
-        <Button ref={showMoreRef} onClick={() => void s.loadMore()} disabled={s.loadingMore} className="w-fit">
+        <Button ref={showMoreRef} onClick={() => void s.loadMore()} disabled={s.loadingMore || s.refreshing} className="w-fit">
           {t.showMore}
         </Button>
       )}
       <output aria-live="polite" className="sr-only">
-        {s.lastAdded ? fill(t.added, { n: s.lastAdded.count }) : ""}
+        {heardText}
       </output>
     </div>
   );
