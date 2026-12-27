@@ -1,6 +1,7 @@
 // Adding a task (#453): one field, "What should be done?", and its button; which station and which agent are folded away under Options,
 // each "any that fits" until chosen. Ctrl+Enter or ⌘+Enter adds it too.
 import { useId, useState, type FormEvent, type KeyboardEvent } from "react";
+import { StationOptions } from "@/app/sessions/StationOptions";
 import type { StationView } from "@/client/types";
 import { Icon, ACTION_ICONS } from "@/components/icons";
 import { useToast } from "@/components/shell/Toasts";
@@ -16,7 +17,14 @@ export const MAX_TASK = 20_000;
 
 type Add = (input: { text: string; station: string; agent: string }) => Promise<Done<unknown>>;
 
-type ChoiceProps = { id: string; label: string; any: string; value: string; set: (v: string) => void; options: { id: string; name: string }[] };
+type ChoiceProps = {
+  id: string;
+  label: string;
+  any: string;
+  value: string;
+  set: (v: string) => void;
+  options: { id: string; name: string; machine?: string | null }[];
+};
 
 /** One of the folded choices: "any" first. */
 function Choice({ id, label, any, value, set, options }: ChoiceProps) {
@@ -25,11 +33,7 @@ function Choice({ id, label, any, value, set, options }: ChoiceProps) {
       <Label htmlFor={id}>{label}</Label>
       <NativeSelect id={id} value={value} onChange={e => set(e.target.value)}>
         <NativeSelectOption value="">{any}</NativeSelectOption>
-        {options.map(o => (
-          <NativeSelectOption key={o.id} value={o.id}>
-            {o.name}
-          </NativeSelectOption>
-        ))}
+        <StationOptions options={options.map(o => ({ value: o.id, label: o.name, machine: o.machine ?? null }))} />
       </NativeSelect>
     </div>
   );
