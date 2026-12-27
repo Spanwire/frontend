@@ -64,6 +64,7 @@ test("an agent's switches are off, stay as they are set, and what it tried is in
 
   await page.reload();
   await expect(grants.getByRole("checkbox", { name: "Start sessions" })).toBeChecked();
+  await expect(grants.getByRole("checkbox", { name: "All stations, also ones you add later" })).toBeChecked();
   await expect(reach).toHaveValue("all");
-  await expect(grants.getByRole("checkbox", { checked: true })).toHaveCount(2);
+  await expect(grants.getByRole("checkbox", { checked: true })).toHaveCount(3);
 });
