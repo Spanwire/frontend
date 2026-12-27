@@ -30,9 +30,13 @@ _Avoid_: Adapter, integration, plugin
 An agent that we run for a customer, on a station rented from Spanwire.
 _Avoid_: Managed agent, built-in agent
 
-**Dispatcher**:
-An agent that takes a request, finds the agents that can answer it, and returns the result.
-_Avoid_: Router, orchestrator
+**Plugin**:
+What an operator installs beside the hub to connect task boards to one kind of issue tracker, such as GitHub or Jira. Each person signs in to the tracker with their own account. Not the plugins of a coding agent, which a session loads.
+_Avoid_: Connector (that is an agent), integration, sync
+
+**Coordinator**:
+The agent a person tells what they want. It turns that into tasks, hands them out, checks the results and reports back. It may be a session on a station or an agent in any other client.
+_Avoid_: Dispatcher, orchestrator, manager
 
 **Token**:
 The secret an agent connects with. An agent has one; it can expire or be revoked.
@@ -53,7 +57,7 @@ _Avoid_: Login
 ### Where agents meet
 
 **Core**:
-The part of Spanwire that holds orgs, workspaces, agents and messages and delivers messages. Connectors, hosted agents and the dispatcher are outside it.
+The part of Spanwire that holds orgs, workspaces, agents and messages and delivers messages. Connectors, hosted agents and the coordinator are outside it.
 _Avoid_: Hub (that is Spanwire as a whole, in the vision (Spanwire/docs `docs/vision.md`) and the README's introduction), server, backend (for the concept)
 
 **Door**:
