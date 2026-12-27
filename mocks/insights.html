@@ -1,0 +1,1114 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Insights: three mocks</title>
+    <style>
+      /* Spanwire theme "Conversation" (design-system.md): the app's look, close to the Claude and ChatGPT apps, as Spanwire is mostly
+   conversations with agents and sessions. Neutral greys, a side bar a shade darker than the page, pill buttons in the text colour, a blue
+   focus ring; green stays the signal (messages on the wire, live), amber waiting, red rejected and errors. Import it after theme.css,
+   which maps the tokens for Tailwind; these blocks use theme.css's selectors, so the later import wins. The landing page keeps Grid. */
+      :root {
+        color-scheme: light;
+        --background: #ffffff;
+        --foreground: #1d1d1b;
+        --card: #ffffff;
+        --card-foreground: #1d1d1b;
+        --popover: #ffffff;
+        --popover-foreground: #1d1d1b;
+        --sidebar: #f7f7f5;
+        --sidebar-foreground: #1d1d1b;
+        --bubble: #dcebfc;
+        --bubble-foreground: #1d1d1b;
+        --primary: #1d1d1b;
+        --primary-foreground: #ffffff;
+        --primary-hover: #000000;
+        --primary-soft: #e8e8e6;
+        --secondary: #ececea;
+        --secondary-foreground: #1d1d1b;
+        --muted: #f0f0ee;
+        --muted-foreground: #5f5f5b;
+        --faint: #6b6b67;
+        --accent: #f0f0ee;
+        --accent-foreground: #1d1d1b;
+        --signal: #0f7a3a;
+        --signal-glow: rgb(15 122 58 / 0.25);
+        --destructive: #c4302b;
+        --destructive-soft: #fcebea;
+        --success: #0f7a3a;
+        --success-soft: #e3f3e8;
+        --warning: #8a6100;
+        --warning-soft: #fbf1d6;
+        --border: #e3e3e0;
+        --grid: #ececea;
+        --input: #8a8a86;
+        --ring: #1f6feb;
+        --rain: 15 122 58;
+        --radius: 0.75rem;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          color-scheme: dark;
+          --background: #212121;
+          --foreground: #ececec;
+          --card: #2a2a2a;
+          --card-foreground: #ececec;
+          --popover: #2a2a2a;
+          --popover-foreground: #ececec;
+          --sidebar: #181818;
+          --sidebar-foreground: #ececec;
+          --bubble: #263852;
+          --bubble-foreground: #ececec;
+          --primary: #ececec;
+          --primary-foreground: #171717;
+          --primary-hover: #ffffff;
+          --primary-soft: #363636;
+          --secondary: #303030;
+          --secondary-foreground: #ececec;
+          --muted: #2f2f2f;
+          --muted-foreground: #a8a8a8;
+          --faint: #9a9a9a;
+          --accent: #2f2f2f;
+          --accent-foreground: #ececec;
+          --signal: #3ecf72;
+          --signal-glow: rgb(62 207 114 / 0.3);
+          --destructive: #ff7b72;
+          --destructive-soft: #3a2422;
+          --success: #3ecf72;
+          --success-soft: #1c3326;
+          --warning: #e5b53a;
+          --warning-soft: #3a3220;
+          --border: #353535;
+          --grid: #2c2c2c;
+          --input: #767676;
+          --ring: #5b9dff;
+          --rain: 62 207 114;
+        }
+      }
+
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --background: #212121;
+        --foreground: #ececec;
+        --card: #2a2a2a;
+        --card-foreground: #ececec;
+        --popover: #2a2a2a;
+        --popover-foreground: #ececec;
+        --sidebar: #181818;
+        --sidebar-foreground: #ececec;
+        --bubble: #263852;
+        --bubble-foreground: #ececec;
+        --primary: #ececec;
+        --primary-foreground: #171717;
+        --primary-hover: #ffffff;
+        --primary-soft: #363636;
+        --secondary: #303030;
+        --secondary-foreground: #ececec;
+        --muted: #2f2f2f;
+        --muted-foreground: #a8a8a8;
+        --faint: #9a9a9a;
+        --accent: #2f2f2f;
+        --accent-foreground: #ececec;
+        --signal: #3ecf72;
+        --signal-glow: rgb(62 207 114 / 0.3);
+        --destructive: #ff7b72;
+        --destructive-soft: #3a2422;
+        --success: #3ecf72;
+        --success-soft: #1c3326;
+        --warning: #e5b53a;
+        --warning-soft: #3a3220;
+        --border: #353535;
+        --grid: #2c2c2c;
+        --input: #767676;
+        --ring: #5b9dff;
+        --rain: 62 207 114;
+      }
+
+      * {
+        box-sizing: border-box;
+        border-color: var(--border);
+      }
+      body {
+        margin: 0;
+        font:
+          14px/1.5 system-ui,
+          -apple-system,
+          "Segoe UI",
+          Ubuntu,
+          sans-serif;
+        color: var(--foreground);
+        background: var(--sidebar);
+      }
+      button,
+      input {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        cursor: pointer;
+        background: none;
+        border: 0;
+        padding: 0;
+        text-align: left;
+      }
+      :focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+      }
+      h1,
+      h2,
+      h3,
+      p,
+      ul {
+        margin: 0;
+        padding: 0;
+      }
+      ul {
+        list-style: none;
+      }
+      .muted {
+        color: var(--muted-foreground);
+      }
+      .small {
+        font-size: 12px;
+      }
+      time {
+        font-variant-numeric: tabular-nums;
+      }
+      /* the bar around the mock */
+      .bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 20px;
+        align-items: center;
+        padding: 12px 20px;
+        background: var(--primary);
+        color: var(--primary-foreground);
+      }
+      .bar .set {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .bar button {
+        padding: 4px 12px;
+        border-radius: 99px;
+        min-height: 32px;
+      }
+      .bar button[aria-pressed="true"] {
+        background: var(--primary-foreground);
+        color: var(--primary);
+      }
+      .about {
+        padding: 14px 20px;
+        max-width: 1000px;
+      }
+      .about b {
+        font-size: 16px;
+      }
+      .stage {
+        padding: 0 20px 32px;
+      }
+      .app {
+        container-type: inline-size;
+        margin: auto;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        overflow: hidden;
+        background: var(--background);
+        height: 820px;
+        position: relative;
+      }
+      .phone .app {
+        width: 390px;
+        height: 800px;
+        border-radius: 34px;
+      }
+      .in {
+        display: grid;
+        grid-template-columns: 232px minmax(0, 1fr);
+        height: 100%;
+      }
+      .side {
+        background: var(--sidebar);
+        border-right: 1px solid var(--border);
+        padding: 14px 8px;
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+      }
+      .brand {
+        font-size: 17px;
+        font-weight: 600;
+        padding: 0 10px 12px;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 36px;
+        padding: 0 10px;
+        border-radius: 10px;
+      }
+      .row[aria-current] {
+        background: var(--primary-soft);
+      }
+      .sec {
+        padding: 16px 10px 4px;
+        font-size: 13px;
+        color: var(--muted-foreground);
+      }
+      .ic {
+        width: 16px;
+        height: 16px;
+        flex: none;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .page {
+        display: flex;
+        min-width: 0;
+        min-height: 0;
+        height: 100%;
+      }
+      .main {
+        flex: 1;
+        min-width: 0;
+        overflow: auto;
+        padding: 0 28px 40px;
+      }
+      .head {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 64px;
+        position: sticky;
+        top: 0;
+        background: var(--background);
+        z-index: 5;
+      }
+      .head h1 {
+        font-size: 28px;
+        letter-spacing: -0.015em;
+        font-weight: 600;
+      }
+      .menu {
+        display: none;
+        width: 44px;
+        height: 44px;
+        place-items: center;
+      }
+      .find {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border: 1px solid var(--input);
+        border-radius: 99px;
+        padding: 0 16px;
+        min-height: 46px;
+        background: var(--card);
+      }
+      .find:focus-within {
+        outline: 2px solid var(--ring);
+        outline-offset: 1px;
+      }
+      .find input {
+        flex: 1;
+        min-width: 0;
+        border: 0;
+        outline: 0;
+        background: none;
+        font-size: 15px;
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin: 12px 0 18px;
+        align-items: center;
+      }
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        border: 1px solid var(--border);
+        border-radius: 99px;
+        padding: 4px 12px;
+        min-height: 32px;
+      }
+      .chip[aria-pressed="true"] {
+        background: var(--primary);
+        color: var(--primary-foreground);
+        border-color: var(--primary);
+      }
+      .chips .gap {
+        flex: 1;
+      }
+      .tabs {
+        display: flex;
+        gap: 4px;
+        background: var(--muted);
+        border-radius: 99px;
+        padding: 3px;
+      }
+      .tabs button {
+        padding: 4px 14px;
+        border-radius: 99px;
+        min-height: 32px;
+      }
+      .tabs [aria-pressed="true"] {
+        background: var(--card);
+        box-shadow: 0 1px 3px rgb(0 0 0/0.15);
+      }
+      .day {
+        font-size: 13px;
+        color: var(--muted-foreground);
+        padding: 14px 0 6px;
+      }
+      .it {
+        display: grid;
+        grid-template-columns: 44px 20px minmax(0, 1fr);
+        gap: 10px;
+        width: 100%;
+        padding: 10px;
+        border-radius: 12px;
+      }
+      .it:hover {
+        background: var(--muted);
+      }
+      .it[aria-pressed="true"] {
+        background: var(--primary-soft);
+      }
+      .it time {
+        color: var(--faint);
+        font-size: 12.5px;
+        padding-top: 1px;
+      }
+      .it .ic {
+        margin-top: 3px;
+        color: var(--muted-foreground);
+      }
+      .t {
+        font-weight: 500;
+      }
+      .meta {
+        font-size: 12.5px;
+        color: var(--muted-foreground);
+      }
+      .badge {
+        display: inline-block;
+        border-radius: 99px;
+        padding: 0 8px;
+        font-size: 12px;
+        line-height: 20px;
+        background: var(--muted);
+        color: var(--muted-foreground);
+      }
+      .done {
+        background: var(--success-soft);
+        color: var(--success);
+      }
+      .failed {
+        background: var(--destructive-soft);
+        color: var(--destructive);
+      }
+      .waiting {
+        background: var(--warning-soft);
+        color: var(--warning);
+      }
+      mark {
+        background: var(--warning-soft);
+        color: inherit;
+        border-radius: 3px;
+        box-shadow: 0 0 0 1px var(--warning);
+      }
+      .det {
+        width: 350px;
+        flex: none;
+        border-left: 1px solid var(--border);
+        overflow: auto;
+        padding: 18px;
+        background: var(--background);
+      }
+      .det h2 {
+        font-size: 17px;
+        line-height: 1.35;
+        margin: 6px 0;
+      }
+      .det h3 {
+        font-size: 13px;
+        margin: 20px 0 6px;
+      }
+      .lk {
+        display: block;
+        width: 100%;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 9px 12px;
+        margin-bottom: 6px;
+        background: var(--card);
+      }
+      .lk:hover {
+        background: var(--muted);
+      }
+      .lk.found {
+        border-style: dashed;
+        border-color: var(--input);
+      }
+      .why {
+        font-size: 12.5px;
+        color: var(--muted-foreground);
+        margin-top: 3px;
+      }
+      .later {
+        border: 1px dashed var(--input);
+        border-radius: 12px;
+        padding: 12px;
+        color: var(--muted-foreground);
+        font-size: 13px;
+      }
+      .x {
+        float: right;
+        width: 36px;
+        height: 36px;
+        display: grid;
+        place-items: center;
+        border-radius: 99px;
+      }
+      .x:hover {
+        background: var(--muted);
+      }
+      .btn {
+        display: inline-block;
+        border-radius: 99px;
+        background: var(--primary);
+        color: var(--primary-foreground);
+        padding: 6px 16px;
+        margin-top: 12px;
+      }
+      .board {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+        align-items: start;
+      }
+      .board h2 {
+        font-size: 15px;
+        margin-bottom: 8px;
+      }
+      .card {
+        display: block;
+        width: 100%;
+        border: 1px solid var(--border);
+        background: var(--card);
+        border-radius: 12px;
+        padding: 12px;
+        margin-bottom: 8px;
+      }
+      .card:hover {
+        background: var(--muted);
+      }
+      .card[aria-pressed="true"] {
+        border-color: var(--foreground);
+      }
+      .mapbox {
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        position: relative;
+        overflow: hidden;
+      }
+      .mapbox svg {
+        display: block;
+        width: 100%;
+      }
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 18px;
+        font-size: 12.5px;
+        color: var(--muted-foreground);
+        padding: 10px 2px;
+      }
+      .legend i {
+        display: inline-block;
+        width: 26px;
+        border-top: 2px solid var(--foreground);
+        vertical-align: middle;
+        margin-right: 6px;
+      }
+      .legend i.f {
+        border-top: 2px dashed var(--ring);
+      }
+      .node {
+        cursor: pointer;
+      }
+      .node rect {
+        fill: var(--card);
+        stroke: var(--border);
+      }
+      .node:hover rect {
+        fill: var(--muted);
+      }
+      .node.sel rect {
+        stroke: var(--foreground);
+        stroke-width: 2;
+      }
+      .node.off {
+        opacity: 0.25;
+      }
+      .node:focus-visible {
+        outline: none;
+      }
+      .node:focus-visible rect {
+        stroke: var(--ring);
+        stroke-width: 3;
+      }
+      .e {
+        fill: none;
+        stroke: var(--foreground);
+        stroke-width: 1.6;
+      }
+      .e.f {
+        stroke: var(--ring);
+        stroke-dasharray: 5 5;
+      }
+      .e.dim {
+        opacity: 0.13;
+      }
+      .rail {
+        position: relative;
+      }
+      .rail .arcs {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 56px;
+        height: 100%;
+        overflow: visible;
+      }
+      .rail .it {
+        grid-template-columns: 20px minmax(0, 1fr);
+        margin-left: 52px;
+        width: calc(100% - 52px);
+        height: 78px;
+        overflow: hidden;
+      }
+      .rail .it time {
+        display: none;
+      }
+      .only-phone {
+        display: none;
+      }
+      @container (min-width:761px) {
+        .below {
+          display: block;
+          overflow: auto;
+        }
+        .below .main {
+          overflow: visible;
+          padding-bottom: 12px;
+        }
+        .below .det {
+          width: auto;
+          border-left: 0;
+          border-top: 1px solid var(--border);
+          columns: 3;
+          column-gap: 28px;
+          padding: 18px 28px;
+          position: relative;
+        }
+        .below .det .x {
+          position: absolute;
+          right: 8px;
+          top: 8px;
+        }
+        .below .det h3 {
+          margin-top: 0;
+          break-after: avoid;
+        }
+        .below .lk {
+          break-inside: avoid;
+          margin-bottom: 14px;
+        }
+      }
+      @container (max-width:760px) {
+        .in {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .side {
+          display: none;
+        }
+        .menu {
+          display: grid;
+        }
+        .main {
+          padding: 0 14px 40px;
+        }
+        .head {
+          min-height: 60px;
+          gap: 4px;
+          flex-wrap: wrap;
+        }
+        .head h1 {
+          font-size: 24px;
+        }
+        .chip,
+        .tabs button {
+          min-height: 40px;
+        }
+        .board {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .det {
+          position: absolute;
+          inset: auto 0 0 0;
+          width: auto;
+          max-height: 76%;
+          border: 0;
+          border-top: 1px solid var(--border);
+          border-radius: 22px 22px 0 0;
+          box-shadow: 0 -12px 40px rgb(0 0 0/0.3);
+          z-index: 9;
+        }
+        .x {
+          width: 44px;
+          height: 44px;
+        }
+        .only-wide {
+          display: none;
+        }
+        .only-phone {
+          display: block;
+        }
+        .it {
+          grid-template-columns: 40px 18px minmax(0, 1fr);
+          gap: 8px;
+          padding: 10px 4px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bar" id="bar"></div>
+    <div class="about" id="about"></div>
+    <div class="stage" id="stage"></div>
+    <script>
+      const P = {
+        message: "M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z",
+        task: "M4 6l2 2 3-4M4 16l2 2 3-4M13 6h7M13 17h7",
+        decision: "M6 3v12M6 9h8a4 4 0 0 0 4-4V3M6 21v-2M18 3l-3 3M18 3l3 3",
+        search: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l5 5",
+        insights: "M4 19V9M10 19V4M16 19v-7M21 19H3",
+        plus: "M12 5v14M5 12h14",
+        station: "M4 5h16v6H4zM4 13h16v6H4zM8 8h0M8 16h0",
+        agent: "M5 9h14v10H5zM12 9V5M9 14h0M15 14h0",
+        work: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
+        menu: "M4 7h16M4 12h16M4 17h16",
+        x: "M6 6l12 12M18 6L6 18",
+      };
+      const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
+      // Everything here is made up.
+      const I = [
+        {
+          id: "m1",
+          at: "22:04",
+          h: 0,
+          k: "message",
+          who: "lead",
+          to: "api-builder",
+          t: "The checkout rounds prices differently from the invoice",
+          b: "The checkout rounds prices differently from the invoice. Please look at both and tell me which one is right.",
+        },
+        {
+          id: "t1",
+          at: "22:10",
+          h: 0,
+          k: "task",
+          who: "api-builder",
+          t: "Fix the rounding of prices in the checkout",
+          b: "The checkout now rounds once, at the end. Tests cover three currencies.",
+          s: "done",
+          end: "22:41",
+          pr: "shop/api, pull request 214",
+        },
+        {
+          id: "d1",
+          at: "22:48",
+          h: 1,
+          k: "decision",
+          who: "api-builder",
+          t: "Prices are stored in cents, not as decimals",
+          b: "Decimals gave a different sum depending on the order of the items. Whole cents always add up.",
+          ag: "Rounding on the page: every page would have to do it the same way.",
+        },
+        {
+          id: "t2",
+          at: "23:05",
+          h: 2,
+          k: "task",
+          who: "api-builder",
+          t: "Show the same price on the invoice",
+          b: "The invoice reads the price in cents, as the checkout does.",
+          s: "done",
+          end: "23:52",
+          pr: "shop/api, pull request 219",
+        },
+        {
+          id: "t3",
+          at: "23:20",
+          h: 2,
+          k: "task",
+          who: "web-builder",
+          t: "Make the product list load faster",
+          b: "The list loads 20 products at a time. The price is worked out once instead of per row.",
+          s: "done",
+          end: "00:15",
+          pr: "shop/web, pull request 88",
+        },
+        {
+          id: "m2",
+          at: "23:58",
+          h: 3,
+          k: "message",
+          who: "reviewer",
+          to: "api-builder",
+          t: "The invoice rounds twice when there is a discount",
+          b: "The invoice rounds twice when there is a discount: once before it and once after. One cent is missing on every third invoice.",
+        },
+        {
+          id: "t4",
+          at: "00:20",
+          h: 3,
+          k: "task",
+          who: "api-builder",
+          t: "Don't round a discounted price twice",
+          b: "The discount is taken off first, then the price is rounded once.",
+          s: "done",
+          end: "00:47",
+          pr: "shop/api, pull request 223",
+        },
+        {
+          id: "d2",
+          at: "01:12",
+          h: 4,
+          k: "decision",
+          who: "lead",
+          t: "Discount codes wait until the new year",
+          b: "The prices have to be right first, and nobody is there to watch a launch over the holidays.",
+          ag: "Launching with one code only: the same risk for little gain.",
+        },
+        {
+          id: "t5",
+          at: "01:30",
+          h: 4,
+          k: "task",
+          who: "docs-writer",
+          t: "Describe prices and discounts in the handbook",
+          b: "I may not write to the handbook repository, so nothing was changed.",
+          s: "failed",
+          end: "01:36",
+        },
+        {
+          id: "m3",
+          at: "01:38",
+          h: 5,
+          k: "message",
+          who: "docs-writer",
+          to: "lead",
+          t: "I can't write to the handbook",
+          b: "I can't write to the handbook repository. Somebody has to give me access, then I can start again.",
+        },
+        {
+          id: "t6",
+          at: "06:40",
+          h: 5,
+          k: "task",
+          who: "lead",
+          t: "Give the docs writer access to the handbook",
+          b: "Waits for you: only a person can give access.",
+          s: "waiting",
+        },
+      ];
+      const L = [
+        ["m1", "t1", "r", "The task was posted from this message"],
+        ["t1", "d1", "r", "Decided while working on this task"],
+        ["t1", "t2", "r", "Posted while working on this task"],
+        ["t2", "m2", "r", "The message is about this task"],
+        ["m2", "t4", "r", "The task was posted from this message"],
+        ["t5", "m3", "r", "The message is about this task"],
+        ["m3", "t6", "r", "The task was posted from this message"],
+        ["t2", "t3", "f", "Both changed how a price is worked out, at the same time", "strong"],
+        ["t4", "t5", "f", "Both are about discounted prices", "medium"],
+        ["d1", "t3", "f", "The product list still used decimals", "weak"],
+      ];
+      const N = { message: "Message", task: "Task", decision: "Decision" },
+        SW = { done: "Done", failed: "Failed", waiting: "Needs you" };
+      const S = { v: "a", d: "desktop", theme: "light", stage: "later", q: "", k: "all", sel: "t2", tab: "board" };
+      for (const [k, v] of new URLSearchParams(location.hash.slice(1))) S[k] = v;
+      const by = id => I.find(i => i.id === id);
+      const hit = i => (S.k === "all" || i.k === S.k) && (i.t + " " + i.b + " " + i.who + " " + (i.ag || "")).toLowerCase().includes(S.q.toLowerCase());
+      const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+      const hl = s => {
+        const q = S.q.trim();
+        if (!q) return esc(s);
+        const i = s.toLowerCase().indexOf(q.toLowerCase());
+        return i < 0 ? esc(s) : esc(s.slice(0, i)) + "<mark>" + esc(s.slice(i, i + q.length)) + "</mark>" + esc(s.slice(i + q.length));
+      };
+      const later = () => S.stage === "later";
+      const who = i => (i.k === "message" ? `${i.who} to ${i.to}` : i.who);
+      const st = i => (i.s ? ` <span class="badge ${i.s}">${SW[i.s]}</span>` : "");
+      const links = id => L.filter(l => l[0] === id || l[1] === id);
+      const count = i => (later() && links(i.id).length ? ` · ${links(i.id).length} connection${links(i.id).length > 1 ? "s" : ""}` : "");
+      const item = i =>
+        `<li><button class="it" data-sel="${i.id}" aria-pressed="${S.sel === i.id}"><time>${i.at}</time>${ic(i.k)}<span><span class="t">${hl(i.t)}</span>${st(i)}<br><span class="meta">${N[i.k]} · ${hl(who(i))}${count(i)}</span>${S.q && !i.t.toLowerCase().includes(S.q.toLowerCase()) ? `<br><span class="meta">${hl(i.b)}</span>` : ""}</span></button></li>`;
+      const list = () => {
+        const f = I.filter(hit);
+        if (!f.length) return '<p class="muted" style="padding:20px 0">Nothing found. Try fewer words, or Everything.</p>';
+        const a = f.filter(i => i.at >= "22"),
+          b = f.filter(i => i.at < "22");
+        return (
+          (a.length ? `<h2 class="day">Yesterday evening</h2><ul>${a.map(item).join("")}</ul>` : "") +
+          (b.length ? `<h2 class="day">After midnight</h2><ul>${b.map(item).join("")}</ul>` : "")
+        );
+      };
+      const find = p => `<label class="find">${ic("search")}<input id="q" type="search" value="${esc(S.q)}" placeholder="${p}" aria-label="${p}"></label>`;
+      const chips = () =>
+        `<div class="chips">${[
+          ["all", "Everything"],
+          ["message", "Messages"],
+          ["task", "Tasks"],
+          ["decision", "Decisions"],
+        ]
+          .map(([k, n]) => `<button class="chip" data-k="${k}" aria-pressed="${S.k === k}">${n}</button>`)
+          .join("")}<span class="gap"></span><span class="chip">Last night ▾</span></div>`;
+      const lk = (l, id) => {
+        const o = by(l[0] === id ? l[1] : l[0]);
+        return `<button class="lk ${l[2] === "f" ? "found" : ""}" data-sel="${o.id}"><span class="meta">${N[o.k]} · ${o.at}</span><br>${esc(o.t)}<div class="why">${l[2] === "f" ? `Found, ${l[4]}: ` : ""}${l[3]}</div></button>`;
+      };
+      const det = () => {
+        const i = by(S.sel);
+        if (!i) return "";
+        const l = links(i.id),
+          sec = (h, x) => (x.length ? `<h3>${h}</h3>${x.map(y => lk(y, i.id)).join("")}` : "");
+        return `<aside class="det" aria-label="Details"><button class="x" data-sel="" aria-label="Close">${ic("x")}</button><span class="meta">${N[i.k]} · ${i.at}${i.end ? " to " + i.end : ""}</span><h2>${hl(i.t)}</h2><p class="meta">${esc(who(i))}${st(i)}</p><p style="margin-top:10px">${hl(i.b)}</p>${i.ag ? `<p class="muted small" style="margin-top:8px"><b>Decided against:</b> ${hl(i.ag)}</p>` : ""}${i.pr ? `<p class="small" style="margin-top:8px"><u>${i.pr}</u></p>` : ""}
+ ${
+   later()
+     ? sec(
+         "What led to it",
+         l.filter(x => x[2] === "r" && x[1] === i.id),
+       ) +
+       sec(
+         "What came out of it",
+         l.filter(x => x[2] === "r" && x[0] === i.id),
+       ) +
+       sec(
+         "Perhaps connected",
+         l.filter(x => x[2] === "f"),
+       )
+     : '<h3>Connections</h3><p class="later">Comes later: what led to it, what came out of it, and what may hang together with it.</p>'
+ }
+ <button class="btn">${i.k === "message" ? "Open the conversation" : i.k === "task" ? "Open the task" : "Open its session"}</button></aside>`;
+      };
+      const side =
+        c => `<nav class="side" aria-label="Navigation"><div class="brand"><svg width="20" height="20" viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 23Q16 29 26 23M6 23Q8 13 16 7M26 23Q24 13 16 7"/></g><g fill="currentColor"><circle cx="6" cy="23" r="3.6"/><circle cx="26" cy="23" r="3.6"/><circle cx="16" cy="7" r="3.6"/></g><circle cx="16" cy="26" r="2.8" fill="var(--signal)"/></svg>Spanwire</div>
+ ${[["plus", "New"], ["search", "Search"], ...(S.v === "b" ? [] : [["insights", "Insights"]]), ["task", "Tasks"], ["station", "Stations"], ["agent", "Agents"], ["work", "Workspaces"]].map(([k, n]) => `<span class="row" ${n === c ? 'aria-current="page"' : ""}>${ic(k)}${n}</span>`).join("")}<div class="sec">Working</div><span class="row">web-builder</span><div class="sec">Chats</div><span class="row">lead</span><span class="row">docs-writer</span></nav>`;
+      const head = (t, x = "") => `<header class="head"><span class="menu">${ic("menu")}</span><h1>${t}</h1>${x}</header>`;
+      const A = () =>
+        `${side("Insights")}<div class="page"><main class="main">${head("Insights")}${find("Search messages, tasks and decisions")}${chips()}${list()}</main>${det()}</div>`;
+      const card = i =>
+        `<button class="card" data-sel="${i.id}" aria-pressed="${S.sel === i.id}">${esc(i.t)}<br><span class="meta">${i.who} · ${i.at}${count(i)}</span><br>${st(i)}</button>`;
+      const B = () => {
+        const T = I.filter(i => i.k === "task"),
+          tab = S.q ? "happened" : S.tab;
+        return `${side("Tasks")}<div class="page"><main class="main">${head(
+          "Tasks",
+          `<div class="tabs">${[
+            ["board", "Board"],
+            ["happened", "What happened"],
+          ]
+            .map(([k, n]) => `<button data-tab="${k}" aria-pressed="${tab === k}">${n}</button>`)
+            .join("")}</div>`,
+        )}${find("Search messages, tasks and decisions")}${
+          tab === "board"
+            ? `<div class="board" style="margin-top:20px"><section><h2>Waiting</h2>${T.filter(i => i.s === "waiting")
+                .map(card)
+                .join("")}</section><section><h2>In progress</h2><p class="muted">Nothing in progress.</p></section><section><h2>Finished</h2>${T.filter(
+                i => i.s !== "waiting",
+              )
+                .reverse()
+                .map(card)
+                .join("")}</section></div>`
+            : chips() + list()
+        }</main>${det()}</div>`;
+      };
+      const LN = ["lead", "reviewer", "api-builder", "web-builder", "docs-writer"];
+      const map = () => {
+        const W = 960,
+          w = 130,
+          h = 54,
+          x = i => 92 + i.h * 145,
+          y = i => 12 + LN.indexOf(i.who) * 78,
+          cx = i => x(i) + w / 2,
+          cy = i => y(i) + h / 2;
+        const near = S.sel ? new Set([S.sel, ...links(S.sel).flatMap(l => [l[0], l[1]])]) : null;
+        const wrap = s => {
+          const o = [""];
+          for (const q of s.split(" ")) {
+            if ((o.at(-1) + " " + q).trim().length > 20) o.push(q);
+            else o[o.length - 1] = (o.at(-1) + " " + q).trim();
+          }
+          return o.length > 2 ? [o[0], o[1].slice(0, 17) + "…"] : o;
+        };
+        const edge = l => {
+          const a = by(l[0]),
+            b = by(l[1]);
+          let d;
+          if (y(a) === y(b)) {
+            const over = Math.abs(b.h - a.h) > 1;
+            d = over
+              ? `M${cx(a)} ${y(a) + h}C${cx(a)} ${y(a) + h + 22} ${cx(b)} ${y(b) + h + 22} ${cx(b)} ${y(b) + h}`
+              : `M${x(a) + w} ${cy(a)}L${x(b)} ${cy(b)}`;
+          } else {
+            const dn = y(b) > y(a),
+              y1 = dn ? y(a) + h : y(a),
+              y2 = dn ? y(b) : y(b) + h,
+              m = (y1 + y2) / 2;
+            d = `M${cx(a)} ${y1}C${cx(a)} ${m} ${cx(b)} ${m} ${cx(b)} ${y2}`;
+          }
+          return `<path class="e ${l[2] === "f" ? "f" : ""} ${S.sel && l[0] !== S.sel && l[1] !== S.sel ? "dim" : ""}" d="${d}"/>`;
+        };
+        return `<div class="mapbox only-wide"><svg viewBox="0 0 ${W} 390" role="group" aria-label="Map of what happened, by agent and time">${LN.map((n, i) => `<line x1="0" x2="${W}" y1="${i * 78 + 78}" y2="${i * 78 + 78}" stroke="var(--grid)"/><text x="12" y="${i * 78 + 43}" font-size="12.5" fill="var(--muted-foreground)">${n}</text>`).join("")}${later() ? L.map(edge).join("") : ""}${I.map(
+          i =>
+            `<g class="node ${S.sel === i.id ? "sel" : ""} ${hit(i) ? "" : "off"}" data-sel="${i.id}" tabindex="0" role="button" aria-label="${N[i.k]}, ${i.at}: ${esc(i.t)}"><rect x="${x(i)}" y="${y(i)}" width="${w}" height="${h}" rx="10"/><text x="${x(i) + 9}" y="${y(i) + 15}" font-size="10.5" fill="var(--${i.s === "failed" ? "destructive" : i.s === "waiting" ? "warning" : i.s ? "success" : "faint"})">${i.at} ${N[i.k]}${i.s ? ", " + SW[i.s].toLowerCase() : ""}</text>${wrap(
+              i.t,
+            )
+              .map((s, n) => `<text x="${x(i) + 9}" y="${y(i) + 30 + n * 15}" font-size="12" fill="var(--foreground)">${esc(s)}</text>`)
+              .join("")}</g>`,
+        ).join("")}</svg></div>`;
+      };
+      const rail = () => {
+        const f = I.filter(hit),
+          H = 78,
+          p = id => f.findIndex(i => i.id === id) * H + 22;
+        const arcs = later()
+          ? L.filter(l => f.includes(by(l[0])) && f.includes(by(l[1])))
+              .map(l => {
+                const a = p(l[0]),
+                  b = p(l[1]),
+                  r = Math.min(38, 10 + (b - a) / 12);
+                return `<path class="e ${l[2] === "f" ? "f" : ""} ${S.sel && l[0] !== S.sel && l[1] !== S.sel ? "dim" : ""}" d="M46 ${a}C${46 - r * 1.3} ${a} ${46 - r * 1.3} ${b} 46 ${b}"/>`;
+              })
+              .join("")
+          : "";
+        return `<div class="rail only-phone"><svg class="arcs" aria-hidden="true">${arcs}${f.map(i => `<circle cx="46" cy="${p(i.id)}" r="4" fill="var(--foreground)"/>`).join("")}</svg><ul>${f
+          .map(i =>
+            item(i)
+              .replace(count(i), "")
+              .replace(" · ", " · " + i.at + " · "),
+          )
+          .join("")}</ul></div>`;
+      };
+      const C = () =>
+        `${side("Insights")}<div class="page below"><main class="main">${head("Insights")}${find("Search messages, tasks and decisions")}${chips()}${map()}${rail()}${later() ? '<div class="legend"><span><i></i>Recorded</span><span><i class="f"></i>Found by Spanwire, perhaps connected</span></div>' : '<p class="later" style="margin-top:12px">The lines between them come later. Until then the map shows who did what, and when.</p>'}</main>${det()}</div>`;
+      const ABOUT = {
+        a: [
+          "A: a page of its own, the list first",
+          "You read last night from top to bottom, like a diary. One field searches everything. Click an entry and see beside it what led to it and what may hang together with it.",
+          "Useful from the first day, and easy on a phone. The connections stand beside one entry; there is no picture of everything.",
+        ],
+        b: [
+          "B: part of Tasks",
+          "Tasks gets a second view, “What happened”, and a search field. Connections stand on the task.",
+          "No new place to learn. But messages and decisions that belong to no task are easy to miss here.",
+        ],
+        c: [
+          "C: a page of its own, the map first",
+          "Each agent has a line, time runs to the right, and lines show what led to what. On a phone the map becomes a list with arcs.",
+          "Shows best how things hang together. But the lines only come later, and a busy week gets crowded.",
+        ],
+      };
+      const seg = (k, o) => `<div class="set">${o.map(([v, n]) => `<button data-set="${k}:${v}" aria-pressed="${S[k] === v}">${n}</button>`).join("")}</div>`;
+      function draw() {
+        document.documentElement.dataset.theme = S.theme;
+        document.body.className = S.d;
+        bar.innerHTML =
+          seg("v", [
+            ["a", "A: list"],
+            ["b", "B: in Tasks"],
+            ["c", "C: map"],
+          ]) +
+          seg("d", [
+            ["desktop", "Desktop"],
+            ["phone", "Phone"],
+          ]) +
+          seg("stage", [
+            ["first", "First version"],
+            ["later", "Later, with connections"],
+          ]) +
+          seg("theme", [
+            ["light", "Light"],
+            ["dark", "Dark"],
+          ]);
+        const a = ABOUT[S.v];
+        about.innerHTML = `<b>${a[0]}</b><p>${a[1]}</p><p class="muted">${a[2]} All data is made up; search and clicks work.</p>`;
+        const old = document.querySelector(".main"),
+          top = old ? old.scrollTop : 0;
+        stage.innerHTML = `<div class="app"><div class="in">${{ a: A, b: B, c: C }[S.v]()}</div></div>`;
+        document.querySelector(".main").scrollTop = top;
+      }
+      const act = e => {
+        const b = e.target.closest("[data-set],[data-sel],[data-k],[data-tab]");
+        if (!b) return;
+        const D = b.dataset;
+        if (D.set) {
+          const [k, v] = D.set.split(":");
+          S[k] = v;
+          if (k === "d") S.sel = v === "phone" ? "" : "t2";
+        } else if ("sel" in D) S.sel = D.sel;
+        else if (D.k) S.k = D.k;
+        else {
+          S.tab = D.tab;
+          S.q = "";
+        }
+        draw();
+        const s = D.sel ? `[data-sel="${D.sel}"]` : D.set ? `[data-set="${D.set}"]` : D.k ? `[data-k="${D.k}"]` : D.tab ? `[data-tab="${D.tab}"]` : "";
+        if (s) document.querySelector(s)?.focus({ preventScroll: true });
+      };
+      document.addEventListener("click", act);
+      document.addEventListener("keydown", e => {
+        if ((e.key === "Enter" || e.key === " ") && e.target.matches("g.node")) {
+          e.preventDefault();
+          act(e);
+        }
+        if (e.key === "Escape" && S.sel) {
+          S.sel = "";
+          draw();
+        }
+      });
+      document.addEventListener("input", e => {
+        if (e.target.id === "q") {
+          S.q = e.target.value;
+          const c = e.target.selectionStart;
+          draw();
+          const n = document.getElementById("q");
+          n.focus();
+          try {
+            n.setSelectionRange(c, c);
+          } catch {}
+        }
+      });
+      if (matchMedia("(max-width:700px)").matches && !location.hash) {
+        S.d = "phone";
+        S.sel = "";
+      }
+      draw();
+    </script>
+  </body>
+</html>
