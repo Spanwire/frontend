@@ -7,6 +7,8 @@ export const EN_WAKE = {
   wakeMachineFailed: "The machine didn't wake up.",
   wakeMachineCauses:
     "Check that Wake-on-LAN is on in its BIOS or UEFI, that its operating system keeps Wake-on-LAN on after a shutdown, that it has power and a network cable (Wi-Fi rarely wakes), and that its station starts when it boots.",
+  wakeOnLanOff:
+    "Wake-on-LAN is off on this machine, so it can't be woken once it sleeps or is switched off. Its owner can switch it on in the network or energy settings of its operating system.",
   wakeMachineAgain: "Wake again",
   wakeMachineAgainNamed: "Wake {name} again",
   wakeMachineBlocked: {

@@ -13,13 +13,15 @@ import { since } from "./session-text";
 type Props = { s: StationView | null; t: SessionsCopy; now: number; full?: boolean };
 
 /** The wake control of one station: nothing when it is online, the row has no hub station, or (short) it can't be woken; else the button,
- * "Waking…" with the time since it was asked, or the failed sentence with Wake again. With full, the causes and the hub's reason too. */
+ * "Waking…" with the time since it was asked, or the failed sentence with Wake again. With full, the causes and the hub's reason too.
+ * Full also says that Wake-on-LAN is off, while the machine is on too (Spanwire/spanwire#514). */
 export function StationWake({ s, t, now, full = false }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const w = s?.wake;
+  const off = full && w?.wakeOnLan === false ? <span className="max-w-72 text-xs whitespace-normal text-muted-foreground">{t.wakeOnLanOff}</span> : null;
   if (!s || !w || w.blocked === "online") {
-    return null;
+    return off;
   }
   const ask = async () => {
     setError(null);
@@ -64,6 +66,7 @@ export function StationWake({ s, t, now, full = false }: Props) {
   return (
     <span className="grid max-w-72 gap-1 whitespace-normal">
       {body}
+      {off}
       {error !== null && (
         <span role="alert" className="text-xs text-destructive">
           {error}

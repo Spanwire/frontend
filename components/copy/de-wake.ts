@@ -9,6 +9,8 @@ export const DE_WAKE: typeof EN_WAKE = {
   wakeMachineFailed: "Der Rechner ist nicht aufgewacht.",
   wakeMachineCauses:
     "Prüfe, ob Wake-on-LAN im BIOS oder der UEFI aktiviert ist, ob das Betriebssystem Wake-on-LAN nach dem Herunterfahren aktiv lässt, ob Strom und Netzwerkkabel vorhanden sind (WLAN weckt selten), und ob die Station beim Booten startet.",
+  wakeOnLanOff:
+    "Wake-on-LAN ist auf diesem Rechner aus, deshalb kann er nicht geweckt werden, sobald er schläft oder ausgeschaltet ist. Der Besitzer kann es in den Netzwerk- oder Energieeinstellungen des Betriebssystems einschalten.",
   wakeMachineAgain: "Erneut wecken",
   wakeMachineAgainNamed: "{name} erneut wecken",
   wakeMachineBlocked: {
