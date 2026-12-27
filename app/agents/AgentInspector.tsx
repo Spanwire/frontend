@@ -66,7 +66,7 @@ function SessionFacts({ a, t, stamp, f }: { a: MyAgent; t: Copy; stamp: Stamp; f
         <dd>{a.session ? fill(p.boundTo, { session: a.session.sessionId.slice(0, 8), station: a.session.station }) : p.notBound}</dd>
       </dl>
       {a.session && (
-        <ActionForm action={f.forms.unbind} submit={p.unbind} failed={t.failed} danger>
+        <ActionForm action={f.forms.unbind} submit={p.unbind} confirm={p.unbindConfirm} failed={t.failed} cancel={p.cancel} danger>
           {f.id}
           {f.done(p.unbound)}
         </ActionForm>
