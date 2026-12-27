@@ -5,6 +5,7 @@ import type { AgentGrants as Grants } from "@/client/types";
 import type { Copy } from "@/components/copy";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { GRANTS, isOn, turned, useGrants, type GrantName } from "./grants";
+import { StartStations } from "./StartStations";
 
 type Change = (change: SetAgentGrantsBody) => void;
 type Words = Copy["agentGrants"];
@@ -41,6 +42,7 @@ function Grant({ name, grants, change, t }: { name: GrantName; grants: Grants; c
         {t[name].hint}
       </p>
       {on && name !== "start" && <Reach name={name} value={grants[name]} change={change} t={t} />}
+      {on && name === "start" && <StartStations grants={grants} change={change} t={t} />}
     </li>
   );
 }

@@ -24,7 +24,7 @@ const { Intro } = await import("@/app/sessions/[station]/[session]/SessionPage")
 
 const EN = copyFor("en");
 const DE = copyFor("de");
-const OFF: Grants = { start: false, read: "off", answer: "off", stop: "off" };
+const OFF: Grants = { start: false, startStations: null, read: "off", answer: "off", stop: "off" };
 const CALL: AgentCall = {
   id: 7,
   agent: { id: "a1", name: "lead" },
@@ -56,8 +56,8 @@ describe("an agent's switches", () => {
   });
 
   it("choose between the agent's own sessions and all, except for starting", () => {
-    const out = html({ start: true, read: "own", answer: "off", stop: "all" });
-    expect(out.match(/checked=""/g)).toHaveLength(3);
+    const out = html({ start: true, startStations: null, read: "own", answer: "off", stop: "all" });
+    expect(out.match(/checked=""/g)).toHaveLength(4);
     expect(out.match(/<select/g)).toHaveLength(2);
     expect(out).toMatch(/<option[^>]*value="own" selected=""/);
     expect(out).toMatch(/<option[^>]*value="all" selected=""/);
