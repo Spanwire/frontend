@@ -75,6 +75,7 @@ export const DE_SESSIONS: Copy["sessions"] = {
   claudeUsageHasReset: "ist seitdem zurückgesetzt",
   modelSpeed: "{n} Tokens/s",
   modelSpeedTitle: "Das Modell von {name} schreibt {n} Tokens pro Sekunde, gemessen vor {ago} an den Antworten seiner Sitzungen.",
+  agentsLabel: "Agenten:",
   presenceNeedsYou: "{n} Sitzungen brauchen dich",
   presenceNeedsYouOne: "1 Sitzung braucht dich",
   presenceQuiet: "Keine Sitzung braucht dich",

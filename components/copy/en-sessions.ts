@@ -72,6 +72,7 @@ export const EN_SESSIONS = {
   claudeUsageHasReset: "has reset since",
   modelSpeed: "{n} tokens/s",
   modelSpeedTitle: "{name}'s model writes {n} tokens a second, measured from its sessions' answers {ago} ago.",
+  agentsLabel: "Agents:",
   presenceNeedsYou: "{n} sessions need you",
   presenceNeedsYouOne: "1 session needs you",
   presenceQuiet: "No session needs you",
