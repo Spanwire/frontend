@@ -117,6 +117,11 @@ export const EN_NOTIFICATIONS = {
       done: "Woke {agent}'s session on {station} for its messages",
       failed: "Waking {agent}'s session on {station} failed",
     },
+    "agent.handover": {
+      label: "Agent handed over",
+      done: "{agent} handed over to a fresh session on {station}",
+      failed: "{agent}'s handover on {station} failed",
+    },
     "agent.bind": { label: "Agent bound", done: "Bound {agent} to {session} on {station}" },
     "agent.unbind": { label: "Agent unbound", done: "Unbound {agent} from its session" },
     "agent.grants": { label: "Agent's permissions changed", done: "Changed what {agent} may do for you" },

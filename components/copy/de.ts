@@ -1,6 +1,7 @@
 import type { Copy } from "./en";
 import { DE_CHAT } from "./de-chat";
 import { DE_AGENT_GRANTS } from "./de-grants";
+import { DE_GITHUB } from "./de-github";
 import { DE_GRID } from "./de-grid";
 import { DE_MESSAGES_PAGE, DE_DASH, DE_AGENTS_PAGE, DE_WORKSPACES_PAGE, DE_ORGS_PAGE } from "./de-pages";
 import { DE_NOTIFICATIONS } from "./de-notifications";
@@ -163,4 +164,5 @@ export const DE: Copy = {
   tasks: DE_TASKS,
   pair: DE_PAIR,
   setUpKeys: DE_SET_UP_KEYS,
+  github: DE_GITHUB,
 };

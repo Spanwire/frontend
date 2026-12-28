@@ -11,7 +11,7 @@ export function task(more: Partial<Task> = {}): Task {
     workspace: { id: "w1", name: "Home" },
     text: "Fix the link",
     text_cut: false,
-    needs: { coding_agent: null, os: null, station: null },
+    needs: { coding_agent: null, model: null, os: null, station: null },
     state: "open",
     poster: { name: "marcel", person: "marcel" },
     holder: null,
@@ -30,6 +30,7 @@ export function task(more: Partial<Task> = {}): Task {
     issue: null,
     origin: null,
     pull_requests: null,
+    ran: null,
     ...more,
   };
 }

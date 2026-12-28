@@ -1,5 +1,6 @@
 import { EN_CHAT } from "./en-chat";
 import { EN_AGENT_GRANTS } from "./en-grants";
+import { EN_GITHUB } from "./en-github";
 import { EN_GRID } from "./en-grid";
 import { EN_MESSAGES_PAGE, EN_DASH, EN_AGENTS_PAGE, EN_WORKSPACES_PAGE, EN_ORGS_PAGE } from "./en-pages";
 import { EN_NOTIFICATIONS } from "./en-notifications";
@@ -160,6 +161,7 @@ export const EN = {
   tasks: EN_TASKS,
   pair: EN_PAIR,
   setUpKeys: EN_SET_UP_KEYS,
+  github: EN_GITHUB,
 };
 
 /** The shape every language's strings have: the English ones'. */
