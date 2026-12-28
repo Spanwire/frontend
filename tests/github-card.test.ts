@@ -22,6 +22,7 @@ const CONNECTION = { plugin: "github", connected: true, workspaces: ["w1"], plac
 const WORKSPACES = { workspaces: [{ id: "w1", name: "Studio", role: "admin" }] };
 
 const APP_URL = "https://github.com/apps/x";
+const BEFORE: GithubRead = { connected: true, workspaces: ["w1"], places: [], setup: null, choices: [{ id: "w1", name: "Studio" }] };
 const AUTHORIZE = "https://github.com/login";
 
 describe("what the GitHub card reads", () => {
@@ -31,7 +32,7 @@ describe("what the GitHub card reads", () => {
     expect(asked).toEqual([["GET", "/api/v1/plugin-connections", undefined]]);
   });
 
-  it("is nothing when the hub refuses", async () => {
+  it("is nothing at a hub from before plugins", async () => {
     hub([404, { error: "not found" }]);
     expect(await readGithub()).toBeNull();
   });
@@ -45,6 +46,22 @@ describe("what the GitHub card reads", () => {
   it("has no set-up for anyone else", async () => {
     hub([200, { connections: [CONNECTION] }], [200, { operator: false, plugins: [] }], [200, WORKSPACES]);
     expect((await readGithub())?.setup).toBeNull();
+  });
+});
+
+describe("what the GitHub card reads while the hub doesn't answer", () => {
+  it("keeps what it showed when the connection can't be read", async () => {
+    hub([500, { error: "broken" }]);
+    expect(await readGithub(BEFORE)).toBe(BEFORE);
+    vi.stubGlobal("fetch", async () => new Response("<html>bad gateway</html>", { status: 502 }));
+    expect(await readGithub(BEFORE)).toBe(BEFORE);
+  });
+
+  it("says nothing about workspaces it couldn't read, rather than that there are none", async () => {
+    hub([200, { connections: [CONNECTION] }], [200, { operator: false, plugins: [] }], [403, { error: "no" }]);
+    expect((await readGithub())?.choices).toBeNull();
+    hub([200, { connections: [CONNECTION] }], [500, {}], [500, {}]);
+    expect(await readGithub(BEFORE)).toMatchObject({ choices: BEFORE.choices, setup: null });
   });
 });
 
@@ -121,7 +138,7 @@ const READ: GithubRead = { connected: false, workspaces: [], places: [], setup: 
 const noop = () => {};
 
 function show(github: Partial<Github>, lang: "en" | "de" = "en") {
-  const all: Github = { read: READ, places: null, busy: false, setUp: noop, connect: noop, save: noop, disconnect: noop, retry: noop, ...github };
+  const all: Github = { read: READ, places: null, busy: false, inApp: false, setUp: noop, connect: noop, save: noop, disconnect: noop, retry: noop, ...github };
   return renderToStaticMarkup(createElement(GithubView, { copy: copyFor(lang), github: all }));
 }
 
@@ -183,5 +200,31 @@ describe("the GitHub card of a connected person", () => {
     expect(html).toContain(t.retry);
     expect(html).toContain(t.reconnect);
     expect(html).toContain(t.disconnect);
+  });
+});
+
+describe("the GitHub card in Spanwire's app, and when something couldn't be read", () => {
+  const t = copyFor("en").github;
+  const connected = { ...READ, connected: true, workspaces: ["w1"] };
+
+  it("offers no connecting and no set-up in the app, and says where they are done", () => {
+    const html = show({ inApp: true, read: { ...READ, setup: { name: "github", state: "ready", setUp: false } } });
+    expect(html).toContain(t.inBrowser);
+    expect(html).not.toContain(t.setUp);
+    const person = show({ inApp: true });
+    expect(person).toContain(t.inBrowser);
+    expect(person).not.toContain(t.connect);
+    expect(show({ inApp: true, read: connected, places: { ok: false, status: 409, error: "x" } })).not.toContain(t.reconnect);
+  });
+
+  it("offers to try again when the workspaces couldn't be read", () => {
+    const html = show({ read: { ...READ, choices: null } });
+    expect(html).toContain("couldn&#x27;t be read");
+    expect(html).toContain(t.retry);
+    expect(html).not.toContain(t.noWorkspaces);
+  });
+
+  it("says that Spanwire couldn't be reached", () => {
+    expect(show({ read: connected, places: { ok: false, status: 0, error: "" } })).toContain("couldn&#x27;t be reached");
   });
 });

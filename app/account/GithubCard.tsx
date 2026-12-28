@@ -4,7 +4,6 @@
 import { useState } from "react";
 import type { Language } from "@/client/language";
 import { copyFor, type Copy } from "@/components/copy";
-import { hubRefusalText } from "@/components/failure";
 import { fill } from "@/components/fill";
 import { ACTION_ICONS, Icon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
@@ -13,7 +12,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Confirm, Dialog } from "../sessions/SessionDialogs";
-import type { GithubPlaces, GithubRead, GithubSetup } from "./github";
+import { failureText, type GithubPlaces, type GithubRead, type GithubSetup } from "./github";
 import { useGithub, type Github } from "./useGithub";
 
 type Words = Copy["github"];
@@ -31,13 +30,15 @@ export function setupText(t: Words, { state, setUp }: GithubSetup): string {
 }
 
 /** The operator's part: how the App stands, and while it isn't set up, the button that starts making it. */
-function Operator({ t, setup, busy, onSetUp }: { t: Words; setup: GithubSetup; busy: boolean; onSetUp: (organization: string) => void }) {
+function Operator({ t, setup, github }: { t: Words; setup: GithubSetup; github: Github }) {
+  const { busy, inApp, setUp: onSetUp } = github;
   const [organization, setOrganization] = useState("");
   return (
     <div className="grid gap-2">
       <p className="font-medium">{t.appTitle}</p>
       <output className="text-data">{setupText(t, setup)}</output>
-      {setup.state === "ready" && setup.setUp === false && (
+      {setup.state === "ready" && setup.setUp === false && inApp && <p className="text-data">{t.inBrowser}</p>}
+      {setup.state === "ready" && setup.setUp === false && !inApp && (
         <form
           className="grid gap-2"
           onSubmit={e => {
@@ -96,15 +97,33 @@ function Ticks({
   );
 }
 
+/** The workspaces couldn't be read: that is said, with a way to try again. */
+function NoChoices({ t, github }: { t: Words; github: Github }) {
+  return (
+    <div className="grid gap-2">
+      <output className="text-data">{t.workspacesFailed}</output>
+      <Button variant="outline" className="justify-self-start" disabled={github.busy} onClick={github.retry}>
+        <Icon icon={ACTION_ICONS.refresh} />
+        {t.retry}
+      </Button>
+    </div>
+  );
+}
+
+type WorkspacesProps = { t: Words; read: GithubRead; chosen: string[]; github: Github; onChange: (w: string[]) => void };
+
 /** The workspaces to tick, with who then reads an issue's title and text. */
-function Workspaces({ t, read, chosen, busy, onChange }: { t: Words; read: GithubRead; chosen: string[]; busy: boolean; onChange: (w: string[]) => void }) {
+function Workspaces({ t, read, chosen, github, onChange }: WorkspacesProps) {
+  if (read.choices === null) {
+    return <NoChoices t={t} github={github} />;
+  }
   return (
     <div className="grid gap-2">
       <p className="text-sm">{t.visibility}</p>
       {read.choices.length === 0 ? (
         <p className="text-data">{t.noWorkspaces}</p>
       ) : (
-        <Ticks legend={t.workspaces} options={read.choices} chosen={chosen} busy={busy} onChange={onChange} />
+        <Ticks legend={t.workspaces} options={read.choices} chosen={chosen} busy={github.busy} onChange={onChange} />
       )}
     </div>
   );
@@ -113,9 +132,12 @@ function Workspaces({ t, read, chosen, busy, onChange }: { t: Words; read: Githu
 /** Not connected yet: the workspaces, then on to GitHub. */
 function Connect({ t, read, github }: { t: Words; read: GithubRead; github: Github }) {
   const [chosen, setChosen] = useState<string[]>([]);
+  if (github.inApp) {
+    return <p className="text-data">{t.inBrowser}</p>;
+  }
   return (
     <div className="grid gap-3">
-      <Workspaces t={t} read={read} chosen={chosen} busy={github.busy} onChange={setChosen} />
+      <Workspaces t={t} read={read} chosen={chosen} github={github} onChange={setChosen} />
       <Button className="justify-self-start" disabled={github.busy || chosen.length === 0} onClick={() => github.connect(chosen)}>
         <Icon icon={ACTION_ICONS.external} />
         {t.connect}
@@ -130,16 +152,19 @@ type ChooseProps = { t: Words; copy: Copy; read: GithubRead; github: Github };
 function Unread({ t, copy, read, github, refusal }: ChooseProps & { refusal: { status: number; error: string } }) {
   return (
     <div className="grid gap-3">
-      <output className="text-data">{hubRefusalText(copy, refusal)}</output>
+      <output className="text-data">{failureText(copy, refusal)}</output>
+      {github.inApp && <p className="text-data">{t.inBrowser}</p>}
       <div className="flex flex-wrap gap-3">
         <Button variant="outline" disabled={github.busy} onClick={github.retry}>
           <Icon icon={ACTION_ICONS.refresh} />
           {t.retry}
         </Button>
-        <Button variant="outline" disabled={github.busy || read.workspaces.length === 0} onClick={() => github.connect(read.workspaces)}>
-          <Icon icon={ACTION_ICONS.external} />
-          {t.reconnect}
-        </Button>
+        {!github.inApp && (
+          <Button variant="outline" disabled={github.busy || read.workspaces.length === 0} onClick={() => github.connect(read.workspaces)}>
+            <Icon icon={ACTION_ICONS.external} />
+            {t.reconnect}
+          </Button>
+        )}
       </div>
     </div>
   );
@@ -179,7 +204,7 @@ function Choose(props: ChooseProps) {
   const picked = (repositories ?? read.places).filter(p => places.places.includes(p));
   return (
     <div className="grid gap-3">
-      <Workspaces t={t} read={read} chosen={inWorkspaces} busy={busy} onChange={setWorkspaces} />
+      <Workspaces t={t} read={read} chosen={inWorkspaces} github={github} onChange={setWorkspaces} />
       <Repositories t={t} places={places} chosen={picked} busy={busy} onChange={setRepositories} />
       <Button className="justify-self-start" disabled={busy || inWorkspaces.length === 0} onClick={() => github.save(picked, inWorkspaces)}>
         {t.save}
@@ -224,7 +249,7 @@ export function GithubView({ copy, github }: { copy: Copy; github: Github }) {
     <Card data-testid="github-card">
       <CardTitle>{t.title}</CardTitle>
       <CardDescription>{t.intro}</CardDescription>
-      {read.setup && <Operator t={t} setup={read.setup} busy={busy} onSetUp={github.setUp} />}
+      {read.setup && <Operator t={t} setup={read.setup} github={github} />}
       {read.connected ? (
         <>
           <output className="text-data">{fill(t.connected, { n: read.places.length })}</output>

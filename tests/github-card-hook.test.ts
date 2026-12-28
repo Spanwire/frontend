@@ -111,3 +111,23 @@ describe("what the hook does", () => {
     expect(ASSIGN).not.toHaveBeenCalled();
   });
 });
+
+describe("what the hook does without an answer, and in the app", () => {
+  it("says that Spanwire couldn't be reached when a call fails or a proxy answers for the hub", async () => {
+    const text = `${EN.failed} ${EN.github.unreachable}`;
+    vi.stubGlobal("fetch", async () => new Response("<html>bad gateway</html>", { status: 502 }));
+    mount().connect(["w1"]);
+    await vi.waitFor(() => expect(SAY).toHaveBeenCalledWith(false, text));
+    SAY.mockClear();
+    vi.stubGlobal("fetch", async () => Promise.reject(new TypeError("offline")));
+    mount().save([], ["w1"]);
+    await vi.waitFor(() => expect(SAY).toHaveBeenCalledWith(false, text));
+  });
+
+  it("knows whether it runs in Spanwire's app", () => {
+    hub(NOTHING);
+    expect(mount().inApp).toBe(false);
+    Object.assign(window, { spanwireNative: { hub: { request: async () => ({ status: 200, body: { connections: [] } }) } } });
+    expect(mount().inApp).toBe(true);
+  });
+});

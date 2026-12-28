@@ -1,13 +1,13 @@
 // The GitHub card's hook (Spanwire/web #94): reads the connection, and again after every change; says how a return from GitHub ended; and
 // does what the card's buttons ask, through github.ts. It runs inside the page's shell, whose toasts it uses.
 import { useCallback, useEffect, useRef, useState } from "react";
-import { CHANGED } from "@/client/hub";
+import { CHANGED, nativeHub } from "@/client/hub";
 import { useRouter, useSearchParams } from "@/client/navigation";
 import type { Copy } from "@/components/copy";
-import { hubRefusalText } from "@/components/failure";
 import { useToast } from "@/components/shell/Toasts";
 import {
   disconnect,
+  failureText,
   postForm,
   readGithub,
   readPlaces,
@@ -26,6 +26,8 @@ export type Github = {
   read: GithubRead | null;
   places: GithubPlaces | null;
   busy: boolean;
+  /** In Spanwire's app, where the hub refuses to set up or connect: both are done in a browser. */
+  inApp: boolean;
   setUp: (organization: string) => void;
   connect: (workspaces: string[]) => void;
   save: (places: string[], workspaces: string[]) => void;
@@ -45,12 +47,14 @@ function useGithubRead() {
   const [read, setRead] = useState<GithubRead | null>(null);
   const [places, setPlaces] = useState<GithubPlaces | null>(null);
   const newest = useRef(0);
+  const last = useRef<GithubRead | null>(null);
   const load = useCallback(async () => {
     const asked = ++newest.current;
-    const next = await readGithub();
+    const next = await readGithub(last.current);
     if (asked !== newest.current) {
       return;
     }
+    last.current = next;
     setRead(next);
     const found = next?.connected ? await readPlaces() : null;
     if (asked === newest.current) {
@@ -97,7 +101,7 @@ function useLeaving(t: Copy) {
     window.addEventListener("pageshow", shown);
     return () => window.removeEventListener("pageshow", shown);
   }, []);
-  const refused = useCallback<Refused>(r => say(false, `${t.failed} ${hubRefusalText(t, r)}`), [say, t]);
+  const refused = useCallback<Refused>(r => say(false, `${t.failed} ${failureText(t, r)}`), [say, t]);
   return { busy, setBusy, refused, say };
 }
 
@@ -147,5 +151,5 @@ export function useGithub(t: Copy): Github {
   );
   const save = useCallback((chosen: string[], workspaces: string[]) => act(saveChoice(chosen, workspaces), t.github.saved), [act, t]);
   const end = useCallback(() => act(disconnect(), t.github.disconnected), [act, t]);
-  return { read, places, busy, setUp, connect, save, disconnect: end, retry };
+  return { read, places, busy, inApp: nativeHub() !== undefined, setUp, connect, save, disconnect: end, retry };
 }
