@@ -106,7 +106,8 @@ describe("hasInsights", () => {
 });
 
 describe("an Insights row", () => {
-  const row = (item: Insight, t = EN) => renderToStaticMarkup(createElement(InsightRow, { item, t: t.insights, states: t.tasks.states, when }));
+  const row = (item: Insight, t = EN, href = "/insights?id=i1", current = false) =>
+    renderToStaticMarkup(createElement(InsightRow, { item, t: t.insights, states: t.tasks.states, when, href, current }));
 
   it("names a message's sender and all its recipients", () => {
     const html = row(
@@ -129,9 +130,12 @@ describe("an Insights row", () => {
     expect(html).toContain(EN.insights.kinds.message);
   });
 
-  it("links a task to its path and shows its state", () => {
-    const html = row(insight({ kind: "task", state: "claimed", path: "/tasks/t1", what: "Fix the link" }));
-    expect(html).toContain('href="/tasks/t1"');
+  it("links the row's text to the insight, not the task's page, and shows its state", () => {
+    const html = row(insight({ kind: "task", state: "claimed", path: "/tasks/t1", what: "Fix the link" }), EN, "/insights?id=i1", true);
+    expect(html).toContain('href="/insights?id=i1"');
+    expect(html).not.toContain("/tasks/t1");
+    expect(html).toContain('aria-current="true"');
+    expect(html).toContain("data-row-link");
     expect(html).toContain(">In progress<");
     expect(html).toContain('data-variant="neutral"');
   });

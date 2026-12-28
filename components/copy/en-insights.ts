@@ -33,4 +33,13 @@ export const EN_INSIGHTS = {
   shown: "{n} shown.",
   shownMore: "More than {n} shown.",
   to: "{from} to {to}",
+  from: "From",
+  state: "State",
+  ended: "Ended",
+  why: "Why",
+  against: "Decided against",
+  openConversation: "Open conversation",
+  openTask: "Open task",
+  onlyBeginning: "This is only the beginning.",
+  linkHasWhole: "The link has the whole.",
 };

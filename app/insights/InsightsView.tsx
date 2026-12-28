@@ -1,6 +1,5 @@
-// The Insights page: everything the person may read, each thing once, newest first, grouped by the reader's day. The list is the hook's;
-// the view only draws it, with the day and the clock from next-app-kit-ui. A task's text links to its page, its state wears the task
-// board's look; what is null is left out.
+// The Insights page (#102): everything the person may read, each thing once, newest first, grouped by the reader's day, with the chosen
+// row read in full beside the list (Workbench). A row's text links to it (?id=), the filters stay in the address, and what is null is left out.
 import { useDates, useDisplaySettings } from "next-app-kit-ui";
 import { useEffect, useMemo, useRef, type RefObject } from "react";
 import { useSearchParams } from "@/client/navigation";
@@ -11,17 +10,27 @@ import { copyFor, type Copy } from "@/components/copy";
 import { longDay } from "@/components/dates";
 import { fill } from "@/components/fill";
 import { Icon, INSIGHT_ICONS, NAV_ICONS } from "@/components/icons";
-import { Page } from "@/components/shell/AppShell";
+import { Workbench } from "@/components/shell/AppShell";
+import { openRowLink } from "@/components/shell/LinkedRow";
 import { AppShell } from "@/components/shell/Shell";
+import { NothingSelected } from "@/components/shell/TableBits";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { STATE_LOOK } from "@/app/tasks/TaskCard";
 import { useWorkspaces } from "@/app/tasks/tasks";
+import { InsightInspector } from "./InsightInspector";
 import { InsightsFilters } from "./InsightsFilters";
-import { filterOf, hasInsightsFilter, insightsHref } from "./filter";
+import { filterOf, hasInsightsFilter, insightsHref, type InsightsFilter } from "./filter";
 import { byDay, peopleOf, useInsights, type Added, type DayGroup, type InsightsCopy, type Shown } from "./insights";
 
-type RowProps = { item: Insight; t: InsightsCopy; states: Copy["tasks"]["states"]; when: (at: string) => string };
+/** What every row of the list needs: the copy and the clock. */
+type RowBits = { t: InsightsCopy; states: Copy["tasks"]["states"]; when: (at: string) => string };
+
+/** What the list needs beyond the rows' bits: the filter for their links, and the chosen row's id. */
+type ListBits = RowBits & { filter: InsightsFilter; chosenId: string | null };
+
+/** One row's own bits: the item, its link, and whether it is the chosen one. */
+type RowProps = { item: Insight; href: string; current: boolean } & RowBits;
 
 /** Who a row is about, in words: a message's sender and its recipients, else its agent; nothing when there is nobody to name. */
 function whoOf(item: Insight, t: InsightsCopy): string | null {
@@ -35,13 +44,18 @@ function whoOf(item: Insight, t: InsightsCopy): string | null {
   return people.from ?? (people.to.length ? people.to.join(", ") : null);
 }
 
-/** One insight: its time, its kind, what it says, who it is about, its workspace, and a task's state. */
-export function InsightRow({ item, t, states, when }: RowProps) {
+/** One insight: its time, its kind, its text as the link that chooses it, who it is about, its workspace, and a task's state. */
+export function InsightRow({ item, t, states, when, href, current }: RowProps) {
   const who = whoOf(item, t);
   const workspace = item.workspace?.name ?? null;
   const state = item.state && item.state in STATE_LOOK ? (item.state as keyof typeof STATE_LOOK) : null;
   return (
-    <li data-insight={item.id} tabIndex={-1} className="grid min-w-0 gap-1 rounded-xl border border-border bg-card p-3">
+    <li
+      data-insight={item.id}
+      tabIndex={-1}
+      onClick={openRowLink}
+      className={`grid min-w-0 cursor-pointer gap-1 rounded-xl border bg-card p-3 ${current ? "border-2 border-foreground/40" : "border-border"}`}
+    >
       <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
         <time dateTime={item.time} className="shrink-0 text-muted-foreground tabular-nums">
           {when(item.time)}
@@ -53,7 +67,9 @@ export function InsightRow({ item, t, states, when }: RowProps) {
         {state && <Badge variant={STATE_LOOK[state]}>{states[state]}</Badge>}
       </div>
       <div className="min-w-0 text-sm break-words line-clamp-2">
-        {item.kind === "task" && item.path ? <Link href={item.path}>{item.what}</Link> : item.what}
+        <Link href={href} aria-current={current ? "true" : undefined} data-row-link className="underline-offset-4 hover:underline">
+          {item.what}
+        </Link>
       </div>
       {(who || workspace) && (
         <p className="flex min-w-0 flex-wrap gap-x-1.5 text-label text-muted-foreground">
@@ -66,22 +82,8 @@ export function InsightRow({ item, t, states, when }: RowProps) {
   );
 }
 
-/** One day's group: a heading, and the day's rows as a list, in the order given. */
-function DayGroup({
-  day,
-  label,
-  items,
-  t,
-  states,
-  when,
-}: {
-  day: string;
-  label: string;
-  items: Insight[];
-  t: InsightsCopy;
-  states: Copy["tasks"]["states"];
-  when: (at: string) => string;
-}) {
+/** One day's group: a heading, and the day's rows as a list, in the order given; each row's text links to the insight. */
+function DayGroup({ day, label, items, ...bits }: { day: string; label: string; items: Insight[] } & ListBits) {
   const heading = `insights-${day}`;
   return (
     <section aria-labelledby={heading} className="grid min-w-0 gap-2">
@@ -90,7 +92,7 @@ function DayGroup({
       </h2>
       <ul className="grid min-w-0 gap-2">
         {items.map(item => (
-          <InsightRow key={`${item.kind}-${item.id}`} item={item} t={t} states={states} when={when} />
+          <InsightRow key={`${item.kind}-${item.id}`} item={item} {...bits} href={insightsHref(bits.filter, item.id)} current={item.id === bits.chosenId} />
         ))}
       </ul>
     </section>
@@ -105,10 +107,13 @@ export function heardText(t: InsightsCopy, shown: Shown | null, added: Added | n
   return added ? fill(t.added, { n: added.count }) : "";
 }
 
-/** The Insights list: the states the hub can leave it in, the days, and Show more for the next page, with the filters above it. */
-function InsightsBody({ t, states }: { t: InsightsCopy; states: Copy["tasks"]["states"] }) {
+/** The Insights page: the filters, the list, the live region, and the chosen row in full in the inspector (Workbench). */
+function InsightsBody({ t }: { t: Copy }) {
   const params = useSearchParams();
-  const filter = useMemo(() => filterOf(params), [params]);
+  // The filter keeps its object while only the chosen row's id changes in the address, so choosing or closing a row asks the hub nothing again.
+  const filterKey = insightsHref(filterOf(params));
+  const filter = useMemo(() => filterOf(params), [filterKey]);
+  const id = params.get("id");
   const s = useInsights(filter);
   const workspaces = useWorkspaces();
   const display = useDisplaySettings();
@@ -118,6 +123,9 @@ function InsightsBody({ t, states }: { t: InsightsCopy; states: Copy["tasks"]["s
   const groups = useMemo(() => byDay(s.items, timeZone), [s.items, timeZone]);
   const showMoreRef = useRef<HTMLButtonElement>(null);
   const handled = useRef(0);
+  const lastChosen = useRef<string | null>(null);
+  const chosen = id ? (s.items.find(item => item.id === id) ?? null) : null;
+  const bits: ListBits = { t: t.insights, states: t.tasks.states, when, filter, chosenId: chosen?.id ?? null };
 
   /** After Show more, keeps the focus on the button, or moves it to the first new row when there is no next page. */
   useEffect(() => {
@@ -132,43 +140,54 @@ function InsightsBody({ t, states }: { t: InsightsCopy; states: Copy["tasks"]["s
     }
   }, [s.lastAdded]);
 
+  /** After the drawer closes, the focus goes back to the chosen row's link, so the keyboard is where it was (#102). */
+  useEffect(() => {
+    const before = lastChosen.current;
+    lastChosen.current = chosen?.id ?? null;
+    if (before && !chosen) {
+      document.querySelector<HTMLElement>(`[data-insight="${CSS.escape(before)}"] [data-row-link]`)?.focus();
+    }
+  }, [chosen]);
+
   if (s.status === "unavailable") {
-    return <p className="text-sm text-muted-foreground">{t.unavailable}</p>;
+    return <p className="text-sm text-muted-foreground">{t.insights.unavailable}</p>;
   }
 
   return (
-    <div className="grid min-w-0 gap-5">
-      <InsightsFilters filter={filter} t={t} workspaces={workspaces} />
-      <InsightsContent s={s} filter={filter} t={t} states={states} timeZone={timeZone} lang={lang} when={when} groups={groups} showMoreRef={showMoreRef} />
-      <output aria-live="polite" className="sr-only">
-        {heardText(t, s.shown, s.lastAdded)}
-      </output>
-    </div>
+    <Workbench
+      icon={NAV_ICONS.insights}
+      title={t.insights.title}
+      area
+      intro={t.insights.intro}
+      inspector={chosen ? <InsightInspector item={chosen} t={t} /> : <NothingSelected text={t.shell.inspectorEmpty} />}
+      inspectorTitle={t.grid.details}
+      selected={chosen !== null}
+      closeHref={insightsHref(filter)}
+      closeLabel={t.grid.close}
+    >
+      <div className="grid min-w-0 gap-5">
+        <InsightsFilters filter={filter} t={t.insights} workspaces={workspaces} />
+        <InsightsContent s={s} bits={bits} timeZone={timeZone} lang={lang} groups={groups} showMoreRef={showMoreRef} />
+        <output aria-live="polite" className="sr-only">
+          {heardText(t.insights, s.shown, s.lastAdded)}
+        </output>
+      </div>
+    </Workbench>
   );
 }
 
-/** The list, or why it is not there, under the filters. */
-function InsightsContent({
-  s,
-  filter,
-  t,
-  states,
-  timeZone,
-  lang,
-  when,
-  groups,
-  showMoreRef,
-}: {
+type ContentProps = {
   s: ReturnType<typeof useInsights>;
-  filter: ReturnType<typeof filterOf>;
-  t: InsightsCopy;
-  states: Copy["tasks"]["states"];
+  bits: ListBits;
   timeZone: string;
   lang: string;
-  when: (at: string) => string;
   groups: DayGroup[];
   showMoreRef: RefObject<HTMLButtonElement | null>;
-}) {
+};
+
+/** The list, or why it is not there, under the filters. */
+function InsightsContent({ s, bits, timeZone, lang, groups, showMoreRef }: ContentProps) {
+  const { filter, t } = bits;
   if (s.status === "loading") {
     return <output className="text-sm text-muted-foreground">{t.loading}</output>;
   }
@@ -208,33 +227,24 @@ function InsightsContent({
       <p className="text-sm text-muted-foreground">{t.empty}</p>
     );
   }
-  return <InsightsList s={s} t={t} states={states} timeZone={timeZone} lang={lang} when={when} groups={groups} showMoreRef={showMoreRef} />;
+  return <InsightsList s={s} {...bits} timeZone={timeZone} lang={lang} groups={groups} showMoreRef={showMoreRef} />;
 }
 
-/** The day groups and Show more. */
-function InsightsList({
-  s,
-  t,
-  states,
-  timeZone,
-  lang,
-  when,
-  groups,
-  showMoreRef,
-}: {
+type ListProps = {
   s: ReturnType<typeof useInsights>;
-  t: InsightsCopy;
-  states: Copy["tasks"]["states"];
   timeZone: string;
   lang: string;
-  when: (at: string) => string;
   groups: DayGroup[];
   showMoreRef: RefObject<HTMLButtonElement | null>;
-}) {
+} & ListBits;
+
+/** The day groups and Show more. */
+function InsightsList({ s, timeZone, lang, groups, showMoreRef, ...bits }: ListProps) {
+  const t = bits.t;
   return (
     <div className="grid min-w-0 gap-5" aria-busy={s.refreshing || undefined}>
       {groups.map(group => (
-        <DayGroup key={group.day} day={group.day} label={longDay(group.items[0]!.time, lang, timeZone)} items={group.items} t={t} states={states} when={when} />
+        <DayGroup key={group.day} day={group.day} label={longDay(group.items[0]!.time, lang, timeZone)} items={group.items} {...bits} />
       ))}
       {s.moreFailed && (
         <p role="alert" className="text-sm text-muted-foreground">
@@ -255,9 +265,7 @@ export function InsightsView({ lang }: { lang: Language }) {
   const t = copyFor(lang);
   return (
     <AppShell lang={lang} place={{ nav: "insights", here: t.insights.title }}>
-      <Page title={t.insights.title} icon={NAV_ICONS.insights} intro={t.insights.intro} area>
-        <InsightsBody t={t.insights} states={t.tasks.states} />
-      </Page>
+      <InsightsBody t={t} />
     </AppShell>
   );
 }

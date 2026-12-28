@@ -22,3 +22,26 @@ export function sessionsByAgent(
   }
   return by;
 }
+
+/** One side of a message: an agent's name and its person's handle, each missing when the hub doesn't say. */
+export type Side = { agent: string | null; person: string | null };
+
+/**
+ * Where a message's conversation opens (the rule the side bar's search had, #316): the other side is the sender when the person didn't
+ * write it, else the first recipient with a name; a message to one of the person's driven sessions opens that session's page, else the
+ * chat with the agent. Null when the other side has no name, so there is nothing to open.
+ */
+export function conversationOf(
+  from: Side | null,
+  to: Side[],
+  you: string,
+  driven: Map<string, Conversation["session"]>,
+): { href: string; with: string } | null {
+  const mine = from !== null && from.agent === you && from.person === you;
+  const other = mine || from === null ? (to.find(x => x.agent) ?? null) : from;
+  if (!other?.agent || other.person === null) {
+    return null;
+  }
+  const session = other.person === you ? (driven.get(other.agent) ?? null) : null;
+  return { href: conversationHref({ key: keyOf({ agent: other.agent, person: other.person }), session }), with: other.agent };
+}
