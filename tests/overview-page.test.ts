@@ -1,12 +1,13 @@
 // The overview (ADR 0048, #316): the workspace the address names or the first, its grid from the stream's first view, the person's agents
 // as the inspector needs them, the stations online, and the inspector's forms.
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { overviewActions, readOverview } from "@/app/overview";
+import { overviewActions, readOverview, rememberedRedirect } from "@/app/overview";
+import type { Workspace } from "@/client/types";
 import { copyFor } from "@/components/copy";
 import { hub } from "./fake-hub";
 
 const T = copyFor("en");
-const OPS = { id: "w1", name: "Ops", orgId: "o1", org: "Acme", restricted: false, role: "admin", agents: 1, unread: 0 };
+const OPS: Workspace = { id: "w1", name: "Ops", orgId: "o1", org: "Acme", restricted: false, role: "admin", agents: 1, unread: 0 };
 const GRID = { workspace: { id: "w1", name: "Ops" }, agents: [], wires: [], messages: [] };
 
 /** An EventSource that answers each stream with GRID once, and says whether it was closed. */
@@ -49,17 +50,23 @@ describe("the overview", () => {
       [200, { workspaces: [{ ...OPS, id: "w0", name: "Dev" }, OPS] }],
       [200, { stations: [{ online: true }, { online: false }], sessions: [] }],
       [200, { agents: [fixer], sort: "recent" }],
-      [200, { members: [] }],
     );
     const o = await readOverview("w1", T);
     expect(o.state === "shown" && o.chosen.id).toBe("w1");
     expect(o.state === "shown" && o.shown).toEqual({
       initial: GRID,
       own: [{ id: "a1", token: "sw_ab12…", workspaces: ["Ops"], session: expect.stringContaining("01234567") }],
-      members: [],
       stations: { online: 1, total: 2 },
     });
     expect(GridSource.opened.map(s => [s.url, s.closed])).toEqual([["/api/live/workspace?id=w1", true]]);
+  });
+
+  it("sends `/` without an address to the remembered workspace, or to all workspaces, and leaves the first as today otherwise", () => {
+    expect(rememberedRedirect("w1", [OPS])).toBe("/?workspace=w1");
+    expect(rememberedRedirect("all", [OPS])).toBe("/workspaces");
+    expect(rememberedRedirect("w9", [OPS])).toBe("/workspaces");
+    expect(rememberedRedirect(null, [OPS])).toBeNull();
+    expect(rememberedRedirect("w1", null)).toBeNull();
   });
 
   it("says when there is no workspace yet", async () => {

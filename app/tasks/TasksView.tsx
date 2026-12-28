@@ -1,47 +1,30 @@
 import { useDates } from "next-app-kit-ui";
-import { useRouter } from "@/client/navigation";
 import Link from "@/components/Link";
 import type { Language } from "@/client/language";
-import type { SessionView, Task, Workspace } from "@/client/types";
+import type { SessionView, Task } from "@/client/types";
 import { copyFor } from "@/components/copy";
 import { NAV_ICONS } from "@/components/icons";
 import { Page } from "@/components/shell/AppShell";
 import { AppShell } from "@/components/shell/Shell";
-import { Label } from "@/components/ui/label";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { GROUPS, grouped, type Group, type TasksCopy } from "./board";
-import { NewTask } from "./NewTask";
+import { SendBox } from "./SendBox";
 import { finishFor } from "./actions";
 import { mayFinish, useWho, type Who } from "./who";
 import { TaskCard } from "./TaskCard";
 import { useTasks, type WorkspaceTasks } from "./tasks";
 
-/** The workspace the board shows, as a choice while the person has more than one. */
-function WorkspacePicker({ workspaces, shown, t }: { workspaces: Workspace[]; shown?: Workspace; t: TasksCopy }) {
-  const router = useRouter();
-  if (workspaces.length < 2 || !shown) {
-    return null;
-  }
-  return (
-    <div className="flex items-center gap-2">
-      <Label htmlFor="tasks-workspace" className="text-sm">
-        {t.workspace}
-      </Label>
-      <NativeSelect id="tasks-workspace" value={shown.id} onChange={e => router.push(`/tasks?workspace=${encodeURIComponent(e.target.value)}`)}>
-        {workspaces.map(w => (
-          <NativeSelectOption key={w.id} value={w.id}>
-            {w.name}
-          </NativeSelectOption>
-        ))}
-      </NativeSelect>
-    </div>
-  );
-}
-
-type ColumnProps = { group: Group; tasks: Task[]; sessions: SessionView[]; who: Who | null; t: TasksCopy; when: (at: string) => string };
+type ColumnProps = {
+  group: Group;
+  tasks: Task[];
+  sessions: SessionView[];
+  who: Who | null;
+  t: TasksCopy;
+  when: (at: string) => string;
+  nameWorkspace: boolean;
+};
 
 /** One group of the board as a list; empty, it says so. */
-function Column({ group, tasks, sessions, who, t, when }: ColumnProps) {
+function Column({ group, tasks, sessions, who, t, when, nameWorkspace }: ColumnProps) {
   const h = `tasks-${group}`;
   return (
     <section aria-labelledby={h} className="grid content-start gap-2" data-testid={`group-${group}`}>
@@ -52,7 +35,15 @@ function Column({ group, tasks, sessions, who, t, when }: ColumnProps) {
       {tasks.length ? (
         <ul className="grid gap-2">
           {tasks.map(x => (
-            <TaskCard key={x.id} task={x} sessions={sessions} finish={mayFinish(x, who) ? finishFor(t) : undefined} t={t} when={when} />
+            <TaskCard
+              key={x.id}
+              task={x}
+              sessions={sessions}
+              finish={mayFinish(x, who) ? finishFor(t) : undefined}
+              t={t}
+              when={when}
+              nameWorkspace={nameWorkspace}
+            />
           ))}
         </ul>
       ) : (
@@ -63,7 +54,7 @@ function Column({ group, tasks, sessions, who, t, when }: ColumnProps) {
 }
 
 /** The board: Waiting, In progress and Finished side by side, stacked on a phone. */
-function Board({ tasks, more, sessions, t }: { tasks: Task[]; more: boolean; sessions: SessionView[]; t: TasksCopy }) {
+function Board({ tasks, more, sessions, t, nameWorkspace }: { tasks: Task[]; more: boolean; sessions: SessionView[]; t: TasksCopy; nameWorkspace: boolean }) {
   const when = useDates("short");
   const who = useWho();
   const g = grouped(tasks);
@@ -74,7 +65,7 @@ function Board({ tasks, more, sessions, t }: { tasks: Task[]; more: boolean; ses
     <div className="grid gap-3">
       <section aria-label={t.board} className="grid items-start gap-5 md:grid-cols-3">
         {GROUPS.map(group => (
-          <Column key={group} group={group} tasks={g[group]} sessions={sessions} who={who} t={t} when={when} />
+          <Column key={group} group={group} tasks={g[group]} sessions={sessions} who={who} t={t} when={when} nameWorkspace={nameWorkspace} />
         ))}
       </section>
       {more && <p className="text-xs text-muted-foreground">{t.more}</p>}
@@ -112,18 +103,34 @@ export function NoBoard({ s, t }: { s: Pick<ReturnType<typeof useTasks>, "availa
   return null;
 }
 
-/** One workspace's board: adding a task, a lost connection, and the three groups; the Tasks page and the workspace's page show it. */
-export function WorkspaceBoard({ s, disabled, t }: { s: WorkspaceTasks; disabled: boolean; t: TasksCopy }) {
+/** One board's view: the send box, a lost connection, and the three groups; the Tasks page and the workspace's page show it, and only the
+ * board of every workspace names each card's workspace and asks the box for the workspace (WEB #123). */
+export function WorkspaceBoard({
+  s,
+  disabled,
+  t,
+  nameWorkspace,
+  workspace,
+  workspaces,
+}: {
+  s: WorkspaceTasks;
+  disabled: boolean;
+  t: TasksCopy;
+  nameWorkspace?: boolean;
+  /** The workspace the box sends into, where the board is fixed to one; absent on the board of every workspace, which asks instead. */
+  workspace?: { id: string; name: string };
+  workspaces?: { id: string; name: string }[];
+}) {
   return (
     <>
-      <NewTask t={t} add={s.add} stations={s.stations} agents={s.agents} disabled={disabled} />
+      <SendBox t={t} post={s.add} stations={s.stations} agents={s.agents} workspace={workspace} workspaces={workspaces} disabled={disabled} />
       {s.lost && (
         <p role="alert" className="rounded-2xl border border-border bg-card p-4 text-sm">
           {t.lost}
         </p>
       )}
       {s.board ? (
-        <Board tasks={s.board.tasks} more={s.board.more} sessions={s.sessions} t={t} />
+        <Board tasks={s.board.tasks} more={s.board.more} sessions={s.sessions} t={t} nameWorkspace={nameWorkspace === true} />
       ) : (
         <output className="text-sm text-muted-foreground">{t.connecting}</output>
       )}
@@ -138,19 +145,26 @@ function TasksBody({ t }: { t: TasksCopy }) {
   if (none) {
     return none;
   }
+  // WEB #123: no second workspace choice here — the board follows the chosen workspace (the side bar's menu, or the address), and with no
+  // choice it shows every workspace, each card naming its own and the send box asking for the workspace first.
+  const all = s.workspace === null;
   return (
-    <>
-      <div className="flex justify-end empty:hidden">
-        <WorkspacePicker workspaces={s.workspaces ?? []} shown={s.workspace} t={t} />
-      </div>
-      <WorkspaceBoard s={s} disabled={!s.workspace} t={t} />
-    </>
+    <WorkspaceBoard
+      s={s}
+      disabled={false}
+      t={t}
+      nameWorkspace={all}
+      workspace={all ? undefined : (s.workspace ?? undefined)}
+      workspaces={all ? (s.workspaces ?? []) : undefined}
+    />
   );
 }
 
 /**
  * The task board (#453, Spanwire ADR 0090): say what should be done, and see each task wait, be worked on and finish, live. Made for
- * someone who never opens a terminal (Spanwire's values): one field first, the rest folded away. What it shows is useTasks'.
+ * someone who never opens a terminal (Spanwire's values): the send box first (#124), the rest folded away. What it shows is useTasks'
+ * (WEB #123): the board of the chosen workspace, or of every workspace with no choice — each card then names its workspace, and the box
+ * asks for it.
  */
 export function TasksView({ lang }: { lang: Language }) {
   const t = copyFor(lang).tasks;

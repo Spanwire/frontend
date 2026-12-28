@@ -6,7 +6,7 @@ import { signInWithWorkspace } from "./seed";
 const TOKENS = "API tokens";
 const ASSISTANTS = "Assistants";
 const MENU = /^Account menu for/;
-const WORKSPACES = "Workspaces";
+const OVERVIEW = "Overview";
 
 /** Expects the area's link to be marked as the current page. */
 const isCurrent = (nav: Locator, name: string) => expect(nav.getByRole("link", { name, exact: true })).toHaveAttribute("aria-current", "page");
@@ -16,20 +16,20 @@ async function signIn(page: Page, email: string, path: string) {
   await page.goto(`/api/test/sign-in?email=${encodeURIComponent(email)}&next=${path}`);
 }
 
-test("the side bar lists the places one works in; Workspaces holds the overview and the workspaces' page", async ({ page }) => {
+test("the side bar lists the places one works in; Overview holds the overview and the workspaces' page", async ({ page }) => {
   await signInWithWorkspace(page, "nina@example.com", "Night shift");
   await page.goto("/agents");
   const places = page.getByRole("complementary", { name: "Side bar" }).getByRole("navigation", { name: "Navigation" });
   await isCurrent(places, "Agents");
-  await places.getByRole("link", { name: WORKSPACES, exact: true }).click();
+  await places.getByRole("link", { name: OVERVIEW, exact: true }).click();
   await expect(page).toHaveURL(/\/workspaces$/);
-  await isCurrent(places, WORKSPACES);
+  await isCurrent(places, OVERVIEW);
   await page.goto("/");
-  await isCurrent(places, WORKSPACES);
+  await isCurrent(places, OVERVIEW);
   await page.goto("/workspaces?new=workspace");
   await expect(page.getByRole("dialog", { name: "New workspace" })).toBeVisible();
   await page.keyboard.press("Escape");
-  await isCurrent(places, WORKSPACES);
+  await isCurrent(places, OVERVIEW);
 });
 
 test("the account menu holds the pages about oneself, the language and Sign out, and opens Tokens", async ({ page }) => {

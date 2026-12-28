@@ -16,12 +16,14 @@ import { OrganizationsView } from "./organizations/OrganizationsView";
 import { OverviewView } from "./OverviewView";
 import { PairView } from "./pair/PairView";
 import { NotFound, Root } from "./Root";
+import { LocalStationView } from "./sessions/LocalStationView";
 import { SessionsPageView } from "./sessions/SessionsPageView";
 import { SetUpKeysView } from "./set-up-keys/SetUpKeysView";
 import { TasksView } from "./tasks/TasksView";
 import { TaskView } from "./tasks/TaskView";
 import { TokensView } from "./tokens/TokensView";
 import { WorkspacesView } from "./workspaces/WorkspacesView";
+import { WorkspaceSettings } from "./workspaces/WorkspaceSettings";
 
 const LANG = pageLanguage();
 
@@ -55,10 +57,19 @@ const SESSION_PAGE = createRoute({
   path: "$session",
   component: SessionPage,
 });
-// A session of one of this machine's stations, over its local door (#320); only the app has a way to it.
-const LOCAL_SESSION_PAGE = createRoute({
+// A station this machine's door alone knows has its own page with its sessions read over the door (#130); only the app has a way to it.
+const LOCAL_STATION = createRoute({
   getParentRoute: () => ROOT,
-  path: "/local/$station/$session",
+  path: "/local/$station",
+});
+const LOCAL_STATION_PAGE = createRoute({
+  getParentRoute: () => LOCAL_STATION,
+  path: "/",
+  component: LocalStationPage,
+});
+const LOCAL_SESSION_PAGE = createRoute({
+  getParentRoute: () => LOCAL_STATION,
+  path: "$session",
   component: LocalSessionPage,
 });
 
@@ -71,6 +82,17 @@ const TASK_PAGE = createRoute({
 
 function TaskPage() {
   return <TaskView lang={LANG} id={TASK_PAGE.useParams().task} />;
+}
+
+// A workspace's Settings page (#120): General, Members and Integrations.
+const WORKSPACE_SETTINGS_PAGE = createRoute({
+  getParentRoute: () => ROOT,
+  path: "/workspaces/$workspace/settings",
+  component: WorkspaceSettingsPage,
+});
+
+function WorkspaceSettingsPage() {
+  return <WorkspaceSettings lang={LANG} id={WORKSPACE_SETTINGS_PAGE.useParams().workspace} />;
 }
 
 function StationPage() {
@@ -100,6 +122,10 @@ function LocalSessionPage() {
   );
 }
 
+function LocalStationPage() {
+  return <LocalStationView lang={LANG} station={LOCAL_STATION_PAGE.useParams().station} />;
+}
+
 const TREE = ROOT.addChildren([
   page("/", OverviewView),
   page("/account", AccountView),
@@ -127,8 +153,9 @@ const TREE = ROOT.addChildren([
         page("/consent", ({ lang }) => <AccountViewPage lang={lang} kind="consent" />),
       ]),
   STATION.addChildren([STATION_PAGE, SESSION_PAGE]),
-  LOCAL_SESSION_PAGE,
+  LOCAL_STATION.addChildren([LOCAL_STATION_PAGE, LOCAL_SESSION_PAGE]),
   TASK_PAGE,
+  WORKSPACE_SETTINGS_PAGE,
 ]);
 
 /** The app's router. */

@@ -1,16 +1,7 @@
 /** The English copy of the Messages page. */
 export const EN_MESSAGES_PAGE = {
-  colTime: "Time",
-  colRoute: "From and to",
-  colWorkspace: "Workspace",
-  colText: "Message",
-  colState: "State",
-  read: "read",
-  sentByYou: "sent",
   writeLabel: "Write as yourself",
   title: "Messages",
-  searchResults: "Messages matching “{q}”",
-  clearSearch: "Show all messages",
 };
 
 /** The English copy of what needs the person, on the Messages page. */
@@ -19,11 +10,7 @@ export const EN_DASH = {
   needsYouOne: "1 session needs you",
   allQuiet: "No session needs you right now.",
   openSessions: "Open Sessions",
-  messages: "Messages",
   messagesIntro: "What agents wrote to you, and what you wrote, newest first.",
-  noMessages: "No messages yet.",
-  unread: "unread",
-  toYou: "to you",
   writeTitle: "Write as yourself",
   toLabel: "To (agent names, comma-separated)",
   workspaceLabel: "Workspace",
@@ -86,8 +73,21 @@ export const EN_AGENTS_PAGE = {
   cancel: "Cancel",
 };
 
-/** The English copy of the Workspaces page. */
+/** The English copy of the Workspaces page, with the settings page's words (#120). */
 export const EN_WORKSPACES_PAGE = {
+  settings: "Settings",
+  settingsIntro: "What belongs to the workspace {name}.",
+  partGeneral: "General",
+  partMembers: "Members",
+  partIntegrations: "Integrations",
+  loading: "Loading…",
+  agentsHere: "Agents in this workspace",
+  allAgentsIn: "All your agents are in this workspace.",
+  addAgent: "Add an agent",
+  takeOut: "Take out",
+  alsoIn: "also in {names}",
+  nothingConnected: "Nothing can be connected yet.",
+  notHere: "This workspace isn't there, or you aren't in it.",
   colName: "Workspace",
   colOrg: "Organization",
   colRole: "Your role",

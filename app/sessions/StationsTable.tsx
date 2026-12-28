@@ -5,7 +5,6 @@
 import Link from "@/components/Link";
 import { Fragment, useMemo, useState } from "react";
 import type { Boundary, LocalStation } from "@/client/local";
-import { localPlatform } from "@/client/local";
 import type { SessionView, StationView } from "@/client/types";
 import { fill } from "@/components/fill";
 import { ACTION_ICONS, Icon } from "@/components/icons";
@@ -14,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { SessionsCopy } from "./copy";
+import { doorShutText, OnThisMacBadge } from "./DoorParts";
 import { CARD, LINKED, since } from "./session-text";
 import { joinStations, startsOverDoor, startValueOf, type JoinedStation } from "./joined-stations";
 import { groupByMachine, pageOf, shortName, wholeOf } from "./station-groups";
@@ -121,7 +121,7 @@ function boundaryText(boundary: Boundary | null, t: SessionsCopy): string {
 function detailOf(j: JoinedStation, t: SessionsCopy): string {
   const d = j.door;
   if (d?.door === "shut") {
-    return `${fill(t.doorShutWhy, { error: d.error ?? "" })} ${t.doorShutFix}`;
+    return doorShutText(d, t);
   }
   if (j.hub) {
     return j.hub.host?.os || NONE;
@@ -129,7 +129,8 @@ function detailOf(j: JoinedStation, t: SessionsCopy): string {
   return d?.door === "open" ? boundaryText(d.boundary, t) : t.boundaryUnknown;
 }
 
-/** The station's name, to its page on the hub; a door alone has no page there. Marked when it is on this machine, and when it is presence-only. */
+/** The station's name, to its page: on the hub, or over its door on this machine's own local page (#130). Marked when it is on this
+ * machine, and when it is presence-only. */
 /** A station's name: cut short when long, never narrower than a short name. */
 const NAME = "min-w-16 max-w-full truncate font-medium";
 
@@ -144,25 +145,19 @@ function NameCell({ j, now, t, machine = null, grouped = false }: { j: JoinedSta
     // WebKit, the app's engine, otherwise gave a cut-short name beside them no room at all.
     <TableCell className={`max-nav:flex-1 nav:w-full nav:max-w-0 ${grouped ? "pl-8" : ""}`}>
       <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-        {j.hub ? (
-          <Link href={`/sessions/${encodeURIComponent(j.hub.id)}`} className={`${NAME} hover:underline`} aria-label={shown === j.name ? undefined : j.name}>
-            {shown}
-          </Link>
-        ) : (
-          <span className={NAME} aria-label={shown === j.name ? undefined : j.name}>
-            {shown}
-          </span>
-        )}
+        <Link
+          href={j.hub ? `/sessions/${encodeURIComponent(j.hub.id)}` : `/local/${encodeURIComponent(j.name)}`}
+          className={`${NAME} hover:underline`}
+          aria-label={shown === j.name ? undefined : j.name}
+        >
+          {shown}
+        </Link>
         {j.hub && <PresenceBadge s={j.hub} t={t} />}
         {j.hub && <UsageBadge s={j.hub} now={now} t={t} />}
         {j.hub && <SpeedBadges s={j.hub} now={now} t={t} />}
         {j.hub && <UpdateBadge s={j.hub} t={t} />}
         {j.hub && <UpdateButton s={j.hub} t={t} />}
-        {j.door && (
-          <Badge variant="neutral" data-testid="on-this-mac">
-            {t.onThisMac[localPlatform() ?? "macos"]}
-          </Badge>
-        )}
+        {j.door && <OnThisMacBadge t={t} />}
       </span>
       <small className={`block text-label text-muted-foreground ${shut ? "whitespace-normal" : "truncate"}`}>{detailOf(j, t)}</small>
       {j.hub && <AgentsLine s={j.hub} t={t} />}

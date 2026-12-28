@@ -87,6 +87,7 @@ export const NAV_ICONS = {
   notifications: Bell,
   tasks: ListTodo,
   insights: ChartColumn,
+  settings: Settings2,
 } satisfies Record<string, LucideIcon>;
 
 /** What a person does. */

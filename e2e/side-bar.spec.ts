@@ -11,16 +11,22 @@ const NEW_WORKSPACE = "New workspace";
 /** The side bar, by the name it carries for assistive technology. */
 const sideBar = (page: Page) => page.getByRole("complementary", { name: "Side bar" });
 
+/** Opens a page with all workspaces chosen: these sessions have no agent in a workspace, so only then are all of them listed (#122). */
+async function seeAllWorkspaces(page: Page) {
+  await page.evaluate(() => localStorage.setItem("spanwire.workspace", "all"));
+  await page.goto("/agents");
+}
+
 test("the side bar: New, Search, the places, the sessions by state with Stopped folded, and the account", async ({ page, baseURL }) => {
   await signInWithWorkspace(page, "wanda@example.com", "Night shift");
   await connectDrivenStation(page, baseURL!, "devbox");
-  await page.goto("/");
+  await seeAllWorkspaces(page);
   const side = sideBar(page);
   await expect(side.getByRole("link", { name: "Spanwire, overview" })).toBeVisible();
   await expect(side.getByRole("button", { name: "New", exact: true })).toBeVisible();
   await expect(side.getByRole("search")).toBeVisible();
   const nav = side.getByRole("navigation", { name: "Navigation" });
-  for (const place of ["Stations", "Agents", "Workspaces"]) {
+  for (const place of ["Stations", "Agents", "Overview"]) {
     await expect(nav.getByRole("link", { name: place, exact: true })).toBeVisible();
   }
   // The session that waits on the person heads the list, tagged; the working one is next; the stopped one is folded away.
@@ -33,6 +39,11 @@ test("the side bar: New, Search, the places, the sessions by state with Stopped 
   await stopped.click();
   await expect(group(/^Stopped/).getByRole("link", { name: /Update the changelog/ })).toBeVisible();
   await expect(side.getByRole("button", { name: /^Account menu for / })).toBeVisible();
+  // In one workspace only its sessions are listed; what waits on the person stays.
+  await side.getByRole("button", { name: "Workspace: All workspaces" }).click();
+  await page.getByRole("menuitemradio", { name: "Night shift" }).click();
+  await expect(group("Working")).toHaveCount(0);
+  await expect(group("Needs you").getByRole("link", { name: /Fix the flaky login test/ })).toBeVisible();
 });
 
 test("the side bar marks where one is: the place, or the session whose page is open", async ({ page, baseURL }) => {
@@ -40,8 +51,8 @@ test("the side bar marks where one is: the place, or the session whose page is o
   await connectDrivenStation(page, baseURL!, "devbox");
   const nav = sideBar(page).getByRole("navigation", { name: "Navigation" });
   const where: [string, string][] = [
-    ["/", "Workspaces"],
-    ["/workspaces", "Workspaces"],
+    ["/", "Overview"],
+    ["/workspaces", "Overview"],
     ["/sessions", "Stations"],
     ["/agents", "Agents"],
   ];
@@ -106,7 +117,10 @@ test("the side bar's search: / puts the cursor in it, it finds sessions as one t
   await expect(results).toHaveCount(0);
   await search.fill("deploy");
   await search.press("Enter");
-  await expect(page).toHaveURL(/\/messages\?q=deploy$/);
+  await expect(page).toHaveURL(/\/insights\?q=deploy$/);
+  // An old search address on the Messages page opens in Insights too (#126).
+  await page.goto("/messages?q=deploy");
+  await expect(page).toHaveURL(/\/insights\?q=deploy$/);
 });
 
 test("the Conversation colours: near-black and near-white, with a calm grey side bar", async ({ page }) => {
@@ -157,7 +171,7 @@ async function withLongNames(page: Page, baseURL: string, email: string) {
     x.title = `${x.name} with a title far too long for the side bar to show whole`;
   }
   expect((await st.sendSnapshot(snapshot)).status).toBe(204);
-  await page.goto("/");
+  await seeAllWorkspaces(page);
   return sideBar(page);
 }
 

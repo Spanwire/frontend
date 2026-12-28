@@ -1,20 +1,22 @@
 // The overview's hook (ADR 0048, #316): the workspace in ?workspace= or the person's first, as the Grid shows it, with the person's own
-// agents, the members and the stations online, and what the inspector's forms do. The grid starts from the workspace stream's first view;
-// the Grid follows the stream from there.
-import { useSearchParams } from "@/client/navigation";
+// agents and the stations online, and what the inspector's forms do. The grid starts from the workspace stream's first view; the Grid follows
+// the stream from there.
+import { useRouter, useSearchParams } from "@/client/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { call, once, pick } from "@/client/hub";
-import type { MyAgent, Workspace, WorkspaceGrid, WorkspaceMember } from "@/client/types";
+import type { MyAgent, Workspace, WorkspaceGrid } from "@/client/types";
 import type { Copy } from "@/components/copy";
 import { fill } from "@/components/fill";
 import { field, hubAction } from "@/components/hub-action";
+import { hrefFor, readRememberedChoice } from "@/components/shell/chosen-workspace";
+import { readWorkspaces } from "@/components/shell/person-workspaces";
 import type { InspectorActions, OwnAgent } from "@/components/grid/Inspector";
 
 /** How many minutes back the key figures count activity (backend ACTIVITY_MINUTES). */
 export const ACTIVITY_MINUTES = 30;
 
 /** What the Grid shows of one workspace besides the copy. */
-export type Shown = { initial: WorkspaceGrid; own: OwnAgent[]; members: WorkspaceMember[]; stations: { online: number; total: number } };
+export type Shown = { initial: WorkspaceGrid; own: OwnAgent[]; stations: { online: number; total: number } };
 
 /** The page: still reading, no workspace to show, or the workspace and what the Grid shows of it. */
 export type Overview = { state: "reading" } | { state: "none" } | { state: "shown"; chosen: Workspace; shown: Shown };
@@ -34,11 +36,10 @@ export async function readOverview(asked: string | null, t: Copy): Promise<Overv
   if (!chosen) {
     return { state: "none" };
   }
-  const [initial, sessions, mine, members] = await Promise.all([
+  const [initial, sessions, mine] = await Promise.all([
     once("/api/live/workspace", "workspace", { id: chosen.id }),
     call("listSessions"),
     call("listMyAgents"),
-    call("listWorkspaceMembers", { params: { workspaceId: chosen.id } }),
   ]);
   const stations = pick(sessions, v => v.stations, []);
   return {
@@ -47,7 +48,6 @@ export async function readOverview(asked: string | null, t: Copy): Promise<Overv
     shown: {
       initial,
       own: pick(mine, v => v.agents.map(a => ownAgent(a, t)), []),
-      members: pick(members, v => v.members, []),
       stations: { online: stations.filter(s => s.online).length, total: stations.length },
     },
   };
@@ -82,12 +82,39 @@ export function overviewActions(t: Copy, after: () => void): InspectorActions {
   };
 }
 
+/** Where `/` without `?workspace=` goes for the remembered choice: its workspace while still a member, `/workspaces` for all or for one
+ * the person has left (it falls back to all), and nowhere with nothing remembered: the page shows the first workspace. */
+export function rememberedRedirect(remembered: string | null, workspaces: Workspace[] | null): string | null {
+  if (!remembered || !workspaces) {
+    return null;
+  }
+  return workspaces.some(w => w.id === remembered) ? hrefFor("/", remembered) : "/workspaces";
+}
+
 /** The overview's state from the hub, for the workspace the address names. */
 export function useOverview(t: Copy): Overview & { actions: InspectorActions } {
   const asked = useSearchParams().get("workspace");
+  const router = useRouter();
   const [read, setRead] = useState<Overview>({ state: "reading" });
   const [round, setRound] = useState(0);
   const again = useCallback(() => setRound(n => n + 1), []);
+  useEffect(() => {
+    let live = true;
+    const remembered = asked === null ? readRememberedChoice() : null;
+    if (remembered) {
+      void readWorkspaces().then(ws => {
+        if (live) {
+          const to = rememberedRedirect(remembered, ws);
+          if (to) {
+            router.replace(to);
+          }
+        }
+      });
+    }
+    return () => {
+      live = false;
+    };
+  }, [asked, router]);
   useEffect(() => {
     let live = true;
     void readOverview(asked, t).then(r => live && setRead(r));

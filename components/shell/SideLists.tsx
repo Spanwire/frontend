@@ -23,8 +23,9 @@ export type SideItem = {
   local?: boolean;
 };
 
-/** The side bar's groups: sessions by state, then the chats. */
-export type SideGroups = { needsYou: SideItem[]; working: SideItem[]; idle: SideItem[]; stopped: SideItem[]; chats: SideItem[] };
+/** The side bar's groups: sessions by state, then the chats; `elsewhere` holds what is outside the chosen workspace (#122). It is no
+ * group of its own: only a pinned row is shown from it. */
+export type SideGroups = { needsYou: SideItem[]; working: SideItem[]; idle: SideItem[]; stopped: SideItem[]; chats: SideItem[]; elsewhere?: SideItem[] };
 
 /** The lists' words: the search, the groups' headings, Show more and less, pinning, and the tags. */
 export type RecentWords = {

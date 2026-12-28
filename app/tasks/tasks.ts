@@ -1,11 +1,13 @@
-// The Tasks page's hook (#453, Spanwire ADR 0090): the person's workspaces and the one the board shows (`?workspace=`, else the first), its
-// tasks live from /api/live/tasks, the person's stations and sessions live from /api/live/sessions (a holder's "needs you" is read there,
-// never from the task), and adding a task. A hub without tasks makes the page say so, and nothing else breaks.
+// The Tasks page's hook (#453, Spanwire ADR 0090, WEB #123): the person's workspaces and the board's — the one `?workspace=` names while
+// the person is in it, else every workspace — its tasks live from /api/live/tasks, the person's stations and sessions live from
+// /api/live/sessions (a holder's "needs you" is read there, never from the task), and adding a task. A hub without tasks makes the page
+// say so, and nothing else breaks.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { call, follow, type StreamState } from "@/client/hub";
+import { follow, type StreamState } from "@/client/hub";
 import { useSearchParams } from "@/client/navigation";
 import type { SessionsList, StationView, TaskBoard, Workspace } from "@/client/types";
-import { askUntilKnown, useTasksKnown } from "@/components/shell/has-tasks";
+import { useTasksKnown } from "@/components/shell/has-tasks";
+import { useWorkspaces } from "@/components/shell/person-workspaces";
 import { postTask } from "./actions";
 
 /** The stations a task may name: the person's own that send their sessions to Spanwire, by name. */
@@ -26,18 +28,14 @@ export function taskAgents(stations: StationView[]): { id: string; name: string 
   return [...seen].map(([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name));
 }
 
-/** The workspace the board shows: the one the address names while the person is in it, else their first. */
-export const shownWorkspace = (workspaces: Workspace[], asked: string | null): Workspace | undefined => workspaces.find(w => w.id === asked) ?? workspaces[0];
+/** What adding a task takes: its text, and the station and the agent only when one was chosen (else any that fits); the workspace only when
+ * the board shows every workspace and the form asked for it (WEB #123). */
+export type TaskInput = { text: string; station: string; agent: string; workspace?: string };
 
-/** The person's workspaces, or null when the hub didn't answer them. */
-export const readWorkspaces = (): Promise<Workspace[] | null> => call("listWorkspaces").then(r => (r.ok ? r.value.workspaces : null));
-
-/** The person's workspaces: undefined while asked, null while the hub doesn't answer them (asked again every 10 seconds). */
-export function useWorkspaces() {
-  const [workspaces, setWorkspaces] = useState<Workspace[] | null | undefined>(undefined);
-  useEffect(() => askUntilKnown(readWorkspaces, setWorkspaces), []);
-  return workspaces;
-}
+/** The workspace the board shows: the one the address names while the person is in it, else their only one, else null — the board of every
+ * workspace (WEB #123). With one workspace there is nothing to ask for when a task is added. */
+export const shownWorkspace = (workspaces: Workspace[], asked: string | null): Workspace | null =>
+  workspaces.find(w => w.id === asked) ?? (workspaces.length === 1 ? workspaces[0]! : null);
 
 /** How long the board's stream may be down before the page says so, as the Stations page does. */
 export const LOST_AFTER_MS = 20_000;
@@ -61,25 +59,26 @@ function useLost(state: StreamState, on: boolean) {
   return lost && state !== "live";
 }
 
-/** A workspace's tasks, live; null until the first arrive; `lost` once the stream has been down for 20 seconds. */
-function useLiveTasks(workspace: string | undefined, on: boolean) {
-  const [got, setGot] = useState<{ workspace: string; board: TaskBoard } | null>(null);
+/** A board's tasks, live: `workspace` a workspace's id, null for every workspace, undefined to ask for none yet; null until the first
+ * arrive; `lost` once the stream has been down for 20 seconds. */
+function useLiveTasks(workspace: string | null | undefined, on: boolean) {
+  const [got, setGot] = useState<{ workspace: string | null; board: TaskBoard } | null>(null);
   const [state, setState] = useState<StreamState>("connecting");
   useEffect(() => {
-    if (!workspace || !on) {
+    if (workspace === undefined || !on) {
       return undefined;
     }
     const show = (board: TaskBoard) => {
-      setGot({ workspace, board });
+      setGot({ workspace: workspace ?? null, board });
     };
-    return follow("/api/live/tasks", { tasks: show }, { workspace }, setState);
+    return follow("/api/live/tasks", { tasks: show }, workspace ? { workspace } : {}, setState);
   }, [workspace, on]);
-  const lost = useLost(state, !!workspace && on);
-  return { board: got && got.workspace === workspace ? got.board : null, lost };
+  const lost = useLost(state, workspace !== undefined && on);
+  return { board: got && got.workspace === (workspace ?? null) ? got.board : null, lost };
 }
 
 /** The person's stations and sessions, live. */
-function useLiveStations(on: boolean) {
+export function useLiveStations(on: boolean) {
   const [list, setList] = useState<SessionsList>({ stations: [], sessions: [] });
   useEffect(() => {
     if (!on) {
@@ -90,23 +89,48 @@ function useLiveStations(on: boolean) {
   return list;
 }
 
-/** One workspace's board, live, with the person's stations and sessions, and adding a task to it; nothing is asked while `on` is false. */
-export function useWorkspaceTasks(workspace: string | undefined, on: boolean) {
+/** A board's live tasks with the person's stations and sessions; `workspace` a workspace's id, null for every workspace, undefined to ask
+ * for none yet; nothing is asked while `on` is false. */
+function useBoard(workspace: string | null | undefined, on: boolean) {
   const { board, lost } = useLiveTasks(workspace, on);
   const { stations, sessions } = useLiveStations(on);
   const mine = useMemo(() => taskStations(stations), [stations]);
-  const add = useCallback((input: { text: string; station: string; agent: string }) => postTask({ ...input, workspace: workspace ?? "" }), [workspace]);
-  return { board, lost, sessions, stations: mine, agents: taskAgents(mine), add };
+  return { board, lost, sessions, stations: mine, agents: taskAgents(mine) };
+}
+
+/** A workspace's board, live, with the person's stations and sessions, and adding a task to that workspace; nothing is asked while `on` is false. */
+export function useWorkspaceTasks(workspace: string | undefined, on: boolean) {
+  const board = useBoard(workspace, on);
+  const add = useCallback(
+    (input: TaskInput) => postTask({ text: input.text, workspace: workspace ?? "", station: input.station, agent: input.agent }),
+    [workspace],
+  );
+  return { ...board, add };
 }
 
 /** What a workspace's board shows, and adding a task to it. */
 export type WorkspaceTasks = ReturnType<typeof useWorkspaceTasks>;
 
-/** What the Tasks page shows, and adding a task to the workspace it shows. */
+/** The workspace id to follow for the shown workspace: its id, null for every workspace, undefined while the workspaces are still being
+ * asked for (WEB #123). */
+export function followId(shown: Workspace | null | undefined): string | null | undefined {
+  if (shown === undefined) {
+    return undefined;
+  }
+  return shown?.id ?? null;
+}
+
+/**
+ * What the Tasks page shows (WEB #123): the board of the workspace the address names while the person is in it, else of every workspace —
+ * `workspace` is that one, null for every workspace, undefined while the workspaces are still being asked for. Adding a task goes to the
+ * workspace the form names, else to the one the board shows.
+ */
 export function useTasks() {
   const params = useSearchParams();
   const available = useTasksKnown();
   const workspaces = useWorkspaces();
-  const workspace = workspaces ? shownWorkspace(workspaces, params.get("workspace")) : undefined;
-  return { available, workspaces, workspace, ...useWorkspaceTasks(workspace?.id, available === true) };
+  const shown = workspaces ? shownWorkspace(workspaces, params.get("workspace")) : undefined;
+  const board = useBoard(followId(shown), available === true);
+  const add = useCallback((input: TaskInput) => postTask({ ...input, workspace: input.workspace ?? shown?.id ?? "" }), [shown]);
+  return { available, workspaces, workspace: shown, ...board, add };
 }

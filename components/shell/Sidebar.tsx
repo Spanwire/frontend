@@ -6,11 +6,13 @@ import type { Copy } from "@/components/copy";
 import { Icon, NAV_ICONS } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { NewMenu } from "./NewMenu";
+import { chosenName, hrefFor, useChosenWorkspace } from "./chosen-workspace";
 import type { NavKey } from "./nav";
 import type { Found } from "./search";
 import { SearchField } from "./SearchField";
 import { SIDE_CURRENT, SIDE_LIST, SIDE_ROW } from "./side";
 import { SideLists as Lists } from "./SideLists";
+import { WorkspaceMenu } from "./WorkspaceMenu";
 
 export type { SideGroups, SideItem } from "./SideLists";
 
@@ -21,42 +23,76 @@ import type { SideLists } from "./side-lists";
 /** Where the person is, so the side bar marks it: the page's place and address. */
 export type SideHere = { nav?: NavKey; href?: string };
 
-/** The places that list what the person has: Insights and Tasks (only where the hub has them), Stations, Agents and Workspaces, each a calm page. */
-const PLACES: { key: "insights" | "tasks" | "stations" | "agents" | "workspaces"; href: string; also: NavKey[] }[] = [
-  { key: "insights", href: "/insights", also: [] },
-  { key: "tasks", href: "/tasks", also: [] },
-  { key: "stations", href: "/sessions", also: [] },
-  { key: "agents", href: "/agents", also: [] },
-  { key: "workspaces", href: "/workspaces", also: ["overview"] },
-];
+/** One place in a list: its nav key, address, icon and words, and any other nav keys that mark it. */
+type PlaceRow = { key: NavKey; href: string; icon: (typeof NAV_ICONS)[NavKey]; label: string; also?: NavKey[] };
 
-/** Whether a place shows: Insights and Tasks only where the hub has them, the rest always. */
-function placeShown(p: (typeof PLACES)[number], tasks: boolean, insights: boolean): boolean {
-  if (p.key === "tasks") {
-    return tasks;
-  }
-  if (p.key === "insights") {
-    return insights;
-  }
-  return true;
+/** A place as a row with its icon; the one the page belongs to is marked. */
+function Place({ place, here }: { place: PlaceRow; here: SideHere }) {
+  const current = !here.href && !!here.nav && (here.nav === place.key || place.also?.includes(here.nav));
+  return (
+    <li>
+      <Link href={place.href} aria-current={current ? "page" : undefined} className={cn(SIDE_ROW, current && SIDE_CURRENT)}>
+        <Icon icon={place.icon} className="self-center! transform-none! text-muted-foreground" />
+        {place.label}
+      </Link>
+    </li>
+  );
 }
 
-/** The places, as rows with their icons; the one the page belongs to is marked. */
-function Places({ t, here, tasks, insights }: { t: Copy; here: SideHere; tasks: boolean; insights: boolean }) {
+/** The chosen workspace's places: Overview, then Insights and Tasks only where the hub has them, then Settings when one is chosen. */
+function workspacePlaces(t: Copy, chosen: string | null, tasks: boolean, insights: boolean): PlaceRow[] {
+  const q = chosen ? `?workspace=${encodeURIComponent(chosen)}` : "";
+  return [
+    { key: "overview", href: hrefFor("/", chosen), icon: NAV_ICONS.overview, label: t.nav.overview, also: ["workspaces"] },
+    ...(insights ? [{ key: "insights" as const, href: `/insights${q}`, icon: NAV_ICONS.insights, label: t.nav.insights }] : []),
+    ...(tasks ? [{ key: "tasks" as const, href: `/tasks${q}`, icon: NAV_ICONS.tasks, label: t.nav.tasks }] : []),
+    ...(chosen
+      ? [{ key: "settings" as const, href: `/workspaces/${encodeURIComponent(chosen)}/settings`, icon: NAV_ICONS.settings, label: t.shell.settings }]
+      : []),
+  ];
+}
+
+/** The person's own places, apart from the chosen workspace: Agents, then Stations. */
+const YOUR_PLACES: { key: "agents" | "stations"; href: string; icon: (typeof NAV_ICONS)["agents"]; label: string }[] = [
+  { key: "agents", href: "/agents", icon: NAV_ICONS.agents, label: "" },
+  { key: "stations", href: "/sessions", icon: NAV_ICONS.stations, label: "" },
+];
+
+/** The two lists of places: the chosen workspace's, under its menu, and the person's own below a separator. */
+function Places({
+  t,
+  here,
+  chosen,
+  workspaces,
+  tasks,
+  insights,
+}: {
+  t: Copy;
+  here: SideHere;
+  chosen: string | null;
+  workspaces: Parameters<typeof WorkspaceMenu>[0]["workspaces"];
+  tasks: boolean;
+  insights: boolean;
+}) {
+  const firstLabel = chosenName(workspaces, chosen, t.shell.allWorkspaces);
+  const yours = YOUR_PLACES.map(p => ({ ...p, label: t.nav[p.key] }));
   return (
-    <ul className={SIDE_LIST}>
-      {PLACES.filter(p => placeShown(p, tasks, insights)).map(p => {
-        const current = !here.href && !!here.nav && (here.nav === p.key || p.also.includes(here.nav));
-        return (
-          <li key={p.key}>
-            <Link href={p.href} aria-current={current ? "page" : undefined} className={cn(SIDE_ROW, current && SIDE_CURRENT)}>
-              <Icon icon={NAV_ICONS[p.key]} className="self-center! transform-none! text-muted-foreground" />
-              {t.nav[p.key]}
-            </Link>
-          </li>
-        );
-      })}
-    </ul>
+    <>
+      <ul aria-label={firstLabel} className={SIDE_LIST}>
+        <li>
+          <WorkspaceMenu t={t} workspaces={workspaces} chosen={chosen} />
+        </li>
+        {workspacePlaces(t, chosen, tasks, insights).map(p => (
+          <Place key={p.key} place={p} here={here} />
+        ))}
+      </ul>
+      <div aria-hidden="true" className="border-t border-border mx-2 my-1" />
+      <ul aria-label={t.shell.yours} className={SIDE_LIST}>
+        {yours.map(p => (
+          <Place key={p.key} place={p} here={here} />
+        ))}
+      </ul>
+    </>
   );
 }
 
@@ -101,6 +137,8 @@ function resultWords(t: Copy) {
   return {
     sessions: s.searchSessions,
     messages: s.searchMessages,
+    tasks: s.searchTasks,
+    entries: s.searchEntries,
     all: s.searchAll,
     nothing: s.searchNothing,
     searching: s.searching,
@@ -132,12 +170,13 @@ type SidebarProps = {
 };
 
 /**
- * The side bar (ADR 0059), as in the Claude and ChatGPT apps: the mark and the notifications (`top`); New and Search; the places
- * (Stations, Agents, Workspaces); what they pinned, their sessions by state and their chats; their account at the
+ * The side bar (ADR 0059), as in the Claude and ChatGPT apps: the mark and the notifications (`top`); New and Search; the chosen
+ * workspace's places and the person's own; what they pinned, their sessions by state and their chats; their account at the
  * bottom (`foot`). A desktop shows it beside the page, a phone in a drawer. Its colour fills the edges it stands at, its rows keep the safe areas free.
  */
 export function Sidebar({ t, here, lists, top, foot, search, tasks = false, insights = false }: SidebarProps) {
   const s = t.shell;
+  const { chosen, workspaces } = useChosenWorkspace();
   return (
     <div className="flex h-full min-h-0 flex-col bg-sidebar pt-(--safe-top) pl-(--safe-left) text-sidebar-foreground">
       <div data-tauri-drag-region className="window-top flex items-center justify-between gap-2 py-3 pr-2 pl-4 max-nav:pr-12">
@@ -159,10 +198,11 @@ export function Sidebar({ t, here, lists, top, foot, search, tasks = false, insi
         className={SIDE_ROW}
         search={search}
         states={statesOf(t)}
+        taskStates={t.tasks.states}
         words={resultWords(t)}
       >
         <nav aria-label={s.navigation} className="min-h-0 flex-1 overflow-y-auto pb-3">
-          <Places t={t} here={here} tasks={tasks} insights={insights} />
+          <Places t={t} here={here} chosen={chosen} workspaces={workspaces} tasks={tasks} insights={insights} />
           <Lists groups={lists.groups} here={here.href} words={recentWords(t)} />
         </nav>
       </SearchField>
