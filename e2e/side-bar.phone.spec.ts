@@ -1,7 +1,7 @@
 // The side bar on a phone (issues #235, #236 and #62, ADR 0059), in WebKit as on an iPhone: a drawer from the left, as in the Claude and
 // ChatGPT apps; only the page scrolls, and no page is wider than the screen, the Stations page with its sessions above all.
-import { expect, test, type Page } from "./fixtures";
-import { connectDrivenStation, signInWithWorkspace } from "./seed";
+import { expect, test } from "./fixtures";
+import { connectDrivenStation, overflow, signInWithWorkspace } from "./seed";
 
 /** What aria-current says of the page one is on. */
 const CURRENT = ["aria-current", "page"] as const;
@@ -13,16 +13,13 @@ const PAGES = [
   `/sessions/devbox/${SESSION}`,
   "/agents",
   "/messages",
+  "/insights",
   "/workspaces",
   "/notifications",
   "/account",
   "/tokens",
   "/organizations",
 ];
-
-/** How far the widest element on the page reaches past the right edge of the window (0 or less: nothing sticks out). */
-const overflow = (page: Page) =>
-  page.evaluate(() => Math.max(...[...document.querySelectorAll("body *")].map(e => e.getBoundingClientRect().right - window.innerWidth)));
 
 test("the side bar is a drawer: the menu button opens it, and going to a page closes it", async ({ page, baseURL }) => {
   await signInWithWorkspace(page, "bo@example.com", "Pocket");
