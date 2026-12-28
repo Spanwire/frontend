@@ -194,6 +194,15 @@ describe("the GitHub card of a connected person", () => {
     expect(show({ read: connected, places: { ok: true, places: [], installUrl: null } })).toContain(t.noRepositories);
   });
 
+  it("says that repositories per workspace and issues are in each covered workspace's Settings, with links", () => {
+    const html = show({ read: connected });
+    expect(html).toContain("in the workspace&#x27;s Settings");
+    expect(html).toContain('href="/workspaces/w1/settings?part=integrations"');
+    expect(html).toContain("Studio: Integrations");
+    expect(show({ read: connected }, "de")).toContain("Einstellungen des Arbeitsbereichs");
+    expect(html).not.toContain("Put on the board");
+  });
+
   it("offers to try or connect again when the repositories can't be read", () => {
     const html = show({ read: connected, places: { ok: false, status: 409, error: "connect again on the page" } });
     expect(html).toContain("connect again on the page");
