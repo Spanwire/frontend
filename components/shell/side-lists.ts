@@ -36,7 +36,7 @@ const chatItem = (c: Conversation): SideItem => ({
 });
 
 /** Which of the side bar's groups a session is in, by its state. */
-function groupOf(x: SessionView): Exclude<keyof SideGroups, "chats"> {
+function groupOf(x: SessionView): Exclude<keyof SideGroups, "chats" | "elsewhere"> {
   if (x.state === "needs_you" || x.state === "unsaved") {
     return "needsYou";
   }
@@ -54,10 +54,8 @@ const inWorkspace = (places: { id: string }[] | null | undefined, workspace: str
 function addSessions(groups: SideGroups, sessions: SessionView[], t: Copy, chosen: string | null): void {
   for (const x of sessions.filter(s => !s.archived).sort((a, b) => movedAt(b) - movedAt(a))) {
     const group = groupOf(x);
-    if (chosen && group !== "needsYou" && !inWorkspace(x.agentWorkspaces, chosen)) {
-      continue;
-    }
-    groups[group].push({
+    const outside = !!chosen && group !== "needsYou" && !inWorkspace(x.agentWorkspaces, chosen);
+    (outside ? groups.elsewhere! : groups[group]).push({
       href: sessionHref(x),
       name: x.label,
       kind: "session",
@@ -97,7 +95,8 @@ function heldItem(agent: string, t: Copy): SideItem {
 /**
  * The side bar's lists from the person's sessions and chats; in Spanwire's app with this machine's sessions that need the person under Needs
  * you, those the hub doesn't have (`doors`). With a workspace chosen (`chosen`, #122), Working, Idle, Stopped and Chats list only what is in
- * it; Needs you always lists everything.
+ * it; Needs you always lists everything, and what is
+ * left out stays at hand for the pins.
  */
 export function sideLists(
   sessions: SessionView[],
@@ -107,7 +106,7 @@ export function sideLists(
   doors: LocalStation[] | null = null,
   chosen: string | null = null,
 ): SideLists {
-  const groups: SideGroups = { needsYou: [], working: [], idle: [], stopped: [], chats: [] };
+  const groups: SideGroups = { needsYou: [], working: [], idle: [], stopped: [], chats: [], elsewhere: [] };
   addSessions(groups, sessions, t, chosen);
   for (const { held } of heldOf(doors)) {
     groups.needsYou.push(heldItem(held.agent, t));
@@ -115,10 +114,10 @@ export function sideLists(
   for (const { station, x } of offHubSessions(doors).filter(({ x }) => needsYou(x))) {
     groups.needsYou.push(localItem(station, x, t));
   }
-  groups.chats = chats
-    .filter(c => !c.session && (!chosen || inWorkspace(c.agentInfo?.workspaces, chosen)))
-    .sort((a, b) => (Date.parse(b.last.at) || 0) - (Date.parse(a.last.at) || 0))
-    .map(chatItem);
+  for (const c of chats.filter(x => !x.session).sort((a, b) => (Date.parse(b.last.at) || 0) - (Date.parse(a.last.at) || 0))) {
+    const outside = !!chosen && !inWorkspace(c.agentInfo?.workspaces, chosen);
+    (outside ? groups.elsewhere! : groups.chats).push(chatItem(c));
+  }
   return { groups, newSession: newSessionOf(stations, doors) };
 }
 

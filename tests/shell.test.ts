@@ -106,6 +106,8 @@ describe("the side bar's lists with a workspace chosen (#122)", () => {
     expect(lists.groups.idle.map(x => x.name)).toEqual(["c"]);
     expect(lists.groups.stopped).toEqual([]);
     expect(lists.groups.chats.map(x => x.name)).toEqual(["one"]);
+    // What is left out is still at hand, so that a pinned row of another workspace stays under Pinned.
+    expect(lists.groups.elsewhere?.map(x => x.name)).toEqual(expect.arrayContaining(["b", "d", "e", "two", "none"]));
   });
 
   it("with a workspace chosen, Needs you still lists everything: sessions of other workspaces and of none (#122)", () => {
