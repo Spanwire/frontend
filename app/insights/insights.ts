@@ -45,9 +45,6 @@ export type Added = { count: number; firstId: string; at: number };
 /** How many insights a page holds. */
 const PAGE = 50;
 
-/** How many insights a workspace's own page shows. */
-const NEWEST = 5;
-
 /** What the hub said to one page: its rows and where the next one starts, or why there are none: no Insights on this hub, a workspace that isn't there, or no answer. */
 export type Answered = { status: "ready"; items: Insight[]; next: string | null } | { status: "unavailable" | "unreachable" | "noWorkspace" };
 
@@ -145,42 +142,4 @@ export function useInsights(filter: InsightsFilter) {
   }, [next, loadingMore, refreshing]);
 
   return { items, next, status, loadingMore, refreshing, moreFailed, lastAdded, shown, loadMore, retry };
-}
-
-/** The newest five things of one workspace, as the workspace's Insights tab shows them, or why they are not there. */
-export function useWorkspaceInsights(workspace: string) {
-  const [items, setItems] = useState<Insight[]>([]);
-  const [status, setStatus] = useState<"loading" | "ready" | "unreachable" | "noWorkspace">("loading");
-  const latest = useRef(latestOnly<Answered>());
-
-  /** Shows one answer as the tab's state, dropping a hub without Insights into the unreachable state. */
-  const show = useCallback((page: Answered) => {
-    if (page.status === "ready") {
-      setItems(page.items);
-      setStatus("ready");
-    } else if (page.status === "noWorkspace") {
-      setStatus("noWorkspace");
-    } else {
-      setStatus("unreachable");
-    }
-  }, []);
-
-  /** Asks for the newest of this workspace. */
-  const ask = useCallback(() => {
-    void latest.current.run(() => askPage({ workspace }, undefined, NEWEST)).then(page => page && show(page));
-  }, [workspace, show]);
-
-  useEffect(() => {
-    const gate = latest.current;
-    ask();
-    return () => gate.bump();
-  }, [ask]);
-
-  /** Asks again, showing the loading state while it is asked. */
-  const retry = useCallback(() => {
-    setStatus("loading");
-    ask();
-  }, [ask]);
-
-  return { items, status, retry };
 }

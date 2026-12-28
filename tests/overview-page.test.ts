@@ -50,14 +50,12 @@ describe("the overview", () => {
       [200, { workspaces: [{ ...OPS, id: "w0", name: "Dev" }, OPS] }],
       [200, { stations: [{ online: true }, { online: false }], sessions: [] }],
       [200, { agents: [fixer], sort: "recent" }],
-      [200, { members: [] }],
     );
     const o = await readOverview("w1", T);
     expect(o.state === "shown" && o.chosen.id).toBe("w1");
     expect(o.state === "shown" && o.shown).toEqual({
       initial: GRID,
       own: [{ id: "a1", token: "sw_ab12…", workspaces: ["Ops"], session: expect.stringContaining("01234567") }],
-      members: [],
       stations: { online: 1, total: 2 },
     });
     expect(GridSource.opened.map(s => [s.url, s.closed])).toEqual([["/api/live/workspace?id=w1", true]]);

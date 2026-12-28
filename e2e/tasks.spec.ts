@@ -69,14 +69,11 @@ async function cancelFromItsPage(page: Page) {
   await expect(page.getByText("posted it")).toBeVisible();
 }
 
-/** The workspace's own page has the same board as a view of its own (#459): the cancelled task is under Finished there. */
+/** The overview is one page without tabs: the send box sits on it, and there is no tab to switch to. */
 async function onItsWorkspacePage(page: Page) {
   await page.goto("/");
-  await page.getByRole("tab", { name: "Tasks" }).click();
-  const tasks = page.getByTestId("workspace-tasks");
-  await expect(tasks.getByTestId("group-finished").getByTestId("task").filter({ hasText: FIRST })).toContainText("Cancelled");
-  await expect(tasks.getByRole("textbox", { name: /Send something to Home/ })).toBeVisible();
-  await expect(tasks.getByRole("link", { name: "All workspaces on the Tasks page" })).toHaveAttribute("href", /\/tasks\?workspace=/);
+  await expect(page.getByRole("textbox", { name: /Send something to Home/ })).toBeVisible();
+  await expect(page.getByRole("tab")).toHaveCount(0);
   await accessible(page);
 }
 

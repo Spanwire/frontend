@@ -1,13 +1,14 @@
-// A workspace leads to its Insights (#103): the hook asks for five rows, the tab shows them with links to the Insights page in each
-// state, the row links where it is told to, the tab appears only where the hub has Insights, and the Workspaces inspector leads there too.
+// A workspace leads to its Insights (#103): the log's header links to the Insights page where the hub has Insights, the workspace's
+// header has no view tabs, and the Workspaces inspector leads there too.
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { DisplaySettings } from "next-app-kit-ui";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { Insight, Workspace } from "@/client/types";
+import type { Workspace } from "@/client/types";
 import { askPage } from "@/app/insights/insights";
 import { copyFor } from "@/components/copy";
-import { Tabs } from "@/components/ui/tabs";
+import { FORMAT } from "@/components/dates";
+import { LogPanel, ViewHeader } from "@/components/grid/WorkspaceParts";
 import { hub } from "./fake-hub";
 
 // The links move through the app's router; rendered on their own, there is none.
@@ -20,38 +21,20 @@ vi.mock("@/client/navigation", () => {
   };
 });
 
-const { WorkspaceInsights, WorkspaceInsightsBody } = await import("@/app/insights/WorkspaceInsights");
-const { ViewHeader } = await import("@/components/grid/WorkspaceParts");
 const { WorkspaceInspector } = await import("@/app/workspaces/WorkspaceInspector");
 
 const EN = copyFor("en");
-const DE = copyFor("de");
-const WHEN = (at: string) => at.slice(0, 10);
 const noop = () => {};
 /** The rendered link to the workspace's Insights page, as it appears in the markup. */
 const WORKSPACE_HREF = 'href="/insights?workspace=w1"';
 /** The inspector's forms, answering nothing. */
 const FORMS = { invite: async () => null, remove: async () => null };
 
-/** An insight with the fields the rows read, overridden as a test needs. */
-const insight = (over: Partial<Insight> = {}): Insight => ({
-  kind: "message",
-  id: "i1",
-  time: "2026-12-26T22:30:00Z",
-  workspace: { id: "w1", name: "Home" },
-  agent: { id: "lead", name: "lead", person: "ana" },
-  to: [],
-  what: "Hello",
-  what_cut: false,
-  why: null,
-  against: null,
-  state: null,
-  result: null,
-  result_cut: false,
-  ended: null,
-  path: null,
-  ...over,
-});
+/** Rendered as a page renders it, with the display settings around it. */
+const html = (el: ReturnType<typeof createElement>) =>
+  renderToStaticMarkup(
+    createElement(DisplaySettings, { lang: "en", display: { timeZone: "UTC", theme: "light" }, format: FORMAT } as Parameters<typeof DisplaySettings>[0], el),
+  );
 
 /** The workspace the inspector shows, overridden as a test needs. */
 const workspace = (over: Partial<Workspace> = {}): Workspace => ({
@@ -84,85 +67,43 @@ describe("askPage with a number of rows", () => {
   });
 });
 
-describe("a workspace's Insights tab", () => {
-  /** The tab's drawn state, as the hook hands it over. */
-  const body = (status: "loading" | "ready" | "unreachable" | "noWorkspace", items: Insight[] = []) =>
-    renderToStaticMarkup(
-      createElement(WorkspaceInsightsBody, { workspace: "w1", t: EN.insights, states: EN.tasks.states, when: WHEN, status, items, retry: noop }),
+describe("the log's header", () => {
+  /** The log with its header, with or without the Insights way in. */
+  const log = (hasInsights?: boolean) =>
+    html(
+      createElement(LogPanel, {
+        rows: [],
+        fresh: new Set<string>(),
+        reduce: true,
+        lastDay: 0,
+        live: "live",
+        paused: false,
+        onPause: noop,
+        workspaceId: "w1",
+        insights: EN.insights,
+        hasInsights,
+        t: EN.grid,
+      }),
     );
 
-  it("shows the loading text while asked", () => {
-    expect(body("loading")).toContain(EN.insights.loading);
-  });
-
-  it("shows the rows with links that have the workspace and the id, and the link below them", () => {
-    const html = body("ready", [insight(), insight({ id: "i2", what: "Second", time: "2026-12-25T10:00:00Z" })]);
-    expect(html).toContain('href="/insights?workspace=w1&amp;id=i1"');
-    expect(html).toContain('href="/insights?workspace=w1&amp;id=i2"');
-    expect(html).toContain(">Hello<");
-    expect(html).toContain(">Second<");
-    expect(html).toContain("2026-12-26");
-    expect(html).toContain(EN.insights.kinds.message);
-    expect(html).toContain("lead");
+  it("links to the workspace's Insights page where the hub has Insights", () => {
+    const html = log(true);
     expect(html).toContain(WORKSPACE_HREF);
     expect(html).toContain(EN.insights.openInInsights);
   });
 
-  it("says nothing has happened yet, with the link kept, in English and German", () => {
-    const html = body("ready");
-    expect(html).toContain(EN.insights.emptyWorkspace);
-    expect(html).toContain(WORKSPACE_HREF);
-    expect(html).toContain(EN.insights.openInInsights);
-    expect(
-      renderToStaticMarkup(
-        createElement(WorkspaceInsightsBody, { workspace: "w1", t: DE.insights, states: DE.tasks.states, when: WHEN, status: "ready", items: [], retry: noop }),
-      ),
-    ).toContain(DE.insights.emptyWorkspace);
-  });
-
-  it("says the hub can't be reached, with the retry button", () => {
-    const html = body("unreachable");
-    expect(html).toContain(EN.insights.unreachable.replaceAll("'", "&#x27;"));
-    expect(html).toContain(EN.insights.retry);
-  });
-
-  it("says the workspace isn't there", () => {
-    expect(body("noWorkspace")).toContain(EN.insights.noWorkspace.replaceAll("'", "&#x27;"));
-  });
-
-  it("shows the loading text before the hook's first answer", () => {
-    const html = renderToStaticMarkup(
-      createElement(
-        DisplaySettings,
-        { lang: "en", display: { timeZone: "UTC", theme: "light" } } as never,
-        createElement(WorkspaceInsights, { workspace: "w1", t: EN.insights, states: EN.tasks.states }),
-      ),
-    );
-    expect(html).toContain(EN.insights.loading);
+  it("leaves the Insights link out where the hub has none", () => {
+    expect(log(false)).not.toContain(EN.insights.openInInsights);
+    expect(log()).not.toContain(EN.insights.openInInsights);
   });
 });
 
 describe("the workspace's header", () => {
-  /** The workspace's header inside its views, with the tasks view, with or without the Insights view. */
-  const header = (insights?: string) =>
-    renderToStaticMarkup(
-      createElement(
-        Tabs,
-        { defaultValue: "graph" },
-        createElement(ViewHeader, { id: "w1", name: "Home", rain: null, onRain: noop, onDetails: noop, tasks: EN.tasks.title, insights, t: EN.grid }),
-      ),
-    );
-
-  it("offers Insights after Tasks where it is given", () => {
-    const html = header(EN.insights.title);
-    expect(html).toContain(">Insights</button>");
-    expect(html.indexOf(">Insights</button>")).toBeGreaterThan(html.indexOf(">Tasks</button>"));
-  });
-
-  it("leaves Insights out where it is not given", () => {
-    const html = header();
-    expect(html).not.toContain(">Insights<");
-    expect(html).toContain(">Tasks</button>");
+  it("has no view tabs, only the name and its buttons", () => {
+    const markup = html(createElement(ViewHeader, { id: "w1", name: "Home", rain: null, onRain: noop, onDetails: noop, t: EN.grid }));
+    expect(markup).not.toContain('role="tab"');
+    expect(markup).not.toContain('role="tablist"');
+    expect(markup).toContain("Home");
   });
 });
 

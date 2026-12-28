@@ -19,7 +19,6 @@ export const EN_INSIGHTS = {
   last7Days: "Last 7 days",
   loading: "Loading…",
   empty: "Nothing has happened yet.",
-  emptyWorkspace: "Nothing has happened in this workspace yet.",
   openInInsights: "Open in Insights",
   noMatch: "Nothing matches.",
   clearAllFilters: "Clear all filters",

@@ -11,7 +11,6 @@ import { FORMAT } from "@/components/dates";
 import { Inspector, type InspectorProps } from "@/components/grid/Inspector";
 import { MessageLog, logRows } from "@/components/grid/MessageLog";
 import { KeyFigures, logCopy } from "@/components/grid/WorkspaceParts";
-import { AgentsTable } from "@/components/grid/WorkspaceTables";
 
 const COPY = copyFor("en");
 const T = COPY.grid;
@@ -70,11 +69,5 @@ describe("a message's state on the workspace page (#409)", () => {
     );
     expect(details).toContain("1 waiting");
     expect(details).toContain("2 delivered");
-  });
-
-  it("lists each agent's waiting apart from its delivered in the Agents table", () => {
-    const table = html(createElement(AgentsTable, { agents: [BETA], selected: null, onSelect: () => {}, t: T }));
-    expect(table).toMatch(/<th[^>]*>Waiting<\/th><th[^>]*>Delivered<\/th>/);
-    expect(table).toMatch(/<td[^>]*text-warning[^>]*>1<\/td><td[^>]*>2<\/td>/);
   });
 });

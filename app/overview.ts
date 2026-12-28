@@ -1,10 +1,10 @@
 // The overview's hook (ADR 0048, #316): the workspace in ?workspace= or the person's first, as the Grid shows it, with the person's own
-// agents, the members and the stations online, and what the inspector's forms do. The grid starts from the workspace stream's first view;
-// the Grid follows the stream from there.
+// agents and the stations online, and what the inspector's forms do. The grid starts from the workspace stream's first view; the Grid follows
+// the stream from there.
 import { useRouter, useSearchParams } from "@/client/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { call, once, pick } from "@/client/hub";
-import type { MyAgent, Workspace, WorkspaceGrid, WorkspaceMember } from "@/client/types";
+import type { MyAgent, Workspace, WorkspaceGrid } from "@/client/types";
 import type { Copy } from "@/components/copy";
 import { fill } from "@/components/fill";
 import { field, hubAction } from "@/components/hub-action";
@@ -16,7 +16,7 @@ import type { InspectorActions, OwnAgent } from "@/components/grid/Inspector";
 export const ACTIVITY_MINUTES = 30;
 
 /** What the Grid shows of one workspace besides the copy. */
-export type Shown = { initial: WorkspaceGrid; own: OwnAgent[]; members: WorkspaceMember[]; stations: { online: number; total: number } };
+export type Shown = { initial: WorkspaceGrid; own: OwnAgent[]; stations: { online: number; total: number } };
 
 /** The page: still reading, no workspace to show, or the workspace and what the Grid shows of it. */
 export type Overview = { state: "reading" } | { state: "none" } | { state: "shown"; chosen: Workspace; shown: Shown };
@@ -36,11 +36,10 @@ export async function readOverview(asked: string | null, t: Copy): Promise<Overv
   if (!chosen) {
     return { state: "none" };
   }
-  const [initial, sessions, mine, members] = await Promise.all([
+  const [initial, sessions, mine] = await Promise.all([
     once("/api/live/workspace", "workspace", { id: chosen.id }),
     call("listSessions"),
     call("listMyAgents"),
-    call("listWorkspaceMembers", { params: { workspaceId: chosen.id } }),
   ]);
   const stations = pick(sessions, v => v.stations, []);
   return {
@@ -49,7 +48,6 @@ export async function readOverview(asked: string | null, t: Copy): Promise<Overv
     shown: {
       initial,
       own: pick(mine, v => v.agents.map(a => ownAgent(a, t)), []),
-      members: pick(members, v => v.members, []),
       stations: { online: stations.filter(s => s.online).length, total: stations.length },
     },
   };
