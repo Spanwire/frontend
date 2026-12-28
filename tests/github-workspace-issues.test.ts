@@ -1,12 +1,11 @@
-// Picking an issue on the GitHub card (#95): what it reads and asks of the hub, at a hub with and without picking, and what it shows.
+// Picking an issue in a workspace's Settings (#95): what it reads and asks of the hub, at a hub with and without picking, and what it shows.
 import { createElement } from "react";
 import type { useEffect } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { GithubRead } from "@/app/account/github";
-import { offersIssues, pickIssue, readIssues } from "@/app/account/github-issues";
-import { pickedKey, useGithubIssues, type GithubIssuesState, type Listing } from "@/app/account/useGithubIssues";
 import { copyFor } from "@/components/copy";
+import { offersIssues, pickIssue, readIssues } from "@/components/github/github-issues";
+import { useGithubIssues, type GithubIssuesState, type Listing } from "@/components/github/useGithubIssues";
 import { hub } from "./fake-hub";
 
 const SAY = vi.fn();
@@ -14,7 +13,7 @@ const SAY = vi.fn();
 vi.mock("react", async original => ({ ...(await original<{ useEffect: typeof useEffect }>()), useEffect: (effect: () => unknown) => void effect() }));
 vi.mock("@/components/shell/Toasts", () => ({ useToast: () => SAY }));
 
-const { GithubIssues, GithubIssuesView } = await import("@/app/account/GithubIssues");
+const { GithubIssuesView } = await import("@/components/github/GithubIssues");
 
 beforeEach(() => vi.stubGlobal("window", new EventTarget()));
 afterEach(() => {
@@ -43,24 +42,24 @@ describe("the open issues of a repository", () => {
   it("are read page by page until there is no next one, also past an empty page", async () => {
     const asked = hub([200, { issues: [], next: "2" }], [200, { issues: [ISSUE], next: null }]);
     const found = vi.fn();
-    expect(await readIssues(REPO, found, () => true)).toEqual({ ok: true });
+    expect(await readIssues("w1", REPO, found, () => true)).toEqual({ ok: true });
     expect(found.mock.calls).toEqual([[[]], [[ISSUE]]]);
-    expect(asked.map(a => a[1])).toEqual([`${ISSUES}?place=acme%2Fapp`, `${ISSUES}?place=acme%2Fapp&after=2`]);
+    expect(asked.map(a => a[1])).toEqual([`${ISSUES}?place=acme%2Fapp&workspace=w1`, `${ISSUES}?place=acme%2Fapp&workspace=w1&after=2`]);
   });
 
   it("are read no further once nobody wants them", async () => {
     const asked = hub([200, { issues: [ISSUE], next: "2" }]);
     const found = vi.fn();
-    await readIssues(REPO, found, () => false);
+    await readIssues("w1", REPO, found, () => false);
     expect(found).not.toHaveBeenCalled();
     expect(asked).toHaveLength(1);
   });
 
   it("stop with the hub's refusal, or without an answer", async () => {
     hub([409, { error: AGAIN }]);
-    expect(await readIssues(REPO, vi.fn(), () => true)).toEqual({ ok: false, status: 409, error: AGAIN });
+    expect(await readIssues("w1", REPO, vi.fn(), () => true)).toEqual({ ok: false, status: 409, error: AGAIN });
     vi.stubGlobal("fetch", async () => new Response("<html>", { status: 502 }));
-    expect(await readIssues(REPO, vi.fn(), () => true)).toEqual({ ok: false, status: 0, error: "" });
+    expect(await readIssues("w1", REPO, vi.fn(), () => true)).toEqual({ ok: false, status: 0, error: "" });
   });
 });
 
@@ -84,7 +83,7 @@ function mount(): GithubIssuesState {
   let held: GithubIssuesState | undefined;
   renderToStaticMarkup(
     createElement(() => {
-      held = useGithubIssues(copyFor("en"));
+      held = useGithubIssues(copyFor("en"), "w1");
       return null;
     }),
   );
@@ -102,46 +101,32 @@ describe("the hook", () => {
 
   it("picks nothing before a repository is chosen", () => {
     const asked = hub([400, {}]);
-    mount().pick("w1", ISSUE.key);
+    mount().pick(ISSUE.key);
     expect(asked).toHaveLength(1);
   });
 });
 
-const READ: GithubRead = {
-  connected: true,
-  workspaces: ["w1"],
-  places: [REPO],
-  setup: null,
-  choices: [
-    { id: "w1", name: "Studio" },
-    { id: "w2", name: "Elsewhere" },
-  ],
-};
 const LISTING: Listing = { place: REPO, issues: [ISSUE], reading: false, refusal: null };
 const noop = () => {};
 
-function show(state: Partial<GithubIssuesState>, read: GithubRead = READ, lang: "en" | "de" = "en") {
+function show(state: Partial<GithubIssuesState>, places: string[] = [REPO], lang: "en" | "de" = "en") {
   const all: GithubIssuesState = { offered: true, listing: null, picked: {}, busy: false, show: noop, pick: noop, ...state };
-  return renderToStaticMarkup(createElement(GithubIssuesView, { copy: copyFor(lang), read, state: all }));
+  return renderToStaticMarkup(createElement(GithubIssuesView, { copy: copyFor(lang), places, state: all }));
 }
 
-describe("picking on the card", () => {
+describe("picking in the workspace's Settings", () => {
   const t = copyFor("en").github.issues;
 
-  it("shows nothing at a hub without it, or before a repository and a workspace are saved", () => {
+  it("shows nothing at a hub without it, or before a repository feeds the workspace", () => {
     expect(show({ offered: false })).toBe("");
-    expect(show({}, { ...READ, places: [] })).toBe("");
-    expect(show({}, { ...READ, workspaces: [] })).toBe("");
-    expect(show({}, { ...READ, choices: null })).toBe("");
+    expect(show({}, [])).toBe("");
   });
 
-  it("says who will see an issue, and offers the saved repositories and workspaces", () => {
+  it("says who will see an issue, and offers the repositories of the workspace", () => {
     const html = show({});
     expect(html).toContain("see the issue&#x27;s title and text");
     expect(html).toContain(REPO);
-    expect(html).toContain("Studio");
-    expect(html).not.toContain("Elsewhere");
-    expect(show({}, READ, "de")).toContain("sehen Titel und Text");
+    expect(show({}, [REPO], "de")).toContain("sehen Titel und Text");
   });
 
   it("lists the issues with their titles as plain text, linked, and the button", () => {
@@ -152,8 +137,12 @@ describe("picking on the card", () => {
     expect(html).toContain('aria-label="Put acme/app#7 on the board"');
   });
 
+  it("lists nothing of a repository that no longer feeds the workspace", () => {
+    expect(show({ listing: LISTING }, ["acme/other"])).not.toContain("acme/app#7");
+  });
+
   it("says who put an issue on the board, and links the task", () => {
-    const on = (posted: boolean, by: string | null) => show({ listing: LISTING, picked: { [pickedKey("w1", ISSUE.key)]: { posted, by, path: "/tasks/t1" } } });
+    const on = (posted: boolean, by: string | null) => show({ listing: LISTING, picked: { [ISSUE.key]: { posted, by, path: "/tasks/t1" } } });
     expect(on(true, "me")).toContain(t.added);
     expect(on(false, "ben")).toContain("ben put it on the board already.");
     expect(on(false, null)).toContain(t.already);
@@ -167,13 +156,5 @@ describe("picking on the card", () => {
     const html = show({ listing: { ...LISTING, issues: [], refusal: { status: 409, error: AGAIN } } });
     expect(html).toContain(AGAIN);
     expect(html).not.toContain(t.none);
-  });
-});
-
-describe("the part of the card that reads for itself", () => {
-  it("asks whether the hub offers picking, and shows nothing until it says so", () => {
-    const asked = hub([400, {}]);
-    expect(renderToStaticMarkup(createElement(GithubIssues, { lang: "en", read: READ }))).toBe("");
-    expect(asked).toEqual([["GET", ISSUES, undefined]]);
   });
 });

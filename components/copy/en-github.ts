@@ -4,6 +4,8 @@
 export const EN_GITHUB = {
   title: "GitHub",
   intro: "Connect your GitHub account, so that issues from the repositories you choose become tasks.",
+  perWorkspace: "Which repositories feed a workspace, and which issues go on its board, you choose in the workspace's Settings, under Integrations:",
+  perWorkspaceLink: "{name}: Integrations",
   visibility: "An issue's title and text reach everybody in the chosen workspaces.",
   appTitle: "GitHub App of this installation",
   isSetUp: "The GitHub App is set up.",
@@ -42,7 +44,6 @@ export const EN_GITHUB = {
     visibility: "The people of the chosen workspace see the issue's title and text.",
     repository: "Repository",
     chooseRepository: "Choose a repository",
-    workspace: "Workspace",
     reading: "Reading the open issues from GitHub…",
     none: "There is no open issue here.",
     by: "by {name}",
@@ -53,6 +54,18 @@ export const EN_GITHUB = {
     alreadyBy: "{name} put it on the board already.",
     already: "It is on the board already.",
     openTask: "Open the task",
+  },
+  workspace: {
+    title: "GitHub for this workspace",
+    intro: "Choose which of your repositories feed this workspace, and put one of their open issues on its board.",
+    visibility: "An issue's title and text reach everybody in this workspace.",
+    notConnected: "You have not connected GitHub yet. Connect it on your Account page first.",
+    toAccount: "Open your Account page",
+    repositories: "Repositories of this workspace",
+    loading: "Reading the GitHub connection…",
+    unreadable: "The GitHub connection couldn't be read.",
+    save: "Save repositories",
+    saved: "Saved.",
   },
   returned: {
     setup: {

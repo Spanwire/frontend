@@ -5430,7 +5430,23 @@ export type ListPluginConnectionsOk = {
     plugin: string;
     connected: boolean;
     workspaces: string[];
+    /**
+     * Every place chosen for any of the workspaces
+     */
     places: string[];
+    /**
+     * Which places feed which workspace; an issue reaches a workspace only from its places
+     */
+    feeds: {
+      /**
+       * The workspace's id
+       */
+      workspace: string;
+      /**
+       * The places whose issues reach this workspace, by name
+       */
+      places: string[];
+    }[];
   }[];
 };
 /** What you and the plugin's app both reach at the tracker */
@@ -5450,7 +5466,23 @@ export type ChoosePluginPlacesOk = {
   plugin: string;
   connected: boolean;
   workspaces: string[];
+  /**
+   * Every place chosen for any of the workspaces
+   */
   places: string[];
+  /**
+   * Which places feed which workspace; an issue reaches a workspace only from its places
+   */
+  feeds: {
+    /**
+     * The workspace's id
+     */
+    workspace: string;
+    /**
+     * The places whose issues reach this workspace, by name
+     */
+    places: string[];
+  }[];
 };
 /** What choosePluginPlaces takes in its body. */
 export type ChoosePluginPlacesBody = {
@@ -5471,6 +5503,37 @@ export type ChoosePluginPlacesBody = {
 /** Disconnect: cancels the waiting tasks and deletes your sign-in there */
 export type DisconnectPluginOk = {
   disconnected: true;
+};
+/** Which of your places feed this workspace */
+export type ListWorkspacePluginPlacesOk = {
+  /**
+   * The workspace's id
+   */
+  workspace: string;
+  /**
+   * The places whose issues reach this workspace, by name
+   */
+  places: string[];
+};
+/** Choose which of your places feed this workspace */
+export type ChooseWorkspacePluginPlacesOk = {
+  /**
+   * The workspace's id
+   */
+  workspace: string;
+  /**
+   * The places whose issues reach this workspace, by name
+   */
+  places: string[];
+};
+/** What chooseWorkspacePluginPlaces takes in its body. */
+export type ChooseWorkspacePluginPlacesBody = {
+  /**
+   * The places whose issues are to reach this workspace, by the names list_plugin_places answers (for GitHub, owner/repository); this replaces what fed it.
+   *
+   * @maxItems 500
+   */
+  places: string[];
 };
 /** The open issues you may see in one of your chosen places, a page at a time */
 export type ListPluginIssuesOk = {
@@ -5504,6 +5567,10 @@ export type ListPluginIssuesQuery = {
    * The next of the page before, for the page after it.
    */
   after?: string;
+  /**
+   * Only if the place feeds this workspace (list_workspace_plugin_places): the issues to pick for it.
+   */
+  workspace?: string;
 };
 /** Put an open issue on a workspace's board as your own task */
 export type PickPluginIssueOk = {
@@ -5918,6 +5985,22 @@ export type Operations = {
     ok: ChoosePluginPlacesOk;
   };
   disconnectPlugin: { method: "DELETE"; path: "/plugins/{plugin}/connection"; params: "plugin"; query: never; body: never; ok: DisconnectPluginOk };
+  listWorkspacePluginPlaces: {
+    method: "GET";
+    path: "/workspaces/{workspace}/plugins/{plugin}/places";
+    params: "workspace" | "plugin";
+    query: never;
+    body: never;
+    ok: ListWorkspacePluginPlacesOk;
+  };
+  chooseWorkspacePluginPlaces: {
+    method: "PUT";
+    path: "/workspaces/{workspace}/plugins/{plugin}/places";
+    params: "workspace" | "plugin";
+    query: never;
+    body: ChooseWorkspacePluginPlacesBody;
+    ok: ChooseWorkspacePluginPlacesOk;
+  };
   listPluginIssues: { method: "GET"; path: "/plugins/{plugin}/issues"; params: "plugin"; query: ListPluginIssuesQuery; body: never; ok: ListPluginIssuesOk };
   pickPluginIssue: { method: "POST"; path: "/plugins/{plugin}/issues/pick"; params: "plugin"; query: never; body: PickPluginIssueBody; ok: PickPluginIssueOk };
 };
@@ -6048,6 +6131,8 @@ export const OPERATIONS = {
   listPluginPlaces: { method: "GET", path: "/plugins/{plugin}/places" },
   choosePluginPlaces: { method: "PUT", path: "/plugins/{plugin}/connection" },
   disconnectPlugin: { method: "DELETE", path: "/plugins/{plugin}/connection" },
+  listWorkspacePluginPlaces: { method: "GET", path: "/workspaces/{workspace}/plugins/{plugin}/places" },
+  chooseWorkspacePluginPlaces: { method: "PUT", path: "/workspaces/{workspace}/plugins/{plugin}/places" },
   listPluginIssues: { method: "GET", path: "/plugins/{plugin}/issues" },
   pickPluginIssue: { method: "POST", path: "/plugins/{plugin}/issues/pick" },
 } as const;

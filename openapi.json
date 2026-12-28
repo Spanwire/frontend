@@ -31352,14 +31352,41 @@
                             "type": "array",
                             "items": {
                               "type": "string"
-                            }
+                            },
+                            "description": "Every place chosen for any of the workspaces"
+                          },
+                          "feeds": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "workspace": {
+                                  "type": "string",
+                                  "description": "The workspace's id"
+                                },
+                                "places": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "description": "The places whose issues reach this workspace, by name"
+                                }
+                              },
+                              "required": [
+                                "workspace",
+                                "places"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "description": "Which places feed which workspace; an issue reaches a workspace only from its places"
                           }
                         },
                         "required": [
                           "plugin",
                           "connected",
                           "workspaces",
-                          "places"
+                          "places",
+                          "feeds"
                         ],
                         "additionalProperties": false
                       }
@@ -31575,14 +31602,41 @@
                       "type": "array",
                       "items": {
                         "type": "string"
-                      }
+                      },
+                      "description": "Every place chosen for any of the workspaces"
+                    },
+                    "feeds": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "workspace": {
+                            "type": "string",
+                            "description": "The workspace's id"
+                          },
+                          "places": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The places whose issues reach this workspace, by name"
+                          }
+                        },
+                        "required": [
+                          "workspace",
+                          "places"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "description": "Which places feed which workspace; an issue reaches a workspace only from its places"
                     }
                   },
                   "required": [
                     "plugin",
                     "connected",
                     "workspaces",
-                    "places"
+                    "places",
+                    "feeds"
                   ],
                   "additionalProperties": false
                 }
@@ -31728,6 +31782,239 @@
         }
       }
     },
+    "/workspaces/{workspace}/plugins/{plugin}/places": {
+      "get": {
+        "operationId": "listWorkspacePluginPlaces",
+        "summary": "Which of your places feed this workspace",
+        "description": "The REST counterpart of the MCP tool `list_workspace_plugin_places`.",
+        "tags": [
+          "Plugins"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspace",
+            "in": "path",
+            "required": true,
+            "description": "The workspace's id",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "plugin",
+            "in": "path",
+            "required": true,
+            "description": "The plugin's name",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The workspace's places",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "workspace": {
+                      "type": "string",
+                      "description": "The workspace's id"
+                    },
+                    "places": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "The places whose issues reach this workspace, by name"
+                    }
+                  },
+                  "required": [
+                    "workspace",
+                    "places"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid API token or OAuth access token for this API (`unauthorized`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such thing (`not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "chooseWorkspacePluginPlaces",
+        "summary": "Choose which of your places feed this workspace",
+        "description": "The REST counterpart of the MCP tool `choose_workspace_plugin_places`.",
+        "tags": [
+          "Plugins"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspace",
+            "in": "path",
+            "required": true,
+            "description": "The workspace's id",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "plugin",
+            "in": "path",
+            "required": true,
+            "description": "The plugin's name",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "places": {
+                    "maxItems": 500,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 300
+                    },
+                    "description": "The places whose issues are to reach this workspace, by the names list_plugin_places answers (for GitHub, owner/repository); this replaces what fed it."
+                  }
+                },
+                "required": [
+                  "places"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The workspace's places now",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "workspace": {
+                      "type": "string",
+                      "description": "The workspace's id"
+                    },
+                    "places": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "The places whose issues reach this workspace, by name"
+                    }
+                  },
+                  "required": [
+                    "workspace",
+                    "places"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request can't be read, or a value in it is not acceptable (`invalid_input`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid API token or OAuth access token for this API (`unauthorized`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token's scope is `read`, and this changes something (`forbidden`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such thing (`not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the thing, such as a name that is taken (`conflict`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The request body is larger than 256 KiB (`too_large`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/plugins/{plugin}/issues": {
       "get": {
         "operationId": "listPluginIssues",
@@ -31772,6 +32059,17 @@
               "minLength": 1,
               "maxLength": 100,
               "description": "The next of the page before, for the page after it."
+            }
+          },
+          {
+            "name": "workspace",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Only if the place feeds this workspace (list_workspace_plugin_places): the issues to pick for it."
             }
           }
         ],

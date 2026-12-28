@@ -5,6 +5,9 @@ import type { EN_GITHUB } from "./en-github";
 export const DE_GITHUB: typeof EN_GITHUB = {
   title: "GitHub",
   intro: "Verbinde dein GitHub-Konto, damit Issues aus den Repositorys, die du wählst, zu Aufgaben werden.",
+  perWorkspace:
+    "Welche Repositorys einen Arbeitsbereich speisen und welche Issues auf sein Board kommen, wählst du in den Einstellungen des Arbeitsbereichs unter Integrationen:",
+  perWorkspaceLink: "{name}: Integrationen",
   visibility: "Titel und Text eines Issues erreichen alle in den gewählten Arbeitsbereichen.",
   appTitle: "GitHub-App dieser Installation",
   isSetUp: "Die GitHub-App ist eingerichtet.",
@@ -44,7 +47,6 @@ export const DE_GITHUB: typeof EN_GITHUB = {
     visibility: "Die Personen im gewählten Arbeitsbereich sehen Titel und Text des Issues.",
     repository: "Repository",
     chooseRepository: "Wähle ein Repository",
-    workspace: "Arbeitsbereich",
     reading: "Die offenen Issues werden von GitHub gelesen …",
     none: "Hier gibt es kein offenes Issue.",
     by: "von {name}",
@@ -55,6 +57,18 @@ export const DE_GITHUB: typeof EN_GITHUB = {
     alreadyBy: "{name} hat es schon auf das Board gesetzt.",
     already: "Es ist schon auf dem Board.",
     openTask: "Aufgabe öffnen",
+  },
+  workspace: {
+    title: "GitHub für diesen Arbeitsbereich",
+    intro: "Wähle, welche deiner Repositorys diesen Arbeitsbereich speisen, und setze eines ihrer offenen Issues auf sein Board.",
+    visibility: "Titel und Text eines Issues erreichen alle in diesem Arbeitsbereich.",
+    notConnected: "Du hast GitHub noch nicht verbunden. Verbinde es zuerst auf deiner Kontoseite.",
+    toAccount: "Kontoseite öffnen",
+    repositories: "Repositorys dieses Arbeitsbereichs",
+    loading: "Die GitHub-Verbindung wird gelesen …",
+    unreadable: "Die GitHub-Verbindung konnte nicht gelesen werden.",
+    save: "Repositorys speichern",
+    saved: "Gespeichert.",
   },
   returned: {
     setup: {

@@ -1,4 +1,4 @@
-// Picking an issue on the Account page's GitHub card (Spanwire/web #95; Spanwire ADRs 0109 and 0120): what it asks of the hub.
+// Picking an issue in a workspace's Settings (Spanwire/web #95; Spanwire ADRs 0109 and 0120): what it asks of the hub.
 import { call } from "@/client/hub";
 import type { ListPluginIssuesOk, PickPluginIssueBody } from "@/client/hub-types";
 import { GITHUB, type GithubDone } from "./github";
@@ -22,10 +22,10 @@ export async function offersIssues(): Promise<boolean> {
   }
 }
 
-/** One page of a repository's open issues. A page can hold few or none and still have a next one. */
-async function readPage(place: string, after: string | null): Promise<GithubDone<ListPluginIssuesOk>> {
+/** One page of a repository's open issues, for the workspace it feeds. A page can hold few or none and still have a next one. */
+async function readPage(workspace: string, place: string, after: string | null): Promise<GithubDone<ListPluginIssuesOk>> {
   try {
-    const r = await call("listPluginIssues", { params: { plugin: GITHUB }, query: after === null ? { place } : { place, after } });
+    const r = await call("listPluginIssues", { params: { plugin: GITHUB }, query: after === null ? { place, workspace } : { place, workspace, after } });
     return r.ok ? { ok: true, ...r.value } : { ok: false, status: r.status, error: r.error };
   } catch {
     return UNREACHABLE;
@@ -33,10 +33,10 @@ async function readPage(place: string, after: string | null): Promise<GithubDone
 }
 
 /** Reads every page, handing each one's issues to `found`, until there is no next one or nobody `wants` more. */
-export async function readIssues(place: string, found: (issues: OpenIssue[]) => void, wants: () => boolean): Promise<GithubDone> {
+export async function readIssues(workspace: string, place: string, found: (issues: OpenIssue[]) => void, wants: () => boolean): Promise<GithubDone> {
   let after: string | null = null;
   do {
-    const page: GithubDone<ListPluginIssuesOk> = await readPage(place, after);
+    const page: GithubDone<ListPluginIssuesOk> = await readPage(workspace, place, after);
     if (!page.ok) {
       return page;
     }
