@@ -2,37 +2,34 @@
 // and the way into the conversation or the task. What is null is left out, with its label; an entry has no link.
 import type { ReactNode } from "react";
 import { useDates } from "next-app-kit-ui";
-import { STATE_LOOK } from "@/app/tasks/TaskCard";
 import type { Insight } from "@/client/types";
 import Link from "@/components/Link";
 import type { Copy } from "@/components/copy";
 import { ACTION_ICONS, Icon, INSIGHT_ICONS } from "@/components/icons";
-import { Badge } from "@/components/ui/badge";
+import { INSPECTOR_LABEL } from "@/components/shell/side";
 import { Button } from "@/components/ui/button";
 import { useConversations, type ConversationLink } from "./conversation";
 import { peopleOf } from "./insights";
+import { StateBadge } from "./StateBadge";
 
-const LABEL = "tabular-nums text-label font-medium tracking-[0.04em] text-faint";
-
-/** One labelled fact: the label above the value; only drawn when there is a value. */
+/** One labelled fact: the label above the value, its line breaks kept. */
 function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="grid gap-0.5 text-sm">
-      <span className={LABEL}>{label}</span>
-      <span className="break-words">{children}</span>
+      <span className={INSPECTOR_LABEL}>{label}</span>
+      <span className="whitespace-pre-wrap break-words">{children}</span>
     </div>
   );
 }
 
 /** The kind with its icon, a task's state beside it, and when it happened. */
 function Head({ item, when, t }: { item: Insight; when: (at: string) => string; t: Copy }) {
-  const state = item.state && item.state in STATE_LOOK ? (item.state as keyof typeof STATE_LOOK) : null;
   return (
     <div className="grid gap-1.5">
       <p className="flex flex-wrap items-center gap-1.5">
         <Icon icon={INSIGHT_ICONS[item.kind]} />
-        <span className={`${LABEL} uppercase`}>{t.insights.kinds[item.kind]}</span>
-        {state && <Badge variant={STATE_LOOK[state]}>{t.tasks.states[state]}</Badge>}
+        <span className={`${INSPECTOR_LABEL} uppercase`}>{t.insights.kinds[item.kind]}</span>
+        <StateBadge state={item.state} states={t.tasks.states} />
       </p>
       <time dateTime={item.time} className="tabular-nums text-muted-foreground">
         {when(item.time)}
@@ -89,9 +86,8 @@ function TaskPart({ item, when, t, note }: { item: Insight; when: (at: string) =
     <>
       {item.ended && <Fact label={t.insights.ended}>{when(item.ended)}</Fact>}
       {item.result && (
-        <div className="grid gap-1 text-sm">
-          <span className={LABEL}>{t.tasks.result}</span>
-          <p className="whitespace-pre-wrap break-words">{item.result}</p>
+        <div className="grid gap-2 text-sm">
+          <Fact label={t.tasks.result}>{item.result}</Fact>
           {item.result_cut && <p className="text-muted-foreground">{note}</p>}
         </div>
       )}

@@ -27,9 +27,9 @@ export function sessionsByAgent(
 export type Side = { agent: string | null; person: string | null };
 
 /**
- * Where a message's conversation opens (the rule the side bar's search had, #316): the other side is the sender when the person didn't
- * write it, else the first recipient with a name; a message to one of the person's driven sessions opens that session's page, else the
- * chat with the agent. Null when the other side has no name, so there is nothing to open.
+ * Where a message's conversation opens: with the sender, or, when the person wrote it themselves or the sender isn't known, with the
+ * first recipient whose name and person are. One with the person's own driven session opens that session's page, any other the chat with
+ * the agent. Null when nobody can be named, so there is nothing to open.
  */
 export function conversationOf(
   from: Side | null,
@@ -38,8 +38,8 @@ export function conversationOf(
   driven: Map<string, Conversation["session"]>,
 ): { href: string; with: string } | null {
   const mine = from !== null && from.agent === you && from.person === you;
-  const other = mine || from === null ? (to.find(x => x.agent) ?? null) : from;
-  if (!other?.agent || other.person === null) {
+  const other = mine || from === null ? (to.find(x => x.agent && x.person) ?? null) : from;
+  if (!other?.agent || !other.person) {
     return null;
   }
   const session = other.person === you ? (driven.get(other.agent) ?? null) : null;

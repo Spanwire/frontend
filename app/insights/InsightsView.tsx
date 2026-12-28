@@ -10,16 +10,15 @@ import { copyFor, type Copy } from "@/components/copy";
 import { longDay } from "@/components/dates";
 import { fill } from "@/components/fill";
 import { Icon, INSIGHT_ICONS, NAV_ICONS } from "@/components/icons";
-import { Workbench } from "@/components/shell/AppShell";
+import { Page, Workbench } from "@/components/shell/AppShell";
 import { openRowLink } from "@/components/shell/LinkedRow";
 import { AppShell } from "@/components/shell/Shell";
 import { NothingSelected } from "@/components/shell/TableBits";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { STATE_LOOK } from "@/app/tasks/TaskCard";
 import { useWorkspaces } from "@/app/tasks/tasks";
 import { InsightInspector } from "./InsightInspector";
 import { InsightsFilters } from "./InsightsFilters";
+import { StateBadge } from "./StateBadge";
 import { filterOf, hasInsightsFilter, insightsHref, type InsightsFilter } from "./filter";
 import { byDay, peopleOf, useInsights, type Added, type DayGroup, type InsightsCopy, type Shown } from "./insights";
 
@@ -30,7 +29,7 @@ type RowBits = { t: InsightsCopy; states: Copy["tasks"]["states"]; when: (at: st
 type ListBits = RowBits & { filter: InsightsFilter; chosenId: string | null };
 
 /** One row's own bits: the item, its link, and whether it is the chosen one. */
-type RowProps = { item: Insight; href: string; current: boolean } & RowBits;
+type RowProps = { item: Insight; href: string; current?: boolean } & RowBits;
 
 /** Who a row is about, in words: a message's sender and its recipients, else its agent; nothing when there is nobody to name. */
 function whoOf(item: Insight, t: InsightsCopy): string | null {
@@ -45,16 +44,15 @@ function whoOf(item: Insight, t: InsightsCopy): string | null {
 }
 
 /** One insight: its time, its kind, its text as the link that chooses it, who it is about, its workspace, and a task's state. */
-export function InsightRow({ item, t, states, when, href, current }: RowProps) {
+export function InsightRow({ item, t, states, when, href, current = false }: RowProps) {
   const who = whoOf(item, t);
   const workspace = item.workspace?.name ?? null;
-  const state = item.state && item.state in STATE_LOOK ? (item.state as keyof typeof STATE_LOOK) : null;
   return (
     <li
       data-insight={item.id}
       tabIndex={-1}
       onClick={openRowLink}
-      className={`grid min-w-0 cursor-pointer gap-1 rounded-xl border bg-card p-3 ${current ? "border-2 border-foreground/40" : "border-border"}`}
+      className={`grid min-w-0 cursor-pointer gap-1 rounded-xl border bg-card p-3 ${current ? "border-foreground ring-1 ring-foreground" : "border-border"}`}
     >
       <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
         <time dateTime={item.time} className="shrink-0 text-muted-foreground tabular-nums">
@@ -64,7 +62,7 @@ export function InsightRow({ item, t, states, when, href, current }: RowProps) {
           <Icon icon={INSIGHT_ICONS[item.kind]} />
           {t.kinds[item.kind]}
         </span>
-        {state && <Badge variant={STATE_LOOK[state]}>{states[state]}</Badge>}
+        <StateBadge state={item.state} states={states} />
       </div>
       <div className="min-w-0 text-sm break-words line-clamp-2">
         <Link href={href} aria-current={current ? "true" : undefined} data-row-link className="underline-offset-4 hover:underline">
@@ -123,7 +121,7 @@ function InsightsBody({ t }: { t: Copy }) {
   const groups = useMemo(() => byDay(s.items, timeZone), [s.items, timeZone]);
   const showMoreRef = useRef<HTMLButtonElement>(null);
   const handled = useRef(0);
-  const lastChosen = useRef<string | null>(null);
+  const lastChosen = useRef<{ id: string; filter: InsightsFilter } | null>(null);
   const chosen = id ? (s.items.find(item => item.id === id) ?? null) : null;
   const bits: ListBits = { t: t.insights, states: t.tasks.states, when, filter, chosenId: chosen?.id ?? null };
 
@@ -140,17 +138,21 @@ function InsightsBody({ t }: { t: Copy }) {
     }
   }, [s.lastAdded]);
 
-  /** After the drawer closes, the focus goes back to the chosen row's link, so the keyboard is where it was (#102). */
+  /** After the drawer closes, the focus goes back to the chosen row's link; a changed filter drops the choice too, but keeps the focus. */
   useEffect(() => {
     const before = lastChosen.current;
-    lastChosen.current = chosen?.id ?? null;
-    if (before && !chosen) {
-      document.querySelector<HTMLElement>(`[data-insight="${CSS.escape(before)}"] [data-row-link]`)?.focus();
+    lastChosen.current = chosen && { id: chosen.id, filter };
+    if (before && !chosen && before.filter === filter) {
+      document.querySelector<HTMLElement>(`[data-insight="${CSS.escape(before.id)}"] [data-row-link]`)?.focus();
     }
-  }, [chosen]);
+  }, [chosen, filter]);
 
   if (s.status === "unavailable") {
-    return <p className="text-sm text-muted-foreground">{t.insights.unavailable}</p>;
+    return (
+      <Page title={t.insights.title} icon={NAV_ICONS.insights} intro={t.insights.intro} area>
+        <p className="text-sm text-muted-foreground">{t.insights.unavailable}</p>
+      </Page>
+    );
   }
 
   return (
@@ -176,6 +178,20 @@ function InsightsBody({ t }: { t: Copy }) {
   );
 }
 
+/** That the hub can't be reached, with the button to ask again. */
+export function InsightsUnreachable({ t, retry }: { t: InsightsCopy; retry: () => void }) {
+  return (
+    <div className="grid gap-2">
+      <p role="alert" className="text-sm text-muted-foreground">
+        {t.unreachable}
+      </p>
+      <Button onClick={retry} className="w-fit">
+        {t.retry}
+      </Button>
+    </div>
+  );
+}
+
 type ContentProps = {
   s: ReturnType<typeof useInsights>;
   bits: ListBits;
@@ -192,16 +208,7 @@ function InsightsContent({ s, bits, timeZone, lang, groups, showMoreRef }: Conte
     return <output className="text-sm text-muted-foreground">{t.loading}</output>;
   }
   if (s.status === "unreachable") {
-    return (
-      <div className="grid gap-2">
-        <p role="alert" className="text-sm text-muted-foreground">
-          {t.unreachable}
-        </p>
-        <Button onClick={() => void s.retry()} className="w-fit">
-          {t.retry}
-        </Button>
-      </div>
-    );
+    return <InsightsUnreachable t={t} retry={s.retry} />;
   }
   if (s.status === "noWorkspace") {
     return (

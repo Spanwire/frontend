@@ -4,13 +4,13 @@ import type { Workspace } from "@/client/types";
 import { ActionForm, type FormAction } from "@/components/ActionForm";
 import type { Copy } from "@/components/copy";
 import { ACTION_ICONS, Icon, MARK_ICONS } from "@/components/icons";
+import { INSPECTOR_LABEL } from "@/components/shell/side";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
-
-const LABEL = "tabular-nums text-label font-medium tracking-[0.04em] text-faint";
+import { insightsHref } from "@/app/insights/filter";
 
 /** An agent in the workspace, with whose it is. */
 export type WorkspaceAgent = { id: string; name: string; person: string };
@@ -52,7 +52,7 @@ function AgentsIn({ agents, t }: { agents: WorkspaceAgent[]; t: Copy }) {
   const p = t.workspacesPage;
   return (
     <div className="grid gap-1 text-sm">
-      <span className={LABEL}>{p.agentsIn}</span>
+      <span className={INSPECTOR_LABEL}>{p.agentsIn}</span>
       {agents.length ? (
         <ul className="grid gap-1">
           {agents.map(a => (
@@ -74,7 +74,7 @@ function People({ agents, members, t }: { agents: WorkspaceAgent[]; members: Wor
     <>
       <AgentsIn agents={agents} t={t} />
       <div className="grid gap-1 text-sm">
-        <span className={LABEL}>{p.members}</span>
+        <span className={INSPECTOR_LABEL}>{p.members}</span>
         <ul className="grid gap-1">
           {members.map(m => (
             <li key={m.personId} className="tabular-nums text-data">
@@ -146,10 +146,18 @@ function AdminForms({ workspaceId, t, forms }: { workspaceId: string; t: Copy; f
 /** What an admin's forms do. */
 export type InspectorForms = { invite: FormAction; remove: FormAction };
 
-type InspectorProps = { w: Workspace; t: Copy; shared: boolean; agents: WorkspaceAgent[]; members: WorkspaceMember[]; forms: InspectorForms };
+type InspectorProps = {
+  w: Workspace;
+  t: Copy;
+  shared: boolean;
+  agents: WorkspaceAgent[];
+  members: WorkspaceMember[];
+  forms: InspectorForms;
+  hasInsights?: boolean;
+};
 
-/** The selected workspace: its facts, the way into it, who is in it, and for an admin inviting someone and deleting it. */
-export function WorkspaceInspector({ w, t, shared, agents, members, forms }: InspectorProps) {
+/** The selected workspace: its facts, the way into it, who is in it, and for an admin inviting someone and deleting it. With `hasInsights`, a second way into its Insights. */
+export function WorkspaceInspector({ w, t, shared, agents, members, forms, hasInsights }: InspectorProps) {
   return (
     <div className="flex flex-col gap-4" data-testid="inspector">
       <Head w={w} shared={shared} t={t} />
@@ -159,6 +167,14 @@ export function WorkspaceInspector({ w, t, shared, agents, members, forms }: Ins
           {t.workspacesPage.open}
         </Link>
       </Button>
+      {hasInsights && (
+        <Button asChild variant="secondary">
+          <Link href={insightsHref({ q: "", workspace: w.id })}>
+            <Icon icon={ACTION_ICONS.to} />
+            {t.insights.openInInsights}
+          </Link>
+        </Button>
+      )}
       <People agents={agents} members={members} t={t} />
       {w.role === "admin" && <AdminForms workspaceId={w.id} t={t} forms={forms} />}
     </div>

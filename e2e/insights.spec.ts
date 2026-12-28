@@ -93,4 +93,21 @@ test("an insight can be read in full beside the list, and going back keeps the s
   await page.goBack();
   await expect(page).toHaveURL(new RegExp(`/insights\\?q=${Q}$`));
   await expect(details).toContainText("Select a row to see it here.");
+  await expect(page.getByRole("link", { name: TEXT })).toBeFocused();
+});
+
+test("a workspace's Insights tab leads to the Insights page for that workspace", async ({ page }) => {
+  await seedMessage(page, { email: "ines2@example.com", workspace: "Bakery", agent: "lead", text: TEXT });
+  const r = await page.request.get("/api/v1/workspaces", { headers: { "x-spanwire-page": "1" } });
+  expect(r.status()).toBe(200);
+  const { workspaces } = (await r.json()) as { workspaces: { id: string }[] };
+  await page.goto("/");
+  await page.getByRole("tab", { name: "Insights" }).click();
+  await expect(page.getByRole("listitem").filter({ hasText: TEXT }).filter({ hasText: "Message" })).toBeVisible();
+  // On a phone the tabs wrap, and the page stays as wide as the screen.
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await page.getByRole("main").evaluate(m => m.scrollWidth - m.clientWidth)).toBe(0);
+  await page.getByRole("link", { name: "Open in Insights" }).click();
+  await expect(page).toHaveURL(`/insights?workspace=${workspaces[0]!.id}`);
+  await expect(page.getByRole("listitem").filter({ hasText: TEXT }).filter({ hasText: "Message" })).toBeVisible();
 });

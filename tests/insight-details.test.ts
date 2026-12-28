@@ -65,7 +65,7 @@ describe("conversationOf", () => {
     expect(open).toEqual({ href: FIXER_SESSION, with: "fixer" });
   });
 
-  it("counts the first named recipient only, so an unnamed one before it means nothing to open", () => {
+  it("skips a recipient without a name or a person, and opens nothing when none is left", () => {
     expect(conversationOf({ agent: YOU, person: YOU }, [{ agent: null, person: null }], YOU, DRIVEN)).toBeNull();
     expect(
       conversationOf(
@@ -77,7 +77,7 @@ describe("conversationOf", () => {
         YOU,
         DRIVEN,
       ),
-    ).toBeNull();
+    ).toEqual({ href: FIXER_SESSION, with: "fixer" });
   });
 
   it("opens the sender's chat when someone else wrote it, and the chat even when their agent has a session here", () => {
@@ -89,7 +89,7 @@ describe("conversationOf", () => {
     expect(conversationOf({ agent: "bot", person: "ben" }, [], YOU, drivenWithBot)).toEqual({ href: "/messages?with=bot%40ben", with: "bot" });
   });
 
-  it("takes the sender as the other side when the address does not say who wrote it", () => {
+  it("takes the recipient when the hub does not say who wrote it", () => {
     expect(conversationOf(null, [{ agent: "fixer", person: YOU }], YOU, DRIVEN)).toEqual({ href: FIXER_SESSION, with: "fixer" });
   });
 
@@ -211,10 +211,14 @@ describe("the entry's inspector", () => {
     expect(markup).toContain("The graph, because it hides");
   });
 
+  it("keeps the line breaks of the why", () => {
+    const markup = html(createElement(InsightInspector, { item: item({ why: "First\nSecond" }), t: EN }));
+    expect(markup).toContain('<span class="whitespace-pre-wrap break-words">First\nSecond</span>');
+  });
+
   it("leaves out what is null, with its label", () => {
     const markup = html(createElement(InsightInspector, { item: item(), t: EN }));
     expect(markup).not.toContain(EN.tasks.result);
-    expect(markup).not.toContain(EN.insights.state);
     expect(markup).not.toContain(EN.insights.ended);
     expect(markup).not.toContain(EN.insights.openTask);
   });
@@ -238,12 +242,12 @@ describe("the row's link", () => {
     expect(markup).toContain('aria-current="true"');
     expect(markup).toContain("data-row-link");
     expect(markup).toContain('data-insight="e1"');
-    expect(markup).toContain("border-2");
+    expect(markup).toContain("ring-1");
   });
 
   it("is not here, and not marked, when another row is chosen", () => {
     const markup = row(false);
     expect(markup).not.toContain("aria-current");
-    expect(markup).not.toContain("border-2");
+    expect(markup).not.toContain("ring-1");
   });
 });
