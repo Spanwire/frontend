@@ -106,13 +106,14 @@ export function chosenOf({
   return rememberedId(remembered, ids);
 }
 
-/** Whether a page's choice becomes the remembered one: the first three kinds and the settings page, never every other page. `/` without
- * a workspace in its address chooses nothing: it shows the remembered one, so remembering there would overwrite it before it is read. */
+/** Whether visiting a page makes its choice the remembered one: a settings page, and the first three kinds only with a workspace in the
+ * address. Without one they show what was remembered or everything, and merely visiting them or the workspace list must not overwrite
+ * it: "All workspaces" is remembered when it is picked in the menu. */
 export function remembers(path: string, param: string | null): boolean {
-  if (path === "/") {
+  if (path === "/" || path === INSIGHTS || path === TASKS) {
     return param !== null;
   }
-  return path === INSIGHTS || path === TASKS || path === WORKSPACES || settingsWorkspace(path) !== null;
+  return settingsWorkspace(path) !== null;
 }
 
 /** The chosen workspace's name, or the words for all of them while none is chosen or known. */
@@ -142,7 +143,7 @@ export function hrefFor(path: string, id: string | null): string {
   return id === null ? base : `${base}?workspace=${encodeURIComponent(id)}`;
 }
 
-/** The chosen workspace and the person's workspaces, remembering a first-three-kind page's choice as it is made. */
+/** The chosen workspace and the person's workspaces, remembering the choice a page's address makes. */
 export function useChosenWorkspace(): { chosen: string | null; workspaces: Workspace[] | null | undefined } {
   const path = usePathname();
   const param = useSearchParams().get("workspace");

@@ -98,11 +98,14 @@ describe("the remembered choice", () => {
 });
 
 describe("what is remembered", () => {
-  it("leaves the remembered choice alone on `/` without a workspace, so it can still be read there", () => {
+  it("leaves the remembered choice alone on a page without a workspace in its address, and on the workspace list", () => {
     expect(remembers("/", null)).toBe(false);
     expect(remembers("/", "w1")).toBe(true);
-    expect(remembers("/insights", null)).toBe(true);
-    expect(remembers("/workspaces", null)).toBe(true);
+    expect(remembers("/insights", null)).toBe(false);
+    expect(remembers("/tasks", null)).toBe(false);
+    expect(remembers("/tasks", "w1")).toBe(true);
+    expect(remembers("/workspaces", null)).toBe(false);
+    expect(remembers("/workspaces/w1/settings", null)).toBe(true);
     expect(remembers("/agents", null)).toBe(false);
   });
 
