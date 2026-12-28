@@ -83,6 +83,19 @@ export async function seedInsights(page: Page, { email, workspace, agent, word }
   await postAsPage(page, "/api/v1/journal", { workspace, what: `Noted the ${word}`, why: `The ${word} came up again` });
 }
 
+/** The person's workspaces by name, each with its id. */
+export async function workspaceIds(page: Page): Promise<Record<string, string>> {
+  const r = await page.request.get("/api/v1/workspaces", { headers: { "x-spanwire-page": "1" } });
+  expect(r.status()).toBe(200);
+  const { workspaces } = (await r.json()) as { workspaces: { id: string; name: string }[] };
+  return Object.fromEntries(workspaces.map(w => [w.name, w.id]));
+}
+
+/** Posts a task into the workspace named `workspace`, by its id. */
+export async function seedTask(page: Page, workspace: string, text: string) {
+  await postAsPage(page, "/api/v1/tasks", { workspace: (await workspaceIds(page))[workspace]!, text });
+}
+
 /** No accessibility violations in the part of the page `selector` marks (the shell is checked by its own specs), each named with where it is. */
 export async function accessible(page: Page, selector = "main") {
   const a11y = await new AxeBuilder({ page }).include(selector).analyze();
