@@ -2612,6 +2612,12 @@
                         "null"
                       ]
                     },
+                    "model": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "os": {
                       "anyOf": [
                         {
@@ -2659,6 +2665,7 @@
                   },
                   "required": [
                     "coding_agent",
+                    "model",
                     "os",
                     "station"
                   ],

@@ -179,6 +179,10 @@ describe("a task's details", () => {
     expect(html).not.toContain("target=");
   });
 
+  it("names the model a task needs beside the agent it needs", () => {
+    expect(facts(task({ needs: { coding_agent: RUN_AGENT, model: RUN_MODEL, os: null, station: null } }))).toContain(`${RUN_AGENT} · ${RUN_MODEL}`);
+  });
+
   it("shows what a finished task ran with, only the agent without a model, and nothing when ran is null", () => {
     const withRan = (state: "done" | "failed", model: string | null) => facts(task({ state, finished_at: EIGHT, ran: { coding_agent: RUN_AGENT, model } }));
     expect(withRan("done", RUN_MODEL)).toContain("Done with");

@@ -91,8 +91,7 @@ export function atOnceToSave(unlimited: boolean, typed: string): number | null |
 
 /** Saves how many sessions an agent's task starts at once (Spanwire #477), null for no limit (#587). */
 export async function saveAgentTasks(atOnce: number | null): Promise<SavedTasks> {
-  // The copied hub spec types atOnce as a number, but null still means no limit; a hub that doesn't know it answers 400 below.
-  const r = await call("setAgentTasksAtOnce", { body: { atOnce: atOnce as number } });
+  const r = await call("setAgentTasksAtOnce", { body: { atOnce } });
   if (r.ok) {
     return { ok: true, atOnce: r.value.agentTasksAtOnce };
   }

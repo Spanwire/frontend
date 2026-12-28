@@ -84,7 +84,7 @@ function IssueFact({ task, t }: { task: TaskWhole; t: TasksCopy }) {
 /** Who posted it and when, which GitHub issue it came from (#491), who has it and where, what it needs, and its session. */
 export function Facts({ task, session, t, when }: { task: TaskWhole; session: HolderSession | null; t: TasksCopy; when: (at: string) => string }) {
   const finished = task.state !== "open" && task.state !== "claimed";
-  const needs = [task.needs.station?.name, task.needs.coding_agent, task.needs.os].filter(Boolean).join(" · ");
+  const needs = [task.needs.station?.name, task.needs.coding_agent, task.needs.model, task.needs.os].filter(Boolean).join(" · ");
   const ran = ranText(task);
   return (
     <section aria-labelledby="task-details" className={CARD}>

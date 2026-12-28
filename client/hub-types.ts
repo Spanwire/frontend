@@ -7,7 +7,7 @@ export type WhoamiOk = {
   email: string;
   handle: string;
   personAgentId: string;
-  agentTasksAtOnce: number;
+  agentTasksAtOnce: number | null;
 };
 /** Change your handle */
 export type SetHandleOk = {
@@ -15,7 +15,7 @@ export type SetHandleOk = {
   email: string;
   handle: string;
   personAgentId: string;
-  agentTasksAtOnce: number;
+  agentTasksAtOnce: number | null;
 };
 /** What setHandle takes in its body. */
 export type SetHandleBody = {
@@ -41,14 +41,14 @@ export type SetAgentTasksAtOnceOk = {
   email: string;
   handle: string;
   personAgentId: string;
-  agentTasksAtOnce: number;
+  agentTasksAtOnce: number | null;
 };
 /** What setAgentTasksAtOnce takes in its body. */
 export type SetAgentTasksAtOnceBody = {
   /**
-   * How many sessions started by your agents' tasks may run at once (10 until you set it); 0: your agents' tasks start none.
+   * How many sessions started by your agents' tasks may run at once (10 until you set it); 0: your agents' tasks start none; null: no limit.
    */
-  atOnce: number;
+  atOnce: number | null;
 };
 /** Your sign-in account: time zone, passkeys, sessions, API tokens and connected clients */
 export type ReadMyAccountOk = {
@@ -3685,6 +3685,7 @@ export type ListTasksOk = {
     text_cut: boolean;
     needs: {
       coding_agent: string | null;
+      model: string | null;
       os: ("linux" | "macos" | "windows") | null;
       station: {
         id: string | null;
@@ -3794,6 +3795,7 @@ export type PostTaskOk = {
   text_cut: boolean;
   needs: {
     coding_agent: string | null;
+    model: string | null;
     os: ("linux" | "macos" | "windows") | null;
     station: {
       id: string | null;
@@ -3879,6 +3881,10 @@ export type PostTaskBody = {
    */
   coding_agent?: string;
   /**
+   * The model the task needs, as list_stations shows it for an agent (for example qwen4-35b-a3b; the station/ that OpenCode puts before it may be left out); without coding_agent only local agents are looked at, and the task waits until a station serves it. With coding_agent claude-code, the model Claude Code runs (e.g. opus).
+   */
+  model?: string;
+  /**
    * The operating system the task needs: linux, macos or windows; left out: any.
    */
   os?: "linux" | "macos" | "windows";
@@ -3906,6 +3912,7 @@ export type GetTaskOk = {
   text_cut: boolean;
   needs: {
     coding_agent: string | null;
+    model: string | null;
     os: ("linux" | "macos" | "windows") | null;
     station: {
       id: string | null;
@@ -3987,6 +3994,7 @@ export type ClaimTaskOk = {
   text_cut: boolean;
   needs: {
     coding_agent: string | null;
+    model: string | null;
     os: ("linux" | "macos" | "windows") | null;
     station: {
       id: string | null;
@@ -4068,6 +4076,7 @@ export type CompleteTaskOk = {
   text_cut: boolean;
   needs: {
     coding_agent: string | null;
+    model: string | null;
     os: ("linux" | "macos" | "windows") | null;
     station: {
       id: string | null;
@@ -4167,6 +4176,7 @@ export type FailTaskOk = {
   text_cut: boolean;
   needs: {
     coding_agent: string | null;
+    model: string | null;
     os: ("linux" | "macos" | "windows") | null;
     station: {
       id: string | null;
@@ -4259,6 +4269,7 @@ export type ReleaseTaskOk = {
   text_cut: boolean;
   needs: {
     coding_agent: string | null;
+    model: string | null;
     os: ("linux" | "macos" | "windows") | null;
     station: {
       id: string | null;
@@ -4347,6 +4358,7 @@ export type CancelTaskOk = {
   text_cut: boolean;
   needs: {
     coding_agent: string | null;
+    model: string | null;
     os: ("linux" | "macos" | "windows") | null;
     station: {
       id: string | null;
@@ -4428,6 +4440,7 @@ export type FinishTaskOk = {
   text_cut: boolean;
   needs: {
     coding_agent: string | null;
+    model: string | null;
     os: ("linux" | "macos" | "windows") | null;
     station: {
       id: string | null;
@@ -6224,6 +6237,7 @@ export type LiveTasksTasks = {
     text_cut: boolean;
     needs: {
       coding_agent: string | null;
+      model: string | null;
       os: ("linux" | "macos" | "windows") | null;
       station: {
         id: string | null;
