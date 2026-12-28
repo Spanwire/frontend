@@ -1,10 +1,11 @@
-// The Messages page's hook (#237, #238, #239, #316): the chat as the hub's live stream gives it, the title bar's search (?q=), writing as
-// oneself to one or more agents, marking a conversation or everything read, and a driven session's conversation sent to its page.
+// The Messages page's hook (#237, #238, #239, #316): the chat as the hub's live stream gives it, a search (?q=) sent on to Insights,
+// writing as oneself to one or more agents, marking a conversation or everything read, and a driven session's conversation sent to its page.
 import { useDisplaySettings } from "next-app-kit-ui";
 import { useRouter, useSearchParams } from "@/client/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { call, follow } from "@/client/hub";
-import type { Chat, Found, Me, Party } from "@/client/types";
+import type { Chat, Party } from "@/client/types";
+import { insightsHref } from "@/app/insights/filter";
 import type { FormAction } from "@/components/ActionForm";
 import type { Copy } from "@/components/copy";
 import { hubAction } from "@/components/hub-action";
@@ -64,31 +65,19 @@ function useLiveChat() {
   return [chat, setChat] as const;
 }
 
-/** The search's matches and who the person is, for ?q=. */
-function useSearch(q: string | undefined) {
-  const [found, setFound] = useState<{ you: Me; messages: Found[] } | null>(null);
-  useEffect(() => {
-    let live = true;
-    if (q) {
-      void Promise.all([call("whoami"), call("searchMessages", { query: { query: q, limit: 50 } })]).then(
-        ([me, r]) => live && me.ok && setFound({ you: me.value, messages: r.ok ? r.value.messages : [] }),
-      );
-    }
-    return () => {
-      live = false;
-    };
-  }, [q]);
-  return found;
-}
-
-/** The page's state: the search or the chat, the open conversation, the reader's clock, and marking everything read. */
+/** The page's state: the chat, a search (?q=) sent on to Insights, the open conversation, the reader's clock, and marking everything read. */
 export function useMessages(t: Copy, lang: string) {
   const params = useSearchParams();
   const router = useRouter();
   const q = params.get("q")?.trim() || undefined;
   const open = params.get("with") ?? "";
   const [chat, setChat] = useLiveChat();
-  const found = useSearch(q);
+  // A search on this page now belongs to Insights (#126): ?q= opens there with every match.
+  useEffect(() => {
+    if (q) {
+      router.replace(insightsHref({ q }));
+    }
+  }, [q, router]);
   const you = chat?.you;
   useEffect(() => {
     let live = true;
@@ -103,5 +92,5 @@ export function useMessages(t: Copy, lang: string) {
   const clock: Clock = useMemo(() => ({ lang, timeZone, now: new Date().toISOString() }), [lang, timeZone]);
   const noop = useCallback(() => {}, []);
   const markAllRead: FormAction = useMemo(() => hubAction(t, () => call("checkInbox", { body: {} }), noop), [t, noop]);
-  return { q, open, chat, setChat, found, clock, markAllRead };
+  return { q, open, chat, setChat, clock, markAllRead };
 }

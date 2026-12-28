@@ -137,6 +137,8 @@ function resultWords(t: Copy) {
   return {
     sessions: s.searchSessions,
     messages: s.searchMessages,
+    tasks: s.searchTasks,
+    entries: s.searchEntries,
     all: s.searchAll,
     nothing: s.searchNothing,
     searching: s.searching,
@@ -196,6 +198,7 @@ export function Sidebar({ t, here, lists, top, foot, search, tasks = false, insi
         className={SIDE_ROW}
         search={search}
         states={statesOf(t)}
+        taskStates={t.tasks.states}
         words={resultWords(t)}
       >
         <nav aria-label={s.navigation} className="min-h-0 flex-1 overflow-y-auto pb-3">

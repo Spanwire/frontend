@@ -1,16 +1,7 @@
 /** The English copy of the Messages page. */
 export const EN_MESSAGES_PAGE = {
-  colTime: "Time",
-  colRoute: "From and to",
-  colWorkspace: "Workspace",
-  colText: "Message",
-  colState: "State",
-  read: "read",
-  sentByYou: "sent",
   writeLabel: "Write as yourself",
   title: "Messages",
-  searchResults: "Messages matching “{q}”",
-  clearSearch: "Show all messages",
 };
 
 /** The English copy of what needs the person, on the Messages page. */
@@ -19,11 +10,7 @@ export const EN_DASH = {
   needsYouOne: "1 session needs you",
   allQuiet: "No session needs you right now.",
   openSessions: "Open Sessions",
-  messages: "Messages",
   messagesIntro: "What agents wrote to you, and what you wrote, newest first.",
-  noMessages: "No messages yet.",
-  unread: "unread",
-  toYou: "to you",
   writeTitle: "Write as yourself",
   toLabel: "To (agent names, comma-separated)",
   workspaceLabel: "Workspace",

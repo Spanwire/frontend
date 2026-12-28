@@ -1,5 +1,5 @@
-// The side bar's search (ADR 0059): it searches the person's sessions and messages as they type, a moment after they stop, and shows
-// what it found in place of the side bar's lists; Enter opens every matching message on the Messages page. "/" puts the cursor in it.
+// The side bar's search (ADR 0059): it searches the person's sessions, messages, tasks and journal entries as they type, a moment after
+// they stop, and shows what it found in place of the side bar's lists; Enter opens every match in Insights. "/" puts the cursor in it.
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import type { Found } from "./search";
 import { ACTION_ICONS, Icon } from "@/components/icons";
@@ -61,6 +61,7 @@ type Props = {
   className?: string;
   search: (q: string) => Promise<Found>;
   states: Record<string, string>;
+  taskStates: Record<string, string>;
   words: ResultWords;
   /** The side bar's lists, shown while the field is empty. */
   children: ReactNode;
@@ -68,16 +69,16 @@ type Props = {
 
 /**
  * Search, the side bar's second row (ADR 0059): a field that looks like the row above it. While it has words, what it found takes the
- * place of the lists below it; Escape empties it. Enter goes to the Messages page with every matching message; "/" focuses it.
+ * place of the lists below it; Escape empties it. Enter goes to the Insights page with every match; "/" focuses it.
  */
-export function SearchField({ label, placeholder, shortcut, className, search, states, words, children }: Props) {
+export function SearchField({ label, placeholder, shortcut, className, search, states, taskStates, words, children }: Props) {
   const field = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
   const { found, busy } = useFound(query, search);
   useShortcut(shortcut, field);
   return (
     <>
-      <form role="search" action="/messages" method="get" className="px-2 pb-1">
+      <form role="search" action="/insights" method="get" className="px-2 pb-1">
         <label className={cn(className, "cursor-text focus-within:bg-muted focus-within:outline-2 focus-within:outline-ring")}>
           <Icon icon={ACTION_ICONS.search} className="self-center! transform-none! text-muted-foreground" />
           <span className="sr-only">{label}</span>
@@ -97,7 +98,11 @@ export function SearchField({ label, placeholder, shortcut, className, search, s
           </kbd>
         </label>
       </form>
-      {query.trim() ? <SearchResults query={query} found={found} busy={busy} states={states} words={words} onOpen={() => setQuery("")} /> : children}
+      {query.trim() ? (
+        <SearchResults query={query} found={found} busy={busy} states={states} taskStates={taskStates} words={words} onOpen={() => setQuery("")} />
+      ) : (
+        children
+      )}
     </>
   );
 }

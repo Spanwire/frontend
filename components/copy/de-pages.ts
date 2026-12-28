@@ -4,17 +4,8 @@ const YOUR_ROLE = "Deine Rolle";
 
 /** The German copy of the Messages page. */
 export const DE_MESSAGES_PAGE: Copy["messagesPage"] = {
-  colTime: "Zeit",
-  colRoute: "Von und an",
-  colWorkspace: "Arbeitsbereich",
-  colText: "Nachricht",
-  colState: "Stand",
-  read: "gelesen",
-  sentByYou: "gesendet",
   writeLabel: "Als du selbst schreiben",
   title: "Nachrichten",
-  searchResults: "Nachrichten mit „{q}“",
-  clearSearch: "Alle Nachrichten zeigen",
 };
 
 /** The German copy of what needs the person, on the Messages page. */
@@ -23,11 +14,7 @@ export const DE_DASH: Copy["dash"] = {
   needsYouOne: "1 Sitzung braucht dich",
   allQuiet: "Gerade braucht dich keine Sitzung.",
   openSessions: "Zu den Sitzungen",
-  messages: "Nachrichten",
   messagesIntro: "Was Agenten dir geschrieben haben und was du geschrieben hast, die neuesten zuerst.",
-  noMessages: "Noch keine Nachrichten.",
-  unread: "ungelesen",
-  toYou: "an dich",
   writeTitle: "Als du selbst schreiben",
   toLabel: "An (Namen von Agenten, mit Komma getrennt)",
   workspaceLabel: "Arbeitsbereich",
