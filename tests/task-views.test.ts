@@ -133,7 +133,7 @@ describe("a card on the board of every workspace (WEB #123)", () => {
 });
 
 describe("adding a task on the board of every workspace (WEB #123)", () => {
-  const CHOOSE = "Choose a workspace";
+  const choose = "Choose a workspace";
   const form = (workspaces?: { id: string; name: string }[]) =>
     renderToStaticMarkup(
       createElement(NewTask, {
@@ -151,15 +151,15 @@ describe("adding a task on the board of every workspace (WEB #123)", () => {
       { id: "w1", name: "Home" },
       { id: "w2", name: "Shop" },
     ]);
-    expect(html).toContain(CHOOSE);
+    expect(html).toContain(choose);
     expect(html).toContain(">Home<");
     expect(html).toContain(">Shop<");
     expect(html.match(/<select[^>]*>/g)?.some(x => x.includes("required"))).toBe(true);
   });
 
   it("asks nothing on a workspace's own board, where the workspace is fixed", () => {
-    expect(form()).not.toContain(CHOOSE);
-    expect(form([])).not.toContain(CHOOSE);
+    expect(form()).not.toContain(choose);
+    expect(form([])).not.toContain(choose);
   });
 });
 
