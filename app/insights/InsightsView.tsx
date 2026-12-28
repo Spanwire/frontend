@@ -21,7 +21,7 @@ import { InsightsFilters } from "./InsightsFilters";
 import { filterOf, hasInsightsFilter, insightsHref } from "./filter";
 import { byDay, peopleOf, useInsights, type Added, type DayGroup, type InsightsCopy, type Shown } from "./insights";
 
-type RowProps = { item: Insight; t: InsightsCopy; states: Copy["tasks"]["states"]; when: (at: string) => string };
+type RowProps = { item: Insight; t: InsightsCopy; states: Copy["tasks"]["states"]; when: (at: string) => string; href?: string };
 
 /** Who a row is about, in words: a message's sender and its recipients, else its agent; nothing when there is nobody to name. */
 function whoOf(item: Insight, t: InsightsCopy): string | null {
@@ -35,8 +35,19 @@ function whoOf(item: Insight, t: InsightsCopy): string | null {
   return people.from ?? (people.to.length ? people.to.join(", ") : null);
 }
 
-/** One insight: its time, its kind, what it says, who it is about, its workspace, and a task's state. */
-export function InsightRow({ item, t, states, when }: RowProps) {
+/** The row's text: linked to `href` when given, else a task's text to its path, else plain. */
+function rowText(item: Insight, href?: string) {
+  if (href) {
+    return <Link href={href}>{item.what}</Link>;
+  }
+  if (item.kind === "task" && item.path) {
+    return <Link href={item.path}>{item.what}</Link>;
+  }
+  return item.what;
+}
+
+/** One insight: its time, its kind, what it says, who it is about, its workspace, and a task's state; with `href`, its text links there. */
+export function InsightRow({ item, t, states, when, href }: RowProps) {
   const who = whoOf(item, t);
   const workspace = item.workspace?.name ?? null;
   const state = item.state && item.state in STATE_LOOK ? (item.state as keyof typeof STATE_LOOK) : null;
@@ -52,9 +63,7 @@ export function InsightRow({ item, t, states, when }: RowProps) {
         </span>
         {state && <Badge variant={STATE_LOOK[state]}>{states[state]}</Badge>}
       </div>
-      <div className="min-w-0 text-sm break-words line-clamp-2">
-        {item.kind === "task" && item.path ? <Link href={item.path}>{item.what}</Link> : item.what}
-      </div>
+      <div className="min-w-0 text-sm break-words line-clamp-2">{rowText(item, href)}</div>
       {(who || workspace) && (
         <p className="flex min-w-0 flex-wrap gap-x-1.5 text-label text-muted-foreground">
           {who && <span className="min-w-0 break-words">{who}</span>}
@@ -147,6 +156,20 @@ function InsightsBody({ t, states }: { t: InsightsCopy; states: Copy["tasks"]["s
   );
 }
 
+/** That the hub can't be reached, with the button to ask again. */
+export function InsightsUnreachable({ t, retry }: { t: InsightsCopy; retry: () => void }) {
+  return (
+    <div className="grid gap-2">
+      <p role="alert" className="text-sm text-muted-foreground">
+        {t.unreachable}
+      </p>
+      <Button onClick={retry} className="w-fit">
+        {t.retry}
+      </Button>
+    </div>
+  );
+}
+
 /** The list, or why it is not there, under the filters. */
 function InsightsContent({
   s,
@@ -173,16 +196,7 @@ function InsightsContent({
     return <output className="text-sm text-muted-foreground">{t.loading}</output>;
   }
   if (s.status === "unreachable") {
-    return (
-      <div className="grid gap-2">
-        <p role="alert" className="text-sm text-muted-foreground">
-          {t.unreachable}
-        </p>
-        <Button onClick={() => void s.retry()} className="w-fit">
-          {t.retry}
-        </Button>
-      </div>
-    );
+    return <InsightsUnreachable t={t} retry={s.retry} />;
   }
   if (s.status === "noWorkspace") {
     return (
