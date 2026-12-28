@@ -86,8 +86,21 @@ export const EN_AGENTS_PAGE = {
   cancel: "Cancel",
 };
 
-/** The English copy of the Workspaces page. */
+/** The English copy of the Workspaces page, with the settings page's words (#120). */
 export const EN_WORKSPACES_PAGE = {
+  settings: "Settings",
+  settingsIntro: "What belongs to the workspace {name}.",
+  partGeneral: "General",
+  partMembers: "Members",
+  partIntegrations: "Integrations",
+  loading: "Loading…",
+  agentsHere: "Agents in this workspace",
+  allAgentsIn: "All your agents are in this workspace.",
+  addAgent: "Add an agent",
+  takeOut: "Take out",
+  alsoIn: "also in {names}",
+  nothingConnected: "Nothing can be connected yet.",
+  notHere: "This workspace isn't there, or you aren't in it.",
   colName: "Workspace",
   colOrg: "Organization",
   colRole: "Your role",

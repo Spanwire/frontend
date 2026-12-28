@@ -22,6 +22,7 @@ import { TasksView } from "./tasks/TasksView";
 import { TaskView } from "./tasks/TaskView";
 import { TokensView } from "./tokens/TokensView";
 import { WorkspacesView } from "./workspaces/WorkspacesView";
+import { WorkspaceSettings } from "./workspaces/WorkspaceSettings";
 
 const LANG = pageLanguage();
 
@@ -71,6 +72,17 @@ const TASK_PAGE = createRoute({
 
 function TaskPage() {
   return <TaskView lang={LANG} id={TASK_PAGE.useParams().task} />;
+}
+
+// A workspace's Settings page (#120): General, Members and Integrations.
+const WORKSPACE_SETTINGS_PAGE = createRoute({
+  getParentRoute: () => ROOT,
+  path: "/workspaces/$workspace/settings",
+  component: WorkspaceSettingsPage,
+});
+
+function WorkspaceSettingsPage() {
+  return <WorkspaceSettings lang={LANG} id={WORKSPACE_SETTINGS_PAGE.useParams().workspace} />;
 }
 
 function StationPage() {
@@ -129,6 +141,7 @@ const TREE = ROOT.addChildren([
   STATION.addChildren([STATION_PAGE, SESSION_PAGE]),
   LOCAL_SESSION_PAGE,
   TASK_PAGE,
+  WORKSPACE_SETTINGS_PAGE,
 ]);
 
 /** The app's router. */
