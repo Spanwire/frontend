@@ -28,8 +28,8 @@ async function addTask(page: Page) {
   await expect(page.getByRole("heading", { name: "Tasks" })).toBeVisible();
   // One field first; which station and which agent are folded away.
   await expect(page.getByLabel("Station", { exact: true })).toBeHidden();
-  // WEB #123: on the board of every workspace the form asks, first and required, which workspace the task goes to.
-  await page.getByLabel("Workspace", { exact: true }).selectOption({ label: "Home" });
+  // With one workspace there is nothing to choose (WEB #123): the form does not ask for it.
+  await expect(page.getByLabel("Workspace", { exact: true })).toHaveCount(0);
   await page.getByRole("textbox", { name: "What should be done?" }).fill(TEXT);
   await page.getByRole("button", { name: "Add task" }).click();
   const card = page.getByTestId("group-waiting").getByTestId("task").filter({ hasText: FIRST });
