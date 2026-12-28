@@ -36,6 +36,7 @@ function ShellSide({ t, lang, place, shell }: { t: Copy; lang: Language; place: 
       t={t}
       here={{ nav: place.nav, href: shell.here }}
       tasks={shell.tasks}
+      insights={shell.insights}
       lists={shell.lists}
       search={shell.search}
       top={<NotificationBell bell={shell.bell} t={t.notifications} />}
