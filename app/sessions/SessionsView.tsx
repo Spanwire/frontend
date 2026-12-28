@@ -32,9 +32,9 @@ type Org = { id: string; name: string };
 
 /**
  * The row a notification links to (#session-<id> or #station-<id>, ADR 0053), scrolled to and marked: a session by its id or its short
- * id, since a start's notification only knows the short one. Looked for again as the live list fills.
+ * id, since a start's notification only knows the short one. Looked for again as the live list fills. Also on a local station's page (#130).
  */
-function useLinkedRow(ready: number) {
+export function useLinkedRow(ready: number) {
   useEffect(() => {
     const hash = decodeURIComponent(window.location.hash.slice(1));
     if (!/^(session|station)-/.test(hash)) {

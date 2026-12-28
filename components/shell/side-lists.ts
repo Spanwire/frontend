@@ -47,10 +47,10 @@ function groupOf(x: SessionView): Exclude<keyof SideGroups, "chats"> {
 }
 
 /** A session of this machine that needs the person, as a Needs you row marked as local (#366): read only from its door. */
-function localItem(station: string, x: DoorSession, t: Copy): SideItem {
+function localItem(station: string, x: DoorSession, t: Copy, hubId: string | null): SideItem {
   const state = x.state === "unsaved" ? "unsaved" : "needs_you";
   return {
-    href: localHrefOf(station, x),
+    href: localHrefOf(station, x, hubId),
     name: x.name || x.shortId,
     kind: "session",
     mark: state === "unsaved" ? "unsaved" : "waits",
@@ -72,17 +72,23 @@ function heldItem(agent: string, t: Copy): SideItem {
   };
 }
 
+/** A station of the hub as the side bar sees it: enough to join this machine's doors with their rows (#130). */
+type HubStation = { id: string; online: boolean; tokenPrefix?: string | null };
+
+/** The hub's id of this machine's station `name`, when the hub has a row for it: its token's prefix matches the door's. */
+function hubIdOf(stations: HubStation[], doors: LocalStation[] | null, name: string): string | null {
+  const token = doors?.find(d => d.name === name)?.tokenPrefix;
+  if (!token) {
+    return null;
+  }
+  return stations.find(s => s.tokenPrefix === token)?.id ?? null;
+}
+
 /**
  * The side bar's lists from the person's sessions and chats; in Spanwire's app with this machine's sessions that need the person under Needs
  * you, those the hub doesn't have (`doors`).
  */
-export function sideLists(
-  sessions: SessionView[],
-  chats: Conversation[],
-  stations: { id: string; online: boolean }[],
-  t: Copy,
-  doors: LocalStation[] | null = null,
-): SideLists {
+export function sideLists(sessions: SessionView[], chats: Conversation[], stations: HubStation[], t: Copy, doors: LocalStation[] | null = null): SideLists {
   const groups: SideGroups = { needsYou: [], working: [], idle: [], stopped: [], chats: [] };
   // An archived session (#337) is out of every group: the Archived filter on its station's table lists it.
   for (const x of sessions.filter(s => !s.archived).sort((a, b) => movedAt(b) - movedAt(a))) {
@@ -99,7 +105,7 @@ export function sideLists(
     groups.needsYou.push(heldItem(held.agent, t));
   }
   for (const { station, x } of offHubSessions(doors).filter(({ x }) => needsYou(x))) {
-    groups.needsYou.push(localItem(station, x, t));
+    groups.needsYou.push(localItem(station, x, t, hubIdOf(stations, doors, station)));
   }
   groups.chats = chats
     .filter(c => !c.session)
@@ -112,7 +118,7 @@ export function sideLists(
  * Where New → Session goes: the start form on the first online station's tab; in Spanwire's app without one, the start form on the page of
  * every station, which has this machine's stations (#364); else adding a station.
  */
-function newSessionOf(stations: { id: string; online: boolean }[], doors: LocalStation[] | null): string {
+function newSessionOf(stations: HubStation[], doors: LocalStation[] | null): string {
   const online = stations.find(s => s.online);
   if (online) {
     return `/sessions/${encodeURIComponent(online.id)}?start=session`;

@@ -54,10 +54,17 @@ describe("this machine's sessions under Needs you", () => {
   it("are those the hub doesn't have that need the person, marked as local, a terminal one to its row and a driven one to its page", () => {
     const lists = sideLists([], [], [], T, [apple, personal, door("shut", "local", [session("x")], { door: "shut" })]);
     expect(lists.groups.needsYou.map(x => [x.name, x.mark, x.local, x.terminal, x.href])).toEqual([
-      ["wrike-28", "waits", true, true, "/sessions#session-local-apple-wrike-28"],
+      ["wrike-28", "waits", true, true, "/local/apple#session-local-apple-wrike-28"],
       ["driven-1", "unsaved", true, false, "/local/apple/driven-1"],
     ]);
     expect(lists.groups.working).toEqual([]);
+  });
+
+  it("link a terminal one to the hub's station page when the hub has the station, by its token's prefix", () => {
+    const hub = [{ id: "st_hub1", online: true, tokenPrefix: "Pp11Qq22" }];
+    const joined = door("apple", "local", [session("wrike-28")], { tokenPrefix: "Pp11Qq22" });
+    const lists = sideLists([], [], hub, T, [joined]);
+    expect(lists.groups.needsYou.map(x => x.href)).toEqual(["/sessions/st_hub1#session-local-apple-wrike-28"]);
   });
 
   it("are nowhere in a browser, and New → Session reaches the start form when only this machine's stations can start", () => {
@@ -67,7 +74,9 @@ describe("this machine's sessions under Needs you", () => {
 
   it("leave a connected station's to the hub, and a shut door's out", () => {
     expect(offHubSessions([personal, door("shut", "local", [session("x")], { door: "shut" })])).toEqual([]);
-    expect(localHrefOf("apple", session("a"))).toBe("/sessions#session-local-apple-a");
+    expect(localHrefOf("apple", session("a"))).toBe("/local/apple#session-local-apple-a");
+    expect(localHrefOf("apple", session("a"), "st_hub1")).toBe("/sessions/st_hub1#session-local-apple-a");
+    expect(localHrefOf("apple", session("a", { kind: "driven" }), "st_hub1")).toBe("/local/apple/a");
   });
 });
 

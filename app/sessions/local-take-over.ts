@@ -8,12 +8,17 @@ import type { Done } from "./run-as";
 /** The door's protocol that carries take_over. */
 const TAKE_OVER_PROTOCOL = 2;
 
-/** The id of a session's row under This Mac on the Stations page, which the side bar links to for a session not driven yet. */
+/** The id of a session's row on its station's page (over its door, #130), which the side bar links to for a session not driven yet. */
 export const localRowId = (station: string, sessionId: string) => `session-local-${station}-${sessionId}`;
 
-/** Where a session of this machine opens: a driven one on its local page, any other at its row on the Stations page, to be taken over. */
-export function localHrefOf(station: string, x: DoorSession): string {
-  return x.kind === "driven" ? localPageOf(station, x.sessionId) : `/sessions#${encodeURIComponent(localRowId(station, x.sessionId))}`;
+/** Where a session of this machine opens: a driven one on its local page; any other at its row to be taken over — on the hub's station
+ * page when the hub has the station, else on the station's own local page (#130). */
+export function localHrefOf(station: string, x: DoorSession, hubId?: string | null): string {
+  if (x.kind === "driven") {
+    return localPageOf(station, x.sessionId);
+  }
+  const row = `#${encodeURIComponent(localRowId(station, x.sessionId))}`;
+  return hubId ? `/sessions/${encodeURIComponent(hubId)}${row}` : `/local/${encodeURIComponent(station)}${row}`;
 }
 
 /** Whether the person is needed: the session waits on them, or has work not saved yet; never a stopped one. */
