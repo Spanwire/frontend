@@ -9,6 +9,12 @@ import type { Drive } from "./DrivenFields";
 /** The agent a session runs when the start names none. */
 export const CLAUDE_CODE = "claude-code";
 
+/** The agent's name as people read it, from its id; the id itself for one not known. */
+export function agentName(id: string): string {
+  const names: Record<string, string> = { "claude-code": "Claude Code", "qwen-code": "Qwen Code", opencode: "OpenCode" };
+  return names[id] ?? id;
+}
+
 /** The agents a station offers; none for a station without a host (offline, or presence only). */
 export const agentsOf = (station: StationView | null | undefined): CodingAgent[] => station?.host?.agents ?? [];
 

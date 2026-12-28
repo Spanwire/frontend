@@ -16,7 +16,7 @@ import { DialogTitle } from "@/components/ui/dialog";
 import { Confirm, Dialog } from "../sessions/SessionDialogs";
 import type { Done } from "../sessions/run-as";
 import { eventText } from "./actions";
-import { holderLook, holderSession, issueName, posterName, type HolderSession, type TasksCopy } from "./board";
+import { holderLook, holderSession, issueName, posterName, ranText, type HolderSession, type TasksCopy } from "./board";
 import { HolderState, Waiting } from "./TaskCard";
 import { FinishButtons, type Finish } from "./FinishTask";
 import { useTask } from "./task";
@@ -84,7 +84,8 @@ function IssueFact({ task, t }: { task: TaskWhole; t: TasksCopy }) {
 /** Who posted it and when, which GitHub issue it came from (#491), who has it and where, what it needs, and its session. */
 export function Facts({ task, session, t, when }: { task: TaskWhole; session: HolderSession | null; t: TasksCopy; when: (at: string) => string }) {
   const finished = task.state !== "open" && task.state !== "claimed";
-  const needs = [task.needs.station?.name, task.needs.coding_agent, task.needs.os].filter(Boolean).join(" · ");
+  const needs = [task.needs.station?.name, task.needs.coding_agent, task.needs.model, task.needs.os].filter(Boolean).join(" · ");
+  const ran = ranText(task, t);
   return (
     <section aria-labelledby="task-details" className={CARD}>
       <h2 id="task-details" className={H2}>
@@ -98,6 +99,7 @@ export function Facts({ task, session, t, when }: { task: TaskWhole; session: Ho
         </Fact>
         <IssueFact task={task} t={t} />
         <Hands task={task} t={t} />
+        {ran && <Fact name={t.doneWith}>{ran}</Fact>}
         <Fact name={t.needs}>{needs || t.needsAny}</Fact>
         {(session || !finished) && (
           <Fact name={t.session}>

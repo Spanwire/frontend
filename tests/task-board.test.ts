@@ -4,7 +4,19 @@
 // words shows them.
 import { describe, expect, it } from "vitest";
 import type { CodingAgent, SessionView, StationView, TaskWaiting, Workspace } from "@/client/types";
-import { firstLines, grouped, holderLook, holderSession, posterName, roomLine, sessionHref, sinceOf, waitingLinks, waitingText } from "@/app/tasks/board";
+import {
+  firstLines,
+  grouped,
+  holderLook,
+  holderSession,
+  posterName,
+  ranText,
+  roomLine,
+  sessionHref,
+  sinceOf,
+  waitingLinks,
+  waitingText,
+} from "@/app/tasks/board";
 import { followId, shownWorkspace, taskStations } from "@/app/tasks/tasks";
 import { copyFor } from "@/components/copy";
 import { EIGHT, task } from "./task-fixture";
@@ -159,6 +171,15 @@ describe("why an open task waits", () => {
     expect(waitingLinks(waits({ reason: "agent_tasks_off" }), EN)).toEqual(account);
     expect(waitingLinks(waits({ reason: "chained" }), EN)).toEqual([]);
     expect(waitingLinks(waits({ reason: "not_allowed" }), EN)).toEqual([]);
+  });
+});
+
+describe("what ran a finished task", () => {
+  it("names the agent and its model, only the agent without a model, and nothing when ran is null", () => {
+    expect(ranText(task({ ran: { coding_agent: "opencode", model: "example-model" } }), EN)).toBe("OpenCode · example-model");
+    expect(ranText(task({ ran: { coding_agent: "opencode", model: null } }), EN)).toBe("OpenCode");
+    expect(ranText(task({ ran: { coding_agent: "claude-code", model: null } }), EN)).toBe("Claude Code");
+    expect(ranText(task(), EN)).toBeNull();
   });
 });
 

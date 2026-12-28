@@ -98,6 +98,8 @@ export const DE_TASKS: typeof EN_TASKS = {
   issue: "GitHub-Issue",
   issueOpens: "öffnet das Issue auf GitHub in einem neuen Tab",
   takenBy: "Übernommen von",
+  doneWith: "Erledigt mit",
+  agentModel: "{agent} · {model}",
   cancel: "Aufgabe abbrechen",
   cancelTitle: "Diese Aufgabe abbrechen?",
   cancelBody: "Sie wird nicht erledigt. Arbeitet ein Agent daran, hört er damit auf; seine Sitzung bleibt.",

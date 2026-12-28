@@ -97,6 +97,8 @@ export const EN_TASKS = {
   issue: "GitHub issue",
   issueOpens: "opens the issue on GitHub in a new tab",
   takenBy: "Taken by",
+  doneWith: "Done with",
+  agentModel: "{agent} · {model}",
   cancel: "Cancel task",
   cancelTitle: "Cancel this task?",
   cancelBody: "It won't be done. If an agent is working on it, the agent stops working on it; its session stays.",
