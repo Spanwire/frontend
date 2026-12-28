@@ -14,7 +14,7 @@ const SAY = vi.fn();
 vi.mock("react", async original => ({ ...(await original<{ useEffect: typeof useEffect }>()), useEffect: (effect: () => unknown) => void effect() }));
 vi.mock("@/components/shell/Toasts", () => ({ useToast: () => SAY }));
 
-const { GithubIssuesView } = await import("@/app/account/GithubIssues");
+const { GithubIssues, GithubIssuesView } = await import("@/app/account/GithubIssues");
 
 beforeEach(() => vi.stubGlobal("window", new EventTarget()));
 afterEach(() => {
@@ -167,5 +167,13 @@ describe("picking on the card", () => {
     const html = show({ listing: { ...LISTING, issues: [], refusal: { status: 409, error: AGAIN } } });
     expect(html).toContain(AGAIN);
     expect(html).not.toContain(t.none);
+  });
+});
+
+describe("the part of the card that reads for itself", () => {
+  it("asks whether the hub offers picking, and shows nothing until it says so", () => {
+    const asked = hub([400, {}]);
+    expect(renderToStaticMarkup(createElement(GithubIssues, { lang: "en", read: READ }))).toBe("");
+    expect(asked).toEqual([["GET", ISSUES, undefined]]);
   });
 });
