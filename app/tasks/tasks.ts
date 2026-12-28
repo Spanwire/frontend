@@ -32,8 +32,10 @@ export function taskAgents(stations: StationView[]): { id: string; name: string 
  * the board shows every workspace and the form asked for it (WEB #123). */
 export type TaskInput = { text: string; station: string; agent: string; workspace?: string };
 
-/** The workspace the board shows: the one the address names while the person is in it, else null — the board of every workspace (WEB #123). */
-export const shownWorkspace = (workspaces: Workspace[], asked: string | null): Workspace | null => workspaces.find(w => w.id === asked) ?? null;
+/** The workspace the board shows: the one the address names while the person is in it, else their only one, else null — the board of every
+ * workspace (WEB #123). With one workspace there is nothing to ask for when a task is added. */
+export const shownWorkspace = (workspaces: Workspace[], asked: string | null): Workspace | null =>
+  workspaces.find(w => w.id === asked) ?? (workspaces.length === 1 ? workspaces[0]! : null);
 
 /** How long the board's stream may be down before the page says so, as the Stations page does. */
 export const LOST_AFTER_MS = 20_000;

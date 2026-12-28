@@ -184,9 +184,14 @@ describe("the workspace the board shows (WEB #123)", () => {
   });
 
   it("shows the board of every workspace when the address names none or one the person is not in", () => {
-    expect(shownWorkspace([ws("w1", "Home")], null)).toBeNull();
-    expect(shownWorkspace([ws("w1", "Home")], "gone")).toBeNull();
+    const two = [ws("w1", "Home"), ws("w2", "Shop")];
+    expect(shownWorkspace(two, null)).toBeNull();
+    expect(shownWorkspace(two, "gone")).toBeNull();
     expect(shownWorkspace([], null)).toBeNull();
+  });
+
+  it("shows the person's only workspace without one in the address, as there is nothing to choose", () => {
+    expect(shownWorkspace([ws("w1", "Home")], null)).toMatchObject({ id: "w1" });
   });
 
   it("follows the shown workspace's id, null for every workspace, and nothing while the workspaces are still being asked for", () => {
