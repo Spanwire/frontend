@@ -36,7 +36,7 @@ const PART_WORDS: Record<Part, (t: Copy) => string> = {
 /** The parts as links beside the content; the part the address names is marked as the page. */
 function SettingsNav({ id, part, t }: { id: string; part: Part; t: Copy }) {
   return (
-    <nav aria-label={t.workspacesPage.settings} className="flex min-w-0 flex-wrap content-start gap-2">
+    <nav aria-label={t.workspacesPage.settings} className="flex min-w-0 flex-wrap content-start gap-2 nav:flex-col nav:items-start">
       {PARTS.map(p => (
         <Button
           key={p}
@@ -247,8 +247,8 @@ export function WorkspaceSettings({ lang, id }: { lang: Language; id: string }) 
   const { part, read, forms } = useWorkspaceSettings(t, id);
   const w = read?.workspace;
   return (
-    <AppShell lang={lang} place={{ nav: "workspaces", here: w?.name ?? t.workspacesPage.settings, workspaceId: id }}>
-      <Page title={t.workspacesPage.settings} icon={NAV_ICONS.workspaces} intro={w ? fill(t.workspacesPage.settingsIntro, { name: w.name }) : undefined}>
+    <AppShell lang={lang} place={{ nav: "settings", here: w?.name ?? t.workspacesPage.settings, workspaceId: id }}>
+      <Page title={t.workspacesPage.settings} icon={NAV_ICONS.settings} intro={w ? fill(t.workspacesPage.settingsIntro, { name: w.name }) : undefined}>
         <SettingsBody part={part} read={read} id={id} t={t} forms={forms} />
       </Page>
     </AppShell>
