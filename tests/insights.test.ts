@@ -199,7 +199,7 @@ describe("askPage", () => {
     const [first, second] = [insight({ id: "b" }), insight({ id: "a" })];
     const asked = hub([200, { items: [first], next: "cursor 1" }], [200, { items: [second], next: null }]);
     expect(await askPage()).toEqual({ status: "ready", items: [first], next: "cursor 1" });
-    expect(await askPage("cursor 1")).toEqual({ status: "ready", items: [second], next: null });
+    expect(await askPage({}, "cursor 1")).toEqual({ status: "ready", items: [second], next: null });
     expect(asked.map(a => a[1])).toEqual(["/api/v1/search?limit=50", "/api/v1/search?limit=50&after=cursor+1"]);
   });
 
@@ -208,6 +208,14 @@ describe("askPage", () => {
     expect(await askPage()).toEqual({ status: "unavailable" });
     expect(await askPage()).toEqual({ status: "unreachable" });
     vi.stubGlobal("fetch", () => Promise.reject(new TypeError("offline")));
+    expect(await askPage()).toEqual({ status: "unreachable" });
+  });
+
+  it("says noWorkspace for a 404 or a 403 while a workspace is asked for, and unavailable for a 404 without one", async () => {
+    hub([404, {}], [403, {}], [404, {}], [403, {}]);
+    expect(await askPage({ workspace: "w1" })).toEqual({ status: "noWorkspace" });
+    expect(await askPage({ workspace: "w1" })).toEqual({ status: "noWorkspace" });
+    expect(await askPage()).toEqual({ status: "unavailable" });
     expect(await askPage()).toEqual({ status: "unreachable" });
   });
 });

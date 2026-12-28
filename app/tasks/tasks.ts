@@ -33,7 +33,7 @@ export const shownWorkspace = (workspaces: Workspace[], asked: string | null): W
 export const readWorkspaces = (): Promise<Workspace[] | null> => call("listWorkspaces").then(r => (r.ok ? r.value.workspaces : null));
 
 /** The person's workspaces: undefined while asked, null while the hub doesn't answer them (asked again every 10 seconds). */
-function useWorkspaces() {
+export function useWorkspaces() {
   const [workspaces, setWorkspaces] = useState<Workspace[] | null | undefined>(undefined);
   useEffect(() => askUntilKnown(readWorkspaces, setWorkspaces), []);
   return workspaces;
