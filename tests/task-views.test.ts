@@ -27,7 +27,6 @@ const { TasksPart } = await import("@/app/sessions/TasksPart");
 const { Sidebar } = await import("@/components/shell/Sidebar");
 const { Stalled, cancelAsk, handBackAsk, Facts } = await import("@/app/tasks/TaskView");
 const { NoBoard } = await import("@/app/tasks/TasksView");
-const { SendBox } = await import("@/app/tasks/SendBox");
 
 const EN = copyFor("en");
 const AGENT = "mac-claude-1";
@@ -135,50 +134,6 @@ describe("a card on the board of every workspace (WEB #123)", () => {
 
   it("stays silent about the workspace on a workspace's own board", () => {
     expect(card(task())).not.toContain(">Home<");
-  });
-});
-
-describe("the send box on the board of every workspace (#124)", () => {
-  const box = (over: { workspace?: { id: string; name: string }; workspaces?: { id: string; name: string }[] } = {}) =>
-    renderToStaticMarkup(
-      createElement(SendBox, {
-        t: EN.tasks,
-        post: async () => ({ ok: true as const, value: undefined }),
-        stations: [],
-        agents: [],
-        disabled: false,
-        ...over,
-      }),
-    );
-
-  it("asks which workspace the send goes to, first and required, naming each", () => {
-    const html = box({
-      workspaces: [
-        { id: "w1", name: "Home" },
-        { id: "w2", name: "Shop" },
-      ],
-    });
-    expect(html).toContain("Choose a workspace");
-    expect(html).toContain(">Home<");
-    expect(html).toContain(">Shop<");
-    expect(html.match(/<select[^>]*>/g)?.some(x => x.includes("required"))).toBe(true);
-    expect(html).toContain("Send something…");
-  });
-
-  it("asks nothing on a workspace's own board, where the workspace is fixed and named", () => {
-    const html = box({ workspace: { id: "w1", name: "Home" } });
-    expect(html).not.toContain("Choose a workspace");
-    expect(html).toContain("Send something to Home…");
-  });
-
-  it('says which of the two it will be, announced, with "To" and the task\'s options folded away', () => {
-    const html = box({ workspace: { id: "w1", name: "Home" } });
-    expect(html).toContain("To");
-    expect(html).toContain("Any free agent");
-    expect(html).toContain('aria-live="polite"');
-    expect(html).toContain("This will be a task.");
-    expect(html).toContain("Options");
-    expect(html).toContain(">Send<");
   });
 });
 

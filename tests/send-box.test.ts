@@ -1,8 +1,11 @@
 // The send box's logic (#124, part of WEB #119): "To" empty makes the send a task and a chosen agent a message; with "All workspaces"
 // nothing goes without a workspace chosen; a refusal keeps what was written and shows the hub's reason.
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Chat, Reachable } from "@/client/types";
 import { copyFor } from "@/components/copy";
+import { SendBox } from "@/app/tasks/SendBox";
 import { afterSend, canSend, deliver, directoryOf, partyFor, postInto, sendKind, sendName, sendNote } from "@/app/tasks/send";
 import { hub } from "./fake-hub";
 
@@ -152,5 +155,49 @@ describe("a send box away from a board (the Overview's)", () => {
     const post = postInto({ id: "w1", name: "Home" });
     expect(await post({ text: FIX, station: "", agent: "" })).toEqual({ ok: true, value: { id: "t1" } });
     expect(asked).toEqual([["POST", "/api/v1/tasks", { text: FIX, workspace: "w1" }]]);
+  });
+});
+
+describe("the send box on the board of every workspace (#124)", () => {
+  const box = (over: { workspace?: { id: string; name: string }; workspaces?: { id: string; name: string }[] } = {}) =>
+    renderToStaticMarkup(
+      createElement(SendBox, {
+        t: EN,
+        post: async () => ({ ok: true as const, value: undefined }),
+        stations: [],
+        agents: [],
+        disabled: false,
+        ...over,
+      }),
+    );
+
+  it("asks which workspace the send goes to, first and required, naming each", () => {
+    const html = box({
+      workspaces: [
+        { id: "w1", name: "Home" },
+        { id: "w2", name: "Shop" },
+      ],
+    });
+    expect(html).toContain("Choose a workspace");
+    expect(html).toContain(">Home<");
+    expect(html).toContain(">Shop<");
+    expect(html.match(/<select[^>]*>/g)?.some(x => x.includes("required"))).toBe(true);
+    expect(html).toContain("Send something…");
+  });
+
+  it("asks nothing on a workspace's own board, where the workspace is fixed and named", () => {
+    const html = box({ workspace: { id: "w1", name: "Home" } });
+    expect(html).not.toContain("Choose a workspace");
+    expect(html).toContain("Send something to Home…");
+  });
+
+  it('says which of the two it will be, announced, with "To" and the task\'s options folded away', () => {
+    const html = box({ workspace: { id: "w1", name: "Home" } });
+    expect(html).toContain("To");
+    expect(html).toContain("Any free agent");
+    expect(html).toContain('aria-live="polite"');
+    expect(html).toContain("This will be a task.");
+    expect(html).toContain("Options");
+    expect(html).toContain(">Send<");
   });
 });
