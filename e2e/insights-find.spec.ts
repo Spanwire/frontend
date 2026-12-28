@@ -43,10 +43,10 @@ test("the workspace filter narrows the search to one workspace, and All workspac
   await seedInsights(page, { email: "opal@example.com", workspace: "Foundry", agent: "brass", word: "lantern" });
   await search(page, "lantern");
   await expect(rows(page)).toHaveCount(6);
-  await page.getByLabel("Workspace").selectOption({ label: "Atelier" });
+  await page.getByLabel("Workspace", { exact: true }).selectOption({ label: "Atelier" });
   await expect(rows(page)).toHaveCount(3);
   await expect(rows(page).filter({ hasText: "Atelier" })).toHaveCount(3);
-  await page.getByLabel("Workspace").selectOption({ label: "All workspaces" });
+  await page.getByLabel("Workspace", { exact: true }).selectOption({ label: "All workspaces" });
   await expect(rows(page)).toHaveCount(6);
 });
 

@@ -84,15 +84,13 @@ export function overviewActions(t: Copy, after: () => void): InspectorActions {
   };
 }
 
-/** Where `/` without `?workspace=` goes for the remembered choice: its workspace while still a member, `/workspaces` for all, else the first as today. */
+/** Where `/` without `?workspace=` goes for the remembered choice: its workspace while still a member, `/workspaces` for all or for one
+ * the person has left (it falls back to all), and nowhere with nothing remembered: the page shows the first workspace. */
 export function rememberedRedirect(remembered: string | null, workspaces: Workspace[] | null): string | null {
   if (!remembered || !workspaces) {
     return null;
   }
-  if (remembered === "all") {
-    return "/workspaces";
-  }
-  return workspaces.some(w => w.id === remembered) ? hrefFor("/", remembered) : null;
+  return workspaces.some(w => w.id === remembered) ? hrefFor("/", remembered) : "/workspaces";
 }
 
 /** The overview's state from the hub, for the workspace the address names. */

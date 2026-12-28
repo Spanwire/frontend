@@ -66,7 +66,7 @@ describe("the overview", () => {
   it("sends `/` without an address to the remembered workspace, or to all workspaces, and leaves the first as today otherwise", () => {
     expect(rememberedRedirect("w1", [OPS])).toBe("/?workspace=w1");
     expect(rememberedRedirect("all", [OPS])).toBe("/workspaces");
-    expect(rememberedRedirect("w9", [OPS])).toBeNull();
+    expect(rememberedRedirect("w9", [OPS])).toBe("/workspaces");
     expect(rememberedRedirect(null, [OPS])).toBeNull();
     expect(rememberedRedirect("w1", null)).toBeNull();
   });

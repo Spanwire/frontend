@@ -31,6 +31,12 @@ describe("chosenOf", () => {
     expect(pick({ path: AGENTS })).toBeNull();
   });
 
+  it("names the first workspace on the overview while nothing is remembered, as that is what it shows", () => {
+    expect(pick()).toBe(W1);
+    expect(pick({ ids: null })).toBeNull();
+    expect(pick({ remembered: "all" })).toBeNull();
+  });
+
   it("takes a settings page's workspace, and all workspaces on the workspaces page", () => {
     expect(pick({ path: "/workspaces/w2/settings" })).toBe("w2");
     expect(pick({ path: WORKSPACES, param: W1, remembered: W1 })).toBeNull();

@@ -94,7 +94,8 @@ export function chosenOf({
     if (param) {
       return isKnown(param, ids) ? param : null;
     }
-    return rememberedId(remembered, ids);
+    // With nothing remembered the overview shows the first workspace, so the menu names that one.
+    return remembered === null ? (ids?.[0] ?? null) : rememberedId(remembered, ids);
   }
   const settings = settingsWorkspace(path);
   if (settings !== null) {
