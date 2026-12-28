@@ -74,13 +74,29 @@ export async function readWhoami(): Promise<Me | null> {
   return r.ok ? r.value : null;
 }
 
-/** What saving the agent-tasks setting answers: the number the hub then has, or why it refused. */
-export type SavedTasks = { ok: true; atOnce: number } | { ok: false; error: string };
+/**
+ * What saving the agent-tasks setting answers: the number the hub then has (null: unlimited), or why it refused. `noUnlimited`: the hub
+ * refused unlimited because it doesn't know it yet.
+ */
+export type SavedTasks = { ok: true; atOnce: number | null } | { ok: false; error: string; noUnlimited?: true };
 
-/** Saves how many sessions an agent's task starts at once (Spanwire #477). */
-export async function saveAgentTasks(atOnce: number): Promise<SavedTasks> {
+/** What the card's fields ask to save: null for unlimited, else the number typed; undefined while that is no whole number from 0 to 100. */
+export function atOnceToSave(unlimited: boolean, typed: string): number | null | undefined {
+  if (unlimited) {
+    return null;
+  }
+  const n = Number(typed);
+  return typed !== "" && Number.isInteger(n) && n >= 0 && n <= 100 ? n : undefined;
+}
+
+/** Saves how many sessions an agent's task starts at once (Spanwire #477), null for no limit (#587). */
+export async function saveAgentTasks(atOnce: number | null): Promise<SavedTasks> {
   const r = await call("setAgentTasksAtOnce", { body: { atOnce } });
-  return r.ok ? { ok: true, atOnce: r.value.agentTasksAtOnce } : { ok: false, error: r.error };
+  if (r.ok) {
+    return { ok: true, atOnce: r.value.agentTasksAtOnce };
+  }
+  // A hub from before #587 takes only a number and answers null with 400.
+  return atOnce === null && r.status === 400 ? { ok: false, error: r.error, noUnlimited: true } : { ok: false, error: r.error };
 }
 
 /** What deleting the account answers when it can't: the reason; null before it was tried. */

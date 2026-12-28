@@ -49,7 +49,10 @@
                       "type": "string"
                     },
                     "agentTasksAtOnce": {
-                      "type": "number"
+                      "type": [
+                        "number",
+                        "null"
+                      ]
                     }
                   },
                   "required": [
@@ -169,7 +172,10 @@
                       "type": "string"
                     },
                     "agentTasksAtOnce": {
-                      "type": "number"
+                      "type": [
+                        "number",
+                        "null"
+                      ]
                     }
                   },
                   "required": [
@@ -365,10 +371,17 @@
                 "type": "object",
                 "properties": {
                   "atOnce": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 100,
-                    "description": "How many sessions started by your agents' tasks may run at once (10 until you set it); 0: your agents' tasks start none."
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 100
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "How many sessions started by your agents' tasks may run at once (10 until you set it); 0: your agents' tasks start none; null: no limit."
                   }
                 },
                 "required": [
@@ -399,7 +412,10 @@
                       "type": "string"
                     },
                     "agentTasksAtOnce": {
-                      "type": "number"
+                      "type": [
+                        "number",
+                        "null"
+                      ]
                     }
                   },
                   "required": [
@@ -22005,7 +22021,7 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 100,
-                    "description": "The one station the task must run on, by name or id from list_stations; only a person names one. Left out: any that fits."
+                    "description": "The one station the task must run on: a person names one they direct, by name or id from list_stations; an agent names one its person lets it start sessions on (a refusal lists them). Left out: any that fits."
                   },
                   "from_message": {
                     "type": "string",
@@ -27375,7 +27391,7 @@
                         "type": "null"
                       }
                     ],
-                    "description": "The stations (names or ids) the agent may start sessions on; null: every station its owner directs, also ones added later. Left out, they stay as they are. A revoked station leaves the list, and when none is left the agent may start nowhere. Tasks the agent posts are not under this: they start where a station takes tasks."
+                    "description": "The stations (names or ids) the agent may start sessions on; null: every station its owner directs, also ones added later. Left out, they stay as they are. A revoked station leaves the list, and when none is left the agent may start nowhere. Tasks the agent posts start only there too."
                   },
                   "read": {
                     "type": "string",

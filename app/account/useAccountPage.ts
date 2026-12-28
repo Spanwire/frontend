@@ -12,13 +12,16 @@ export function pushCopy({ testTitle: _title, testBody: _body, ...card }: Copy["
   return card;
 }
 
-/** The setting for sessions an agent's task starts: the number as the hub has it (null until read), whether a save runs, and the save. */
-export type AgentTasks = { atOnce: number | null; busy: boolean; save: (n: number) => void };
+/**
+ * The setting for sessions an agent's task starts: the number as the hub has it (null: unlimited; undefined until read), whether a save
+ * runs, and the save.
+ */
+export type AgentTasks = { atOnce: number | null | undefined; busy: boolean; save: (n: number | null) => void };
 
 /** What the Account page shows and does. */
 export function useAccountPage(t: Copy, lang: string) {
   const [handle, setHandle] = useState("");
-  const [atOnce, setAtOnce] = useState<number | null>(null);
+  const [atOnce, setAtOnce] = useState<number | null | undefined>(undefined);
   const [busy, setBusy] = useState(false);
   const say = useToast();
   useEffect(() => {
@@ -30,7 +33,7 @@ export function useAccountPage(t: Copy, lang: string) {
     });
   }, []);
   const save = useCallback(
-    (n: number) => {
+    (n: number | null) => {
       setBusy(true);
       void saveAgentTasks(n).then(saved => {
         setBusy(false);
@@ -38,7 +41,7 @@ export function useAccountPage(t: Copy, lang: string) {
           setAtOnce(saved.atOnce);
           say(true, t.agentTasksSaved);
         } else {
-          say(false, `${t.failed} ${saved.error}`);
+          say(false, saved.noUnlimited ? t.agentTasksNoUnlimited : `${t.failed} ${saved.error}`);
         }
       });
     },

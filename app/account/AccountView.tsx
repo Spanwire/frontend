@@ -47,7 +47,10 @@ export function AccountView({ lang }: { lang: Language }) {
         <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-4 px-5 py-4 max-nav:px-3">
           <OldTokenLinks />
           <PushCard t={pushCopy(t.notifications.push)} push={push} />
-          <AgentTasksCard t={{ title: t.agentTasksAtOnce, hint: t.agentTasksAtOnceHint, save: t.agentTasksSave }} agentTasks={agentTasks} />
+          <AgentTasksCard
+            t={{ title: t.agentTasksAtOnce, hint: t.agentTasksAtOnceHint, unlimited: t.agentTasksUnlimited, save: t.agentTasksSave }}
+            agentTasks={agentTasks}
+          />
           {account && (
             <AccountLook lang={lang} look={LOOK}>
               <AccountCards account={account} actions={actions} t={t} handle={handle} />

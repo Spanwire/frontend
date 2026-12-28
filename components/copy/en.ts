@@ -51,6 +51,8 @@ export const EN = {
   tokensIntro: "API tokens let your scripts call /api/v1 as you; assistants are the MCP clients you allowed on /mcp. End either here when you stop using it.",
   agentTasksAtOnce: "Sessions started by your agents' tasks at once",
   agentTasksAtOnceHint: "0 switches it off: an agent's task then waits until an agent takes it.",
+  agentTasksUnlimited: "Unlimited",
+  agentTasksNoUnlimited: "This hub doesn't offer unlimited yet: set a number.",
   agentTasksSave: "Save",
   agentTasksSaved: "Saved.",
   deleteAccount: "Delete account",
