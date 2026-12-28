@@ -85,7 +85,7 @@ function IssueFact({ task, t }: { task: TaskWhole; t: TasksCopy }) {
 export function Facts({ task, session, t, when }: { task: TaskWhole; session: HolderSession | null; t: TasksCopy; when: (at: string) => string }) {
   const finished = task.state !== "open" && task.state !== "claimed";
   const needs = [task.needs.station?.name, task.needs.coding_agent, task.needs.model, task.needs.os].filter(Boolean).join(" · ");
-  const ran = ranText(task);
+  const ran = ranText(task, t);
   return (
     <section aria-labelledby="task-details" className={CARD}>
       <h2 id="task-details" className={H2}>

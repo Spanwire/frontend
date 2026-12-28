@@ -4,7 +4,7 @@
 import type { CodingAgent, SessionState, SessionView, Task, TaskState, TaskWaiting } from "@/client/types";
 import type { Copy } from "@/components/copy";
 import { fill } from "@/components/fill";
-import { agentName } from "../sessions/coding-agents";
+import { agentName, agentText, type AgentWords } from "../sessions/coding-agents";
 
 /** The tasks' copy. */
 export type TasksCopy = Copy["tasks"];
@@ -57,12 +57,8 @@ export function posterName(p: { name: string; person: string }): string {
 }
 
 /** What ran a finished task, as people read it: the agent's name, then its model when it has one; null when the hub names none. */
-export function ranText(t: Pick<Task, "ran">): string | null {
-  if (!t.ran) {
-    return null;
-  }
-  const name = agentName(t.ran.coding_agent);
-  return t.ran.model ? `${name} · ${t.ran.model}` : name;
+export function ranText(t: Pick<Task, "ran">, w: AgentWords): string | null {
+  return t.ran && agentText({ name: agentName(t.ran.coding_agent) }, t.ran.model, w);
 }
 
 /** The session a task's holder works in, where the viewer may see it: its page, its station, and its live state (null when not listed live). */

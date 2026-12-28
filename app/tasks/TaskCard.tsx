@@ -92,7 +92,7 @@ function Facts({ task, session, t, when }: { task: Task; session: HolderSession 
   const at = sinceOf(task);
   const station = session?.station ?? task.holder?.station?.name;
   const who = whoOf(task, t);
-  const ran = ranText(task);
+  const ran = ranText(task, t);
   return (
     <p className="flex flex-wrap items-baseline gap-x-1.5 text-label text-muted-foreground">
       {task.issue && (

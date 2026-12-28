@@ -176,10 +176,10 @@ describe("why an open task waits", () => {
 
 describe("what ran a finished task", () => {
   it("names the agent and its model, only the agent without a model, and nothing when ran is null", () => {
-    expect(ranText(task({ ran: { coding_agent: "opencode", model: "example-model" } }))).toBe("OpenCode · example-model");
-    expect(ranText(task({ ran: { coding_agent: "opencode", model: null } }))).toBe("OpenCode");
-    expect(ranText(task({ ran: { coding_agent: "claude-code", model: null } }))).toBe("Claude Code");
-    expect(ranText(task())).toBeNull();
+    expect(ranText(task({ ran: { coding_agent: "opencode", model: "example-model" } }), EN)).toBe("OpenCode · example-model");
+    expect(ranText(task({ ran: { coding_agent: "opencode", model: null } }), EN)).toBe("OpenCode");
+    expect(ranText(task({ ran: { coding_agent: "claude-code", model: null } }), EN)).toBe("Claude Code");
+    expect(ranText(task(), EN)).toBeNull();
   });
 });
 
