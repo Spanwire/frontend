@@ -106,7 +106,7 @@ test("the side bar's search: / puts the cursor in it, it finds sessions as one t
   await expect(results).toHaveCount(0);
   await search.fill("deploy");
   await search.press("Enter");
-  await expect(page).toHaveURL(/\/messages\?q=deploy$/);
+  await expect(page).toHaveURL(/\/insights\?q=deploy$/);
 });
 
 test("the Conversation colours: near-black and near-white, with a calm grey side bar", async ({ page }) => {

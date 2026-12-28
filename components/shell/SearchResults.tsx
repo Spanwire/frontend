@@ -1,14 +1,24 @@
-// What the side bar's search found (ADR 0059), in place of the side bar's lists while there are words in it: the sessions, then the
-// messages, a few of each, and the way to every matching message.
+// What the side bar's search found (ADR 0059), in place of the side bar's lists while there are words in it: the sessions, the messages,
+// the tasks and the journal entries, a few of each, and the way to every match in Insights.
 import Link from "@/components/Link";
 import type { Found } from "./search";
+import { insightsHref } from "@/app/insights/filter";
 import { fill } from "@/components/fill";
-import { ITEM_ICONS, Icon } from "@/components/icons";
+import { Icon, NAV_ICONS } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { SIDE_LIST, SIDE_ROW, SIDE_SECTION } from "./side";
 
 /** The results' words. */
-export type ResultWords = { sessions: string; messages: string; all: string; nothing: string; searching: string; results: string };
+export type ResultWords = {
+  sessions: string;
+  messages: string;
+  tasks: string;
+  entries: string;
+  all: string;
+  nothing: string;
+  searching: string;
+  results: string;
+};
 
 /** One found thing: a link with its name and, under it, where it is or what it says. */
 function Hit({ href, name, under, onOpen }: { href: string; name: string; under: string; onOpen: () => void }) {
@@ -30,11 +40,19 @@ function statusOf(busy: boolean, none: boolean, words: ResultWords): string {
   return none ? words.nothing : "";
 }
 
-type Props = { query: string; found: Found | null; busy: boolean; states: Record<string, string>; words: ResultWords; onOpen: () => void };
+type Props = {
+  query: string;
+  found: Found | null;
+  busy: boolean;
+  states: Record<string, string>;
+  taskStates: Record<string, string>;
+  words: ResultWords;
+  onOpen: () => void;
+};
 
-/** The sessions and messages found for `query`, or that the search is on its way or found nothing. */
-export function SearchResults({ query, found, busy, states, words, onOpen }: Props) {
-  const none = !!found && !found.sessions.length && !found.messages.length;
+/** The sessions, messages, tasks and journal entries found for `query`, or that the search is on its way or found nothing. */
+export function SearchResults({ query, found, busy, states, taskStates, words, onOpen }: Props) {
+  const none = !!found && !found.sessions.length && !found.messages.length && !found.tasks.length && !found.entries.length;
   const status = statusOf(busy, none, words);
   return (
     <section aria-label={words.results} className="min-h-0 flex-1 overflow-y-auto pb-3">
@@ -59,9 +77,29 @@ export function SearchResults({ query, found, busy, states, words, onOpen }: Pro
           </ul>
         </>
       )}
+      {found && found.tasks.length > 0 && (
+        <>
+          <h2 className={SIDE_SECTION}>{words.tasks}</h2>
+          <ul className={SIDE_LIST}>
+            {found.tasks.map(x => (
+              <Hit key={x.href} href={x.href} name={x.name} under={taskStates[x.state] ?? x.state} onOpen={onOpen} />
+            ))}
+          </ul>
+        </>
+      )}
+      {found && found.entries.length > 0 && (
+        <>
+          <h2 className={SIDE_SECTION}>{words.entries}</h2>
+          <ul className={SIDE_LIST}>
+            {found.entries.map(x => (
+              <Hit key={x.href} href={x.href} name={x.name} under={x.under} onOpen={onOpen} />
+            ))}
+          </ul>
+        </>
+      )}
       <div className="px-2 pt-2">
-        <Link href={`/messages?q=${encodeURIComponent(query.trim())}`} onClick={onOpen} className={cn(SIDE_ROW, "text-muted-foreground")}>
-          <Icon icon={ITEM_ICONS.chat} className="self-center! transform-none!" />
+        <Link href={insightsHref({ q: query.trim() })} onClick={onOpen} className={cn(SIDE_ROW, "text-muted-foreground")}>
+          <Icon icon={NAV_ICONS.insights} className="self-center! transform-none!" />
           <span className="truncate">{fill(words.all, { q: query.trim() })}</span>
         </Link>
       </div>
