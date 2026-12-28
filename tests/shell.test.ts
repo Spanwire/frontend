@@ -8,6 +8,12 @@ import { hereOf, sideLists } from "@/components/shell/side-lists";
 
 const T = copyFor("en");
 
+// The times the side bar's lists are tested at, as the hub writes them.
+const AT_TEN = "2026-12-15T10:00:00Z";
+const AT_NINE = "2026-12-15T09:00:00Z";
+const AT_MIDNIGHT = "2026-12-15T00:00:00Z";
+const AT_ONE = "2026-12-15T01:00:00Z";
+
 /** A session with what the side bar reads of it. */
 function session(over: Partial<SessionView>): SessionView {
   return {
@@ -40,18 +46,14 @@ describe("the side bar's lists", () => {
   it("groups sessions by state, newest move first, and lists the chats that are not a session's", () => {
     const lists = sideLists(
       [
-        session({ sessionId: "a", name: "a", state: "working", statusSince: "2026-12-15T10:00:00Z" }),
-        session({ sessionId: "b", name: "b", state: "needs_you", statusSince: "2026-12-15T09:00:00Z" }),
+        session({ sessionId: "a", name: "a", state: "working", statusSince: AT_TEN }),
+        session({ sessionId: "b", name: "b", state: "needs_you", statusSince: AT_NINE }),
         session({ sessionId: "c", name: "c", state: "unsaved", statusSince: "2026-12-15T11:00:00Z" }),
         session({ sessionId: "d", name: "d", state: "stopped", kind: "background" }),
         session({ sessionId: "e", name: "e", state: "done" }),
         session({ sessionId: "f", name: "f", state: "stopped", archived: true }),
       ],
-      [
-        chat("old", "2026-12-14T00:00:00Z"),
-        chat("new", "2026-12-15T00:00:00Z", { unread: 2 }),
-        chat("bound", "2026-12-15T01:00:00Z", { session: { station: "box", session: "a" } }),
-      ],
+      [chat("old", "2026-12-14T00:00:00Z"), chat("new", AT_MIDNIGHT, { unread: 2 }), chat("bound", AT_ONE, { session: { station: "box", session: "a" } })],
       [{ id: "box", online: true }],
       T,
     );
@@ -73,6 +75,72 @@ describe("the side bar's lists", () => {
     expect(sideLists([], [], [{ id: "box", online: false }], T).newSession).toBe("/sessions?add=station");
     expect(hereOf({ here: "s1", stationId: "b x", sessionId: "s1" })).toBe("/sessions/b%20x/s1");
     expect(hereOf({ here: "Agents", nav: "agents" })).toBeUndefined();
+  });
+});
+
+describe("the side bar's lists with a workspace chosen (#122)", () => {
+  /** An agent's workspaces as the hub lists them. */
+  const inOne = [{ id: "w1", name: "One" }];
+  const inTwo = [{ id: "w2", name: "Two" }];
+
+  /** A chat with an agent in a workspace (#122). */
+  const chatWith = (agent: string, at: string, workspaces: { id: string; name: string }[]) =>
+    chat(agent, at, { agentInfo: { agent, person: "ana", kind: "coding", idle: false, workspaces } });
+
+  it("with a workspace chosen, Working, Idle, Stopped and Chats list only what is in it (#122)", () => {
+    const lists = sideLists(
+      [
+        session({ sessionId: "a", name: "a", state: "working", statusSince: AT_TEN, agentWorkspaces: inOne }),
+        session({ sessionId: "b", name: "b", state: "working", statusSince: AT_NINE, agentWorkspaces: inTwo }),
+        session({ sessionId: "c", name: "c", state: "done", agentWorkspaces: inOne }),
+        session({ sessionId: "d", name: "d", state: "stopped", kind: "background", agentWorkspaces: inTwo }),
+        session({ sessionId: "e", name: "e", state: "done" }),
+      ],
+      [chatWith("one", AT_MIDNIGHT, inOne), chatWith("two", AT_ONE, inTwo), chat("none", "2026-12-15T02:00:00Z")],
+      [{ id: "box", online: true }],
+      T,
+      null,
+      "w1",
+    );
+    expect(lists.groups.working.map(x => x.name)).toEqual(["a"]);
+    expect(lists.groups.idle.map(x => x.name)).toEqual(["c"]);
+    expect(lists.groups.stopped).toEqual([]);
+    expect(lists.groups.chats.map(x => x.name)).toEqual(["one"]);
+  });
+
+  it("with a workspace chosen, Needs you still lists everything: sessions of other workspaces and of none (#122)", () => {
+    const lists = sideLists(
+      [
+        session({ sessionId: "a", name: "a", state: "needs_you", statusSince: AT_TEN, agentWorkspaces: inTwo }),
+        session({ sessionId: "b", name: "b", state: "unsaved", statusSince: AT_NINE }),
+        session({ sessionId: "c", name: "c", state: "working", statusSince: "2026-12-15T08:00:00Z", agentWorkspaces: inTwo }),
+      ],
+      [chatWith("two", AT_ONE, inTwo)],
+      [{ id: "box", online: true }],
+      T,
+      null,
+      "w1",
+    );
+    expect(lists.groups.needsYou.map(x => x.name)).toEqual(["a", "b"]);
+    expect(lists.groups.working).toEqual([]);
+    expect(lists.groups.chats).toEqual([]);
+  });
+
+  it("with no workspace chosen, lists every session and chat", () => {
+    const lists = sideLists(
+      [
+        session({ sessionId: "a", name: "a", state: "working", statusSince: AT_TEN, agentWorkspaces: inOne }),
+        session({ sessionId: "b", name: "b", state: "done", agentWorkspaces: inTwo }),
+      ],
+      [chatWith("one", AT_MIDNIGHT, inOne), chatWith("two", AT_ONE, inTwo)],
+      [{ id: "box", online: true }],
+      T,
+      null,
+      null,
+    );
+    expect(lists.groups.working.map(x => x.name)).toEqual(["a"]);
+    expect(lists.groups.idle.map(x => x.name)).toEqual(["b"]);
+    expect(lists.groups.chats.map(x => x.name)).toEqual(["two", "one"]);
   });
 });
 

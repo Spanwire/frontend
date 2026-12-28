@@ -46,6 +46,28 @@ function groupOf(x: SessionView): Exclude<keyof SideGroups, "chats"> {
   return x.state === "stopped" ? "stopped" : "idle";
 }
 
+/** Whether an agent is in a workspace (#122): one of the workspaces it is in is that one. */
+const inWorkspace = (places: { id: string }[] | null | undefined, workspace: string): boolean => !!places?.some(w => w.id === workspace);
+
+/** The sessions to their groups, newest move first; an archived session (#337) is out of every group, and with a workspace chosen only
+ * the sessions whose agent is in it, Needs you staying whole (#122). */
+function addSessions(groups: SideGroups, sessions: SessionView[], t: Copy, chosen: string | null): void {
+  for (const x of sessions.filter(s => !s.archived).sort((a, b) => movedAt(b) - movedAt(a))) {
+    const group = groupOf(x);
+    if (chosen && group !== "needsYou" && !inWorkspace(x.agentWorkspaces, chosen)) {
+      continue;
+    }
+    groups[group].push({
+      href: sessionHref(x),
+      name: x.label,
+      kind: "session",
+      mark: markOf(x),
+      label: t.sessions[`state_${x.state}`],
+      terminal: x.kind !== "driven",
+    });
+  }
+}
+
 /** A session of this machine that needs the person, as a Needs you row marked as local (#366): read only from its door. */
 function localItem(station: string, x: DoorSession, t: Copy): SideItem {
   const state = x.state === "unsaved" ? "unsaved" : "needs_you";
@@ -74,7 +96,8 @@ function heldItem(agent: string, t: Copy): SideItem {
 
 /**
  * The side bar's lists from the person's sessions and chats; in Spanwire's app with this machine's sessions that need the person under Needs
- * you, those the hub doesn't have (`doors`).
+ * you, those the hub doesn't have (`doors`). With a workspace chosen (`chosen`, #122), Working, Idle, Stopped and Chats list only what is in
+ * it; Needs you always lists everything.
  */
 export function sideLists(
   sessions: SessionView[],
@@ -82,19 +105,10 @@ export function sideLists(
   stations: { id: string; online: boolean }[],
   t: Copy,
   doors: LocalStation[] | null = null,
+  chosen: string | null = null,
 ): SideLists {
   const groups: SideGroups = { needsYou: [], working: [], idle: [], stopped: [], chats: [] };
-  // An archived session (#337) is out of every group: the Archived filter on its station's table lists it.
-  for (const x of sessions.filter(s => !s.archived).sort((a, b) => movedAt(b) - movedAt(a))) {
-    groups[groupOf(x)].push({
-      href: sessionHref(x),
-      name: x.label,
-      kind: "session",
-      mark: markOf(x),
-      label: t.sessions[`state_${x.state}`],
-      terminal: x.kind !== "driven",
-    });
-  }
+  addSessions(groups, sessions, t, chosen);
   for (const { held } of heldOf(doors)) {
     groups.needsYou.push(heldItem(held.agent, t));
   }
@@ -102,7 +116,7 @@ export function sideLists(
     groups.needsYou.push(localItem(station, x, t));
   }
   groups.chats = chats
-    .filter(c => !c.session)
+    .filter(c => !c.session && (!chosen || inWorkspace(c.agentInfo?.workspaces, chosen)))
     .sort((a, b) => (Date.parse(b.last.at) || 0) - (Date.parse(a.last.at) || 0))
     .map(chatItem);
   return { groups, newSession: newSessionOf(stations, doors) };

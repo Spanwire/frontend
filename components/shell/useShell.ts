@@ -6,6 +6,7 @@ import { useLocalStations } from "@/client/local";
 import type { Conversation, Me, SessionsList } from "@/client/types";
 import type { Copy } from "@/components/copy";
 import { useBell, type Bell } from "./bell";
+import { useChosenWorkspace } from "./chosen-workspace";
 import { useHasInsights } from "./has-insights";
 import { useHasTasks } from "./has-tasks";
 import type { Place } from "./nav";
@@ -68,5 +69,15 @@ export function useShell(t: Copy, place: Place): Shell {
   const doors = useLocalStations();
   const tasks = useHasTasks();
   const insights = useHasInsights();
-  return { tasks, insights, you, lists: sideLists(listed.sessions, chats, listed.stations, t, doors), here: hereOf(place), bell, search };
+  // The workspace the side bar's lists follow (#122): the same choice as the workspace menu, from useChosenWorkspace().
+  const { chosen } = useChosenWorkspace();
+  return {
+    tasks,
+    insights,
+    you,
+    lists: sideLists(listed.sessions, chats, listed.stations, t, doors, chosen),
+    here: hereOf(place),
+    bell,
+    search,
+  };
 }
