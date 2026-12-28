@@ -5,7 +5,6 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { filterOf, insightsHref, latestOnly, queryOf, spanOf, type InsightsFilter } from "@/app/insights/filter";
 import { copyFor } from "@/components/copy";
-import type { Workspace } from "@/client/types";
 import { hub } from "./fake-hub";
 
 // The links move through the app's router; rendered on their own, there is none.
@@ -25,9 +24,6 @@ const EN = copyFor("en");
 const BERLIN = "Europe/Berlin";
 const NOW = new Date("2026-12-27T11:00:00Z");
 const WINTER_SINCE = "2026-12-26T21:00:00.000Z";
-
-/** A workspace with the fields the filters read, overridden as a test needs. */
-const workspace = (id: string, name: string): Workspace => ({ id, name, orgId: "o1", org: "Home", restricted: false, role: "admin", agents: 1, unread: 0 });
 
 describe("filterOf and insightsHref", () => {
   const filters: InsightsFilter[] = [
@@ -131,27 +127,23 @@ describe("latestOnly", () => {
 });
 
 describe("the rendered filters", () => {
-  const renderFilters = (filter: InsightsFilter, workspaces: Workspace[]) =>
-    renderToStaticMarkup(createElement(InsightsFilters, { filter, t: EN.insights, workspaces }));
+  const renderFilters = (filter: InsightsFilter) => renderToStaticMarkup(createElement(InsightsFilters, { filter, t: EN.insights }));
 
   it("marks the chosen chip current, and its link keeps the words", () => {
-    const html = renderFilters({ q: "price", kind: "task" }, [workspace("w1", "Home"), workspace("w2", "Shop")]);
+    const html = renderFilters({ q: "price", kind: "task" });
     expect(html.match(/aria-current="true"/g)).toHaveLength(1);
     expect(html).toContain('href="/insights?q=price&amp;kind=task"');
     expect(html).toContain(">Tasks<");
     expect(html).toContain('href="/insights?q=price"');
   });
 
-  it("hides the workspace choice with one workspace and none in the address", () => {
-    expect(renderFilters({ q: "" }, [workspace("w1", "Home")])).not.toContain('id="insights-workspace"');
-    expect(renderFilters({ q: "", workspace: "w1" }, [workspace("w1", "Home")])).toContain('id="insights-workspace"');
-  });
-
-  it("lists the workspaces by name with two of them", () => {
-    const html = renderFilters({ q: "" }, [workspace("w1", "Home"), workspace("w2", "Shop")]);
-    expect(html).toContain(">Home<");
-    expect(html).toContain(">Shop<");
-    expect(html).toContain(EN.insights.allWorkspaces);
+  it("has no workspace choice (WEB #123): the address's ?workspace= is the one, kept through every filter", () => {
+    expect(renderFilters({ q: "" })).not.toContain('id="insights-workspace"');
+    const html = renderFilters({ q: "price", workspace: "w1" });
+    expect(html).not.toContain('id="insights-workspace"');
+    expect(html).toContain('name="workspace" value="w1"');
+    expect(html).toContain('href="/insights?workspace=w1"');
+    expect(html).toContain('href="/insights?q=price&amp;kind=task&amp;workspace=w1"');
   });
 });
 

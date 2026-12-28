@@ -1,7 +1,7 @@
-// The Insights page's filters, above the list: the words (a FilterField that keeps the other filters), the kind as chips, and the
-// workspace and the time as selects. Choosing one moves the address with insightsHref, so a link, the back button and a reload keep it.
+// The Insights page's filters, above the list: the words (a FilterField that keeps the other filters), the kind as chips, and the time as
+// a select. Choosing one moves the address with insightsHref, so a link, the back button and a reload keep it. The workspace has no second
+// choice here (WEB #123): ?workspace= in the address is the one the side bar's menu chose, and every filter keeps it.
 import { useRouter } from "@/client/navigation";
-import type { Workspace } from "@/client/types";
 import Link from "@/components/Link";
 import { FilterField } from "@/components/shell/TableBits";
 import { Button } from "@/components/ui/button";
@@ -34,8 +34,8 @@ function KindChips({ filter, t }: { filter: InsightsFilter; t: InsightsCopy }) {
   );
 }
 
-/** The filters above the Insights list, for the filter in the address and the person's workspaces. */
-export function InsightsFilters({ filter, t, workspaces }: { filter: InsightsFilter; t: InsightsCopy; workspaces: Workspace[] | null | undefined }) {
+/** The filters above the Insights list, for the filter in the address; the workspace is not chosen here (WEB #123), only kept. */
+export function InsightsFilters({ filter, t }: { filter: InsightsFilter; t: InsightsCopy }) {
   const router = useRouter();
   const keep: Record<string, string> = {};
   if (filter.kind) {
@@ -47,8 +47,6 @@ export function InsightsFilters({ filter, t, workspaces }: { filter: InsightsFil
   if (filter.span) {
     keep.span = filter.span;
   }
-  const showWorkspace =
-    workspaces !== undefined && workspaces !== null && (workspaces.length > 1 || (workspaces.length === 1 && filter.workspace !== undefined));
   return (
     <div className="grid min-w-0 gap-3">
       <div className="flex min-w-0 flex-wrap items-baseline gap-2">
@@ -64,24 +62,6 @@ export function InsightsFilters({ filter, t, workspaces }: { filter: InsightsFil
         <KindChips filter={filter} t={t} />
       </div>
       <div className="flex min-w-0 flex-wrap items-end gap-3">
-        {showWorkspace && (
-          <div className="grid min-w-0 gap-1.5">
-            <Label htmlFor="insights-workspace">{t.workspace}</Label>
-            <NativeSelect
-              id="insights-workspace"
-              wrapperClassName="w-48 max-w-full"
-              value={filter.workspace ?? ""}
-              onChange={e => router.push(insightsHref({ ...filter, workspace: e.target.value || undefined }))}
-            >
-              <NativeSelectOption value="">{t.allWorkspaces}</NativeSelectOption>
-              {workspaces.map(w => (
-                <NativeSelectOption key={w.id} value={w.id}>
-                  {w.name}
-                </NativeSelectOption>
-              ))}
-            </NativeSelect>
-          </div>
-        )}
         <div className="grid min-w-0 gap-1.5">
           <Label htmlFor="insights-span">{t.span}</Label>
           <NativeSelect

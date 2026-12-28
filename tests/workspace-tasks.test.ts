@@ -47,11 +47,12 @@ describe("the workspace's views", () => {
 describe("a workspace's tasks", () => {
   const view = (lang: "en" | "de") => renderToStaticMarkup(createElement(WorkspaceTasks, { workspace: "w 1", t: (lang === "en" ? EN : DE).tasks }));
 
-  it("are the board for that workspace: one field and Add task, without a workspace to pick", () => {
+  it("are the board for that workspace: one field and Add task, without a workspace to pick (WEB #123)", () => {
     const html = view("en");
     expect(html).toContain("What should be done?");
     expect(html).toContain("Add task");
     expect(html).not.toContain('id="tasks-workspace"');
+    expect(html).not.toContain("Choose a workspace");
     expect(html).toContain(EN.tasks.connecting);
   });
 

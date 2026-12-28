@@ -12,7 +12,6 @@ export const EN_INSIGHTS = {
   allKinds: "Everything",
   kindChips: { message: "Messages", task: "Tasks", entry: "Journal" },
   workspace: "Workspace",
-  allWorkspaces: "All workspaces",
   span: "Time",
   anyTime: "Any time",
   lastNight: "Last night",
