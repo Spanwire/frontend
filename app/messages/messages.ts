@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "@/client/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { call, follow } from "@/client/hub";
 import type { Chat, Party } from "@/client/types";
+import { insightsHref } from "@/app/insights/filter";
 import type { FormAction } from "@/components/ActionForm";
 import type { Copy } from "@/components/copy";
 import { hubAction } from "@/components/hub-action";
@@ -74,7 +75,7 @@ export function useMessages(t: Copy, lang: string) {
   // A search on this page now belongs to Insights (#126): ?q= opens there with every match.
   useEffect(() => {
     if (q) {
-      router.replace(`/insights?q=${encodeURIComponent(q)}`);
+      router.replace(insightsHref({ q }));
     }
   }, [q, router]);
   const you = chat?.you;
