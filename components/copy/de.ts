@@ -53,6 +53,8 @@ export const DE: Copy = {
     "Mit API-Tokens rufen deine Skripte /api/v1 in deinem Namen auf; Assistenten sind die MCP-Clients, die du auf /mcp erlaubt hast. Beende beides hier, wenn du es nicht mehr brauchst.",
   agentTasksAtOnce: "Sitzungen, die die Aufgaben deiner Agenten gleichzeitig starten",
   agentTasksAtOnceHint: "0 schaltet es ab: Die Aufgabe eines Agenten wartet dann, bis ein Agent sie übernimmt.",
+  agentTasksUnlimited: "Unbegrenzt",
+  agentTasksNoUnlimited: "Dieser Hub kennt unbegrenzt noch nicht: Stelle eine Zahl ein.",
   agentTasksSave: "Speichern",
   agentTasksSaved: "Gespeichert.",
   deleteAccount: "Konto löschen",
