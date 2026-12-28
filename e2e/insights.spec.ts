@@ -3,7 +3,7 @@
 // is read in full beside the list, its address keeping the search, and going back drops the choice but not the filters.
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "./fixtures";
-import { seedMessage } from "./seed";
+import { seedMessage, workspaceIds } from "./seed";
 
 const TEXT = "the price is rounded twice";
 /** The search's words as the address keeps them, escaped for the URL's regex. */
@@ -98,14 +98,12 @@ test("an insight can be read in full beside the list, and going back keeps the s
 
 test("the overview's Insights link leads to the Insights page for that workspace", async ({ page }) => {
   await seedMessage(page, { email: "ines2@example.com", workspace: "Bakery", agent: "lead", text: TEXT });
-  const r = await page.request.get("/api/v1/workspaces", { headers: { "x-spanwire-page": "1" } });
-  expect(r.status()).toBe(200);
-  const { workspaces } = (await r.json()) as { workspaces: { id: string }[] };
+  const id = (await workspaceIds(page))["Bakery"]!;
   await page.goto("/");
   // On a phone the page stays as wide as the screen.
   await page.setViewportSize({ width: 390, height: 844 });
   expect(await page.getByRole("main").evaluate(m => m.scrollWidth - m.clientWidth)).toBe(0);
   await page.getByRole("link", { name: "Open in Insights" }).click();
-  await expect(page).toHaveURL(`/insights?workspace=${workspaces[0]!.id}`);
+  await expect(page).toHaveURL(`/insights?workspace=${id}`);
   await expect(page.getByRole("listitem").filter({ hasText: TEXT }).filter({ hasText: "Message" })).toBeVisible();
 });
