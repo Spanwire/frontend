@@ -2,7 +2,7 @@
 // filter keeps through a reload; the workspace filter narrows the search and All workspaces widens it back; a task's details open its page
 // and a message's the conversation; somebody else finds nothing; and the list, the open details and the nothing-found state are accessible.
 import { expect, test, type Page } from "./fixtures";
-import { accessible, seedInsights } from "./seed";
+import { accessible, seedInsights, signInWithWorkspace } from "./seed";
 
 /** The page's search box. */
 const SEARCH = "Search insights";
@@ -60,20 +60,25 @@ test("a task's details open its page, and a message's details open the conversat
   await expect(details).toContainText("Open task");
   await details.getByRole("link", { name: "Open task" }).click();
   await expect(page).toHaveURL(/\/tasks\/[\w-]+$/);
+  await expect(page.getByRole("main")).toContainText("Give the compass another look");
   await page.goBack();
   await expect(details).toContainText("Open task");
   await rows(page).filter({ hasText: "Message" }).getByRole("link").click();
   await expect(details.getByRole("link", { name: "Open conversation" })).toBeVisible();
   await details.getByRole("link", { name: "Open conversation" }).click();
   await expect(page).toHaveURL(/\/messages\?with=weaver%40/);
+  await expect(page.getByTestId("chat-line").filter({ hasText: "the compass needs a second look" })).toBeVisible();
 });
 
 test("somebody else finds nothing of what one person seeded", async ({ page, context, baseURL }) => {
   await seedInsights(page, { email: "rowan@example.com", workspace: "Wharf", agent: "heron", word: "harbor" });
-  // A second person in a browser context of its own, as the contrast spec signs out.
+  // It is there for the one who seeded it, so the other one's empty list says something.
+  await search(page, "harbor");
+  await expect(rows(page)).toHaveCount(3);
+  // A second person with a workspace of their own, in a browser context of its own, as the contrast spec signs out.
   const out = await context.browser()!.newContext({ baseURL, viewport: { width: 1440, height: 900 } });
   const other = await out.newPage();
-  await other.goto(`/api/test/sign-in?email=${encodeURIComponent("marge@example.com")}&next=/workspaces`);
+  await signInWithWorkspace(other, "marge@example.com", "Pantry");
   await other.goto("/insights?q=harbor");
   await expect(other.getByText("Nothing matches.")).toBeVisible();
   await out.close();
