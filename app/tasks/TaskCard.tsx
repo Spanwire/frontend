@@ -12,6 +12,7 @@ import {
   firstLines,
   holderLook,
   holderSession,
+  issueName,
   posterName,
   ranText,
   sinceOf,
@@ -101,7 +102,7 @@ function Facts({ task, session, t, when }: { task: Task; session: HolderSession 
           rel="noreferrer"
           className="relative z-10 inline-flex items-baseline gap-1 text-primary underline underline-offset-2"
         >
-          {`${task.issue.repository}#${task.issue.number}`}
+          {issueName(task.issue)}
           <Icon icon={ACTION_ICONS.external} />
           <span className="sr-only">{` (${t.issueOpens})`}</span>
         </a>

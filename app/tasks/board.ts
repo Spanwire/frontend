@@ -156,3 +156,8 @@ export function roomLine(agent: CodingAgent, w: TasksCopy["setting"]): string | 
   }
   return room.reason ? fill(w.roomBusy, { name: agent.name, reason: room.reason }) : null;
 }
+
+/** An issue's short name: repository#number, or its key where the hub names no repository (a plugin's issue, #95). */
+export function issueName(issue: NonNullable<Task["issue"]>): string {
+  return issue.repository && issue.number ? `${issue.repository}#${issue.number}` : issue.key;
+}

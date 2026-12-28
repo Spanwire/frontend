@@ -1075,6 +1075,131 @@
         }
       }
     },
+    "/handover": {
+      "post": {
+        "operationId": "handOver",
+        "summary": "Hand your session over to a fresh one",
+        "description": "The REST counterpart of the MCP tool `hand_over`.",
+        "tags": [
+          "Agents"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "handover": {
+                    "type": "string",
+                    "maxLength": 20000,
+                    "description": "The handover, at least 200 characters of plain text, which the successor gets as its first request: what runs, what waits for whom, the person's words that still hold, and the limits."
+                  }
+                },
+                "required": [
+                  "handover"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Noted: the successor starts once your turn has ended",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "noted": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "station": {
+                      "type": "string"
+                    },
+                    "session": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "noted",
+                    "station",
+                    "session"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request can't be read, or a value in it is not acceptable (`invalid_input`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid API token or OAuth access token for this API (`unauthorized`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token's scope is `read`, and this changes something (`forbidden`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such thing (`not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the thing, such as a name that is taken (`conflict`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The request body is larger than 256 KiB (`too_large`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/tasks": {
       "get": {
         "operationId": "listTasks",
@@ -1519,29 +1644,62 @@
                               {
                                 "type": "object",
                                 "properties": {
+                                  "plugin": {
+                                    "description": "The plugin it came through; null for one of a GitHub repository entry",
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  },
                                   "url": {
                                     "type": "string"
                                   },
-                                  "repository": {
-                                    "type": "string"
+                                  "key": {
+                                    "type": "string",
+                                    "description": "Names it at its tracker (for GitHub, owner/repository#number); tasks with the same plugin and key are one issue's"
                                   },
-                                  "number": {
-                                    "type": "integer",
-                                    "minimum": -9007199254740991,
-                                    "maximum": 9007199254740991
+                                  "place": {
+                                    "type": "string",
+                                    "description": "Where it lives there (for GitHub, the repository)"
                                   },
                                   "title": {
-                                    "type": "string"
+                                    "type": "string",
+                                    "description": "Its author's words"
+                                  },
+                                  "repository": {
+                                    "description": "Only for a GitHub repository entry's, as are number and labelled_by; use place and key",
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  },
+                                  "number": {
+                                    "anyOf": [
+                                      {
+                                        "type": "integer",
+                                        "minimum": -9007199254740991,
+                                        "maximum": 9007199254740991
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
                                   },
                                   "labelled_by": {
-                                    "type": "string"
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
                                   }
                                 },
                                 "required": [
+                                  "plugin",
                                   "url",
+                                  "key",
+                                  "place",
+                                  "title",
                                   "repository",
                                   "number",
-                                  "title",
                                   "labelled_by"
                                 ],
                                 "additionalProperties": false
@@ -2236,29 +2394,62 @@
                         {
                           "type": "object",
                           "properties": {
+                            "plugin": {
+                              "description": "The plugin it came through; null for one of a GitHub repository entry",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
                             "url": {
                               "type": "string"
                             },
-                            "repository": {
-                              "type": "string"
+                            "key": {
+                              "type": "string",
+                              "description": "Names it at its tracker (for GitHub, owner/repository#number); tasks with the same plugin and key are one issue's"
                             },
-                            "number": {
-                              "type": "integer",
-                              "minimum": -9007199254740991,
-                              "maximum": 9007199254740991
+                            "place": {
+                              "type": "string",
+                              "description": "Where it lives there (for GitHub, the repository)"
                             },
                             "title": {
-                              "type": "string"
+                              "type": "string",
+                              "description": "Its author's words"
+                            },
+                            "repository": {
+                              "description": "Only for a GitHub repository entry's, as are number and labelled_by; use place and key",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "number": {
+                              "anyOf": [
+                                {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
                             },
                             "labelled_by": {
-                              "type": "string"
+                              "type": [
+                                "string",
+                                "null"
+                              ]
                             }
                           },
                           "required": [
+                            "plugin",
                             "url",
+                            "key",
+                            "place",
+                            "title",
                             "repository",
                             "number",
-                            "title",
                             "labelled_by"
                           ],
                           "additionalProperties": false
@@ -2861,29 +3052,62 @@
                         {
                           "type": "object",
                           "properties": {
+                            "plugin": {
+                              "description": "The plugin it came through; null for one of a GitHub repository entry",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
                             "url": {
                               "type": "string"
                             },
-                            "repository": {
-                              "type": "string"
+                            "key": {
+                              "type": "string",
+                              "description": "Names it at its tracker (for GitHub, owner/repository#number); tasks with the same plugin and key are one issue's"
                             },
-                            "number": {
-                              "type": "integer",
-                              "minimum": -9007199254740991,
-                              "maximum": 9007199254740991
+                            "place": {
+                              "type": "string",
+                              "description": "Where it lives there (for GitHub, the repository)"
                             },
                             "title": {
-                              "type": "string"
+                              "type": "string",
+                              "description": "Its author's words"
+                            },
+                            "repository": {
+                              "description": "Only for a GitHub repository entry's, as are number and labelled_by; use place and key",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "number": {
+                              "anyOf": [
+                                {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
                             },
                             "labelled_by": {
-                              "type": "string"
+                              "type": [
+                                "string",
+                                "null"
+                              ]
                             }
                           },
                           "required": [
+                            "plugin",
                             "url",
+                            "key",
+                            "place",
+                            "title",
                             "repository",
                             "number",
-                            "title",
                             "labelled_by"
                           ],
                           "additionalProperties": false
@@ -3476,29 +3700,62 @@
                         {
                           "type": "object",
                           "properties": {
+                            "plugin": {
+                              "description": "The plugin it came through; null for one of a GitHub repository entry",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
                             "url": {
                               "type": "string"
                             },
-                            "repository": {
-                              "type": "string"
+                            "key": {
+                              "type": "string",
+                              "description": "Names it at its tracker (for GitHub, owner/repository#number); tasks with the same plugin and key are one issue's"
                             },
-                            "number": {
-                              "type": "integer",
-                              "minimum": -9007199254740991,
-                              "maximum": 9007199254740991
+                            "place": {
+                              "type": "string",
+                              "description": "Where it lives there (for GitHub, the repository)"
                             },
                             "title": {
-                              "type": "string"
+                              "type": "string",
+                              "description": "Its author's words"
+                            },
+                            "repository": {
+                              "description": "Only for a GitHub repository entry's, as are number and labelled_by; use place and key",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "number": {
+                              "anyOf": [
+                                {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
                             },
                             "labelled_by": {
-                              "type": "string"
+                              "type": [
+                                "string",
+                                "null"
+                              ]
                             }
                           },
                           "required": [
+                            "plugin",
                             "url",
+                            "key",
+                            "place",
+                            "title",
                             "repository",
                             "number",
-                            "title",
                             "labelled_by"
                           ],
                           "additionalProperties": false
@@ -4130,29 +4387,62 @@
                         {
                           "type": "object",
                           "properties": {
+                            "plugin": {
+                              "description": "The plugin it came through; null for one of a GitHub repository entry",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
                             "url": {
                               "type": "string"
                             },
-                            "repository": {
-                              "type": "string"
+                            "key": {
+                              "type": "string",
+                              "description": "Names it at its tracker (for GitHub, owner/repository#number); tasks with the same plugin and key are one issue's"
                             },
-                            "number": {
-                              "type": "integer",
-                              "minimum": -9007199254740991,
-                              "maximum": 9007199254740991
+                            "place": {
+                              "type": "string",
+                              "description": "Where it lives there (for GitHub, the repository)"
                             },
                             "title": {
-                              "type": "string"
+                              "type": "string",
+                              "description": "Its author's words"
+                            },
+                            "repository": {
+                              "description": "Only for a GitHub repository entry's, as are number and labelled_by; use place and key",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "number": {
+                              "anyOf": [
+                                {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
                             },
                             "labelled_by": {
-                              "type": "string"
+                              "type": [
+                                "string",
+                                "null"
+                              ]
                             }
                           },
                           "required": [
+                            "plugin",
                             "url",
+                            "key",
+                            "place",
+                            "title",
                             "repository",
                             "number",
-                            "title",
                             "labelled_by"
                           ],
                           "additionalProperties": false
@@ -4783,29 +5073,62 @@
                         {
                           "type": "object",
                           "properties": {
+                            "plugin": {
+                              "description": "The plugin it came through; null for one of a GitHub repository entry",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
                             "url": {
                               "type": "string"
                             },
-                            "repository": {
-                              "type": "string"
+                            "key": {
+                              "type": "string",
+                              "description": "Names it at its tracker (for GitHub, owner/repository#number); tasks with the same plugin and key are one issue's"
                             },
-                            "number": {
-                              "type": "integer",
-                              "minimum": -9007199254740991,
-                              "maximum": 9007199254740991
+                            "place": {
+                              "type": "string",
+                              "description": "Where it lives there (for GitHub, the repository)"
                             },
                             "title": {
-                              "type": "string"
+                              "type": "string",
+                              "description": "Its author's words"
+                            },
+                            "repository": {
+                              "description": "Only for a GitHub repository entry's, as are number and labelled_by; use place and key",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "number": {
+                              "anyOf": [
+                                {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
                             },
                             "labelled_by": {
-                              "type": "string"
+                              "type": [
+                                "string",
+                                "null"
+                              ]
                             }
                           },
                           "required": [
+                            "plugin",
                             "url",
+                            "key",
+                            "place",
+                            "title",
                             "repository",
                             "number",
-                            "title",
                             "labelled_by"
                           ],
                           "additionalProperties": false
@@ -5429,29 +5752,62 @@
                         {
                           "type": "object",
                           "properties": {
+                            "plugin": {
+                              "description": "The plugin it came through; null for one of a GitHub repository entry",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
                             "url": {
                               "type": "string"
                             },
-                            "repository": {
-                              "type": "string"
+                            "key": {
+                              "type": "string",
+                              "description": "Names it at its tracker (for GitHub, owner/repository#number); tasks with the same plugin and key are one issue's"
                             },
-                            "number": {
-                              "type": "integer",
-                              "minimum": -9007199254740991,
-                              "maximum": 9007199254740991
+                            "place": {
+                              "type": "string",
+                              "description": "Where it lives there (for GitHub, the repository)"
                             },
                             "title": {
-                              "type": "string"
+                              "type": "string",
+                              "description": "Its author's words"
+                            },
+                            "repository": {
+                              "description": "Only for a GitHub repository entry's, as are number and labelled_by; use place and key",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "number": {
+                              "anyOf": [
+                                {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
                             },
                             "labelled_by": {
-                              "type": "string"
+                              "type": [
+                                "string",
+                                "null"
+                              ]
                             }
                           },
                           "required": [
+                            "plugin",
                             "url",
+                            "key",
+                            "place",
+                            "title",
                             "repository",
                             "number",
-                            "title",
                             "labelled_by"
                           ],
                           "additionalProperties": false
@@ -6054,29 +6410,62 @@
                         {
                           "type": "object",
                           "properties": {
+                            "plugin": {
+                              "description": "The plugin it came through; null for one of a GitHub repository entry",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
                             "url": {
                               "type": "string"
                             },
-                            "repository": {
-                              "type": "string"
+                            "key": {
+                              "type": "string",
+                              "description": "Names it at its tracker (for GitHub, owner/repository#number); tasks with the same plugin and key are one issue's"
                             },
-                            "number": {
-                              "type": "integer",
-                              "minimum": -9007199254740991,
-                              "maximum": 9007199254740991
+                            "place": {
+                              "type": "string",
+                              "description": "Where it lives there (for GitHub, the repository)"
                             },
                             "title": {
-                              "type": "string"
+                              "type": "string",
+                              "description": "Its author's words"
+                            },
+                            "repository": {
+                              "description": "Only for a GitHub repository entry's, as are number and labelled_by; use place and key",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "number": {
+                              "anyOf": [
+                                {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
                             },
                             "labelled_by": {
-                              "type": "string"
+                              "type": [
+                                "string",
+                                "null"
+                              ]
                             }
                           },
                           "required": [
+                            "plugin",
                             "url",
+                            "key",
+                            "place",
+                            "title",
                             "repository",
                             "number",
-                            "title",
                             "labelled_by"
                           ],
                           "additionalProperties": false
