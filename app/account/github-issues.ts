@@ -11,13 +11,14 @@ export type PickedIssue = { posted: boolean; by: string | null; path: string };
 /** A refusal for no network, or a proxy's error page instead of the hub's answer. */
 const UNREACHABLE = { ok: false, status: 0, error: "" } as const;
 
-/** Whether the hub can list and pick issues: one from before has no such operation and says 404, a newer one asks for the place. */
+/** Whether the hub can list and pick issues: only one from before, which has no such operation and says 404, does not. */
 export async function offersIssues(): Promise<boolean> {
   try {
     const r = await call("listPluginIssues", { params: { plugin: GITHUB } });
-    return r.ok || r.status === 400;
+    return r.ok || r.status !== 404;
   } catch {
-    return false;
+    // No answer says nothing about the hub's age; listing says what failed and offers a retry.
+    return true;
   }
 }
 

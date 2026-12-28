@@ -35,7 +35,7 @@ describe("whether the hub offers picking", () => {
     expect(await offersIssues()).toBe(false);
     expect(asked[0]).toEqual(["GET", ISSUES, undefined]);
     vi.stubGlobal("fetch", async () => Promise.reject(new TypeError("offline")));
-    expect(await offersIssues()).toBe(false);
+    expect(await offersIssues()).toBe(true);
   });
 });
 
