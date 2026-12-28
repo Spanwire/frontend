@@ -133,6 +133,11 @@ export const DE_NOTIFICATIONS: typeof EN_NOTIFICATIONS = {
       done: "Sitzung von {agent} auf {station} für seine Nachrichten geweckt",
       failed: "Die Sitzung von {agent} auf {station} zu wecken ist fehlgeschlagen",
     },
+    "agent.handover": {
+      label: "Agent hat übergeben",
+      done: "{agent} hat auf {station} an eine neue Session übergeben",
+      failed: "Die Übergabe von {agent} auf {station} ist fehlgeschlagen",
+    },
     "agent.bind": { label: "Agent gebunden", done: "{agent} an {session} auf {station} gebunden" },
     "agent.unbind": { label: "Agent gelöst", done: "{agent} von seiner Sitzung gelöst" },
     "agent.grants": { label: "Rechte eines Agenten geändert", done: "Geändert, was {agent} für dich tun darf" },

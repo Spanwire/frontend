@@ -19669,6 +19669,7 @@
                 "station.online",
                 "station.offline",
                 "agent.wake",
+                "agent.handover",
                 "agent.bind",
                 "agent.unbind",
                 "agent.grants",
@@ -19774,6 +19775,7 @@
                               "station.online",
                               "station.offline",
                               "agent.wake",
+                              "agent.handover",
                               "agent.bind",
                               "agent.unbind",
                               "agent.grants",
@@ -20235,6 +20237,7 @@
                           "station.online",
                           "station.offline",
                           "agent.wake",
+                          "agent.handover",
                           "agent.bind",
                           "agent.unbind",
                           "agent.grants",
@@ -21408,6 +21411,12 @@
                                   "null"
                                 ]
                               },
+                              "model": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
                               "os": {
                                 "anyOf": [
                                   {
@@ -21455,6 +21464,7 @@
                             },
                             "required": [
                               "coding_agent",
+                              "model",
                               "os",
                               "station"
                             ],
@@ -21832,6 +21842,32 @@
                               }
                             ]
                           },
+                          "ran": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "coding_agent": {
+                                    "type": "string"
+                                  },
+                                  "model": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "coding_agent",
+                                  "model"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
                           "path": {
                             "type": "string"
                           },
@@ -21862,6 +21898,7 @@
                           "issue",
                           "origin",
                           "pull_requests",
+                          "ran",
                           "path",
                           "url"
                         ],
@@ -22008,6 +22045,12 @@
                     "pattern": "^[a-z][a-z0-9-]{0,63}$",
                     "description": "The coding agent the task needs, as stations offer them (claude-code, qwen-code, opencode); left out: a local agent first (OpenCode, then Qwen Code), and the task waits for one rather than fall back to Claude Code."
                   },
+                  "model": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "The model the task needs, as list_stations shows it for an agent (for example qwen4-35b-a3b; the station/ that OpenCode puts before it may be left out); without coding_agent only local agents are looked at, and the task waits until a station serves it. With coding_agent claude-code, the model Claude Code runs (e.g. opus)."
+                  },
                   "os": {
                     "type": "string",
                     "enum": [
@@ -22085,6 +22128,12 @@
                             "null"
                           ]
                         },
+                        "model": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
                         "os": {
                           "anyOf": [
                             {
@@ -22132,6 +22181,7 @@
                       },
                       "required": [
                         "coding_agent",
+                        "model",
                         "os",
                         "station"
                       ],
@@ -22509,6 +22559,32 @@
                         }
                       ]
                     },
+                    "ran": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "coding_agent": {
+                              "type": "string"
+                            },
+                            "model": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "coding_agent",
+                            "model"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "path": {
                       "type": "string"
                     },
@@ -22539,6 +22615,7 @@
                     "issue",
                     "origin",
                     "pull_requests",
+                    "ran",
                     "path",
                     "url"
                   ],
@@ -22676,6 +22753,12 @@
                             "null"
                           ]
                         },
+                        "model": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
                         "os": {
                           "anyOf": [
                             {
@@ -22723,6 +22806,7 @@
                       },
                       "required": [
                         "coding_agent",
+                        "model",
                         "os",
                         "station"
                       ],
@@ -23100,6 +23184,32 @@
                         }
                       ]
                     },
+                    "ran": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "coding_agent": {
+                              "type": "string"
+                            },
+                            "model": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "coding_agent",
+                            "model"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "path": {
                       "type": "string"
                     },
@@ -23130,6 +23240,7 @@
                     "issue",
                     "origin",
                     "pull_requests",
+                    "ran",
                     "path",
                     "url"
                   ],
@@ -23257,6 +23368,12 @@
                             "null"
                           ]
                         },
+                        "model": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
                         "os": {
                           "anyOf": [
                             {
@@ -23304,6 +23421,7 @@
                       },
                       "required": [
                         "coding_agent",
+                        "model",
                         "os",
                         "station"
                       ],
@@ -23681,6 +23799,32 @@
                         }
                       ]
                     },
+                    "ran": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "coding_agent": {
+                              "type": "string"
+                            },
+                            "model": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "coding_agent",
+                            "model"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "path": {
                       "type": "string"
                     },
@@ -23711,6 +23855,7 @@
                     "issue",
                     "origin",
                     "pull_requests",
+                    "ran",
                     "path",
                     "url"
                   ],
@@ -23877,6 +24022,12 @@
                             "null"
                           ]
                         },
+                        "model": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
                         "os": {
                           "anyOf": [
                             {
@@ -23924,6 +24075,7 @@
                       },
                       "required": [
                         "coding_agent",
+                        "model",
                         "os",
                         "station"
                       ],
@@ -24301,6 +24453,32 @@
                         }
                       ]
                     },
+                    "ran": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "coding_agent": {
+                              "type": "string"
+                            },
+                            "model": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "coding_agent",
+                            "model"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "path": {
                       "type": "string"
                     },
@@ -24331,6 +24509,7 @@
                     "issue",
                     "origin",
                     "pull_requests",
+                    "ran",
                     "path",
                     "url"
                   ],
@@ -24496,6 +24675,12 @@
                             "null"
                           ]
                         },
+                        "model": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
                         "os": {
                           "anyOf": [
                             {
@@ -24543,6 +24728,7 @@
                       },
                       "required": [
                         "coding_agent",
+                        "model",
                         "os",
                         "station"
                       ],
@@ -24920,6 +25106,32 @@
                         }
                       ]
                     },
+                    "ran": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "coding_agent": {
+                              "type": "string"
+                            },
+                            "model": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "coding_agent",
+                            "model"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "path": {
                       "type": "string"
                     },
@@ -24950,6 +25162,7 @@
                     "issue",
                     "origin",
                     "pull_requests",
+                    "ran",
                     "path",
                     "url"
                   ],
@@ -25108,6 +25321,12 @@
                             "null"
                           ]
                         },
+                        "model": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
                         "os": {
                           "anyOf": [
                             {
@@ -25155,6 +25374,7 @@
                       },
                       "required": [
                         "coding_agent",
+                        "model",
                         "os",
                         "station"
                       ],
@@ -25532,6 +25752,32 @@
                         }
                       ]
                     },
+                    "ran": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "coding_agent": {
+                              "type": "string"
+                            },
+                            "model": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "coding_agent",
+                            "model"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "path": {
                       "type": "string"
                     },
@@ -25562,6 +25808,7 @@
                     "issue",
                     "origin",
                     "pull_requests",
+                    "ran",
                     "path",
                     "url"
                   ],
@@ -25699,6 +25946,12 @@
                             "null"
                           ]
                         },
+                        "model": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
                         "os": {
                           "anyOf": [
                             {
@@ -25746,6 +25999,7 @@
                       },
                       "required": [
                         "coding_agent",
+                        "model",
                         "os",
                         "station"
                       ],
@@ -26123,6 +26377,32 @@
                         }
                       ]
                     },
+                    "ran": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "coding_agent": {
+                              "type": "string"
+                            },
+                            "model": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "coding_agent",
+                            "model"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "path": {
                       "type": "string"
                     },
@@ -26153,6 +26433,7 @@
                     "issue",
                     "origin",
                     "pull_requests",
+                    "ran",
                     "path",
                     "url"
                   ],
@@ -26316,6 +26597,12 @@
                             "null"
                           ]
                         },
+                        "model": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
                         "os": {
                           "anyOf": [
                             {
@@ -26363,6 +26650,7 @@
                       },
                       "required": [
                         "coding_agent",
+                        "model",
                         "os",
                         "station"
                       ],
@@ -26740,6 +27028,32 @@
                         }
                       ]
                     },
+                    "ran": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "coding_agent": {
+                              "type": "string"
+                            },
+                            "model": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "coding_agent",
+                            "model"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "path": {
                       "type": "string"
                     },
@@ -26770,6 +27084,7 @@
                     "issue",
                     "origin",
                     "pull_requests",
+                    "ran",
                     "path",
                     "url"
                   ],
@@ -30338,6 +30653,773 @@
           },
           "409": {
             "description": "The request conflicts with the current state of the thing, such as a name that is taken (`conflict`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/plugins": {
+      "get": {
+        "operationId": "listPlugins",
+        "summary": "The plugins and whether each is set up, for an operator on a page; empty for anyone else",
+        "tags": [
+          "Plugins"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The plugins",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "operator": {
+                      "type": "boolean",
+                      "description": "Whether you set plugins up here; only then are any listed"
+                    },
+                    "plugins": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "state": {
+                            "type": "string",
+                            "enum": [
+                              "ready",
+                              "too_old",
+                              "too_new",
+                              "down"
+                            ]
+                          },
+                          "setUp": {
+                            "description": "Whether it is set up; null when it can't say",
+                            "type": [
+                              "boolean",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "state",
+                          "setUp"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "operator",
+                    "plugins"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid API token or OAuth access token for this API (`unauthorized`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/plugins/{plugin}/setup": {
+      "post": {
+        "operationId": "startPluginSetup",
+        "summary": "Start a plugin's set-up (operators, on a page): the answer is a form for this browser to post",
+        "tags": [
+          "Plugins"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "plugin",
+            "in": "path",
+            "required": true,
+            "description": "The plugin's name",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "organization": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100,
+                    "description": "The organization at the tracker that the plugin's registration is to belong to; left out, the person's own."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The form",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "url": {
+                      "type": "string",
+                      "description": "An https address"
+                    },
+                    "fields": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string"
+                      },
+                      "additionalProperties": {
+                        "type": "string"
+                      },
+                      "description": "Post these to the address as a form, in the same browser"
+                    }
+                  },
+                  "required": [
+                    "url",
+                    "fields"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request can't be read, or a value in it is not acceptable (`invalid_input`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid API token or OAuth access token for this API (`unauthorized`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token's scope is `read`, and this changes something (`forbidden`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such thing (`not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the thing, such as a name that is taken (`conflict`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The request body is larger than 256 KiB (`too_large`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/plugins/{plugin}/connect": {
+      "post": {
+        "operationId": "startPluginConnection",
+        "summary": "Connect your account at the tracker (on a page): the answer is where this browser goes to sign in",
+        "tags": [
+          "Plugins"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "plugin",
+            "in": "path",
+            "required": true,
+            "description": "The plugin's name",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "workspaces": {
+                    "minItems": 1,
+                    "maxItems": 100,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "description": "The workspaces the connection covers, by id (list_workspaces): their people see the title and text of the tasks from your issues."
+                  }
+                },
+                "required": [
+                  "workspaces"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The address",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "url": {
+                      "type": "string",
+                      "description": "Open it in this browser"
+                    }
+                  },
+                  "required": [
+                    "url"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request can't be read, or a value in it is not acceptable (`invalid_input`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid API token or OAuth access token for this API (`unauthorized`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token's scope is `read`, and this changes something (`forbidden`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such thing (`not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the thing, such as a name that is taken (`conflict`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The request body is larger than 256 KiB (`too_large`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/plugin-connections": {
+      "get": {
+        "operationId": "listPluginConnections",
+        "summary": "The plugins and your connections to them",
+        "description": "The REST counterpart of the MCP tool `list_plugin_connections`.",
+        "tags": [
+          "Plugins"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The connections",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "connections": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "plugin": {
+                            "type": "string"
+                          },
+                          "connected": {
+                            "type": "boolean"
+                          },
+                          "workspaces": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "places": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "required": [
+                          "plugin",
+                          "connected",
+                          "workspaces",
+                          "places"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "connections"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid API token or OAuth access token for this API (`unauthorized`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/plugins/{plugin}/places": {
+      "get": {
+        "operationId": "listPluginPlaces",
+        "summary": "What you and the plugin's app both reach at the tracker",
+        "description": "The REST counterpart of the MCP tool `list_plugin_places`.",
+        "tags": [
+          "Plugins"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "plugin",
+            "in": "path",
+            "required": true,
+            "description": "The plugin's name",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The places",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "places": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "place": {
+                            "type": "string"
+                          },
+                          "host": {
+                            "type": "string"
+                          },
+                          "path": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "place",
+                          "host",
+                          "path"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "installUrl": {
+                      "description": "Where the plugin's app is given more places",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "places",
+                    "installUrl"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid API token or OAuth access token for this API (`unauthorized`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such thing (`not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the thing, such as a name that is taken (`conflict`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/plugins/{plugin}/connection": {
+      "put": {
+        "operationId": "choosePluginPlaces",
+        "summary": "Choose the places your connection covers, and its workspaces",
+        "description": "The REST counterpart of the MCP tool `choose_plugin_places`.",
+        "tags": [
+          "Plugins"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "plugin",
+            "in": "path",
+            "required": true,
+            "description": "The plugin's name",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "places": {
+                    "maxItems": 500,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 300
+                    },
+                    "description": "The places to cover, by the names list_plugin_places answers (for GitHub, owner/repository); this replaces the earlier choice."
+                  },
+                  "workspaces": {
+                    "minItems": 1,
+                    "maxItems": 100,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "description": "The workspaces the connection covers, by id (list_workspaces): their people see the title and text of the tasks from your issues."
+                  }
+                },
+                "required": [
+                  "places"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The connection",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "plugin": {
+                      "type": "string"
+                    },
+                    "connected": {
+                      "type": "boolean"
+                    },
+                    "workspaces": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "places": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "plugin",
+                    "connected",
+                    "workspaces",
+                    "places"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request can't be read, or a value in it is not acceptable (`invalid_input`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid API token or OAuth access token for this API (`unauthorized`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token's scope is `read`, and this changes something (`forbidden`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such thing (`not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the thing, such as a name that is taken (`conflict`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The request body is larger than 256 KiB (`too_large`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "disconnectPlugin",
+        "summary": "Disconnect: cancels the waiting tasks and deletes your sign-in there",
+        "description": "The REST counterpart of the MCP tool `disconnect_plugin`.",
+        "tags": [
+          "Plugins"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "plugin",
+            "in": "path",
+            "required": true,
+            "description": "The plugin's name",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Disconnected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "disconnected": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "disconnected"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid API token or OAuth access token for this API (`unauthorized`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token's scope is `read`, and this changes something (`forbidden`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such thing (`not_found`)",
             "content": {
               "application/json": {
                 "schema": {
