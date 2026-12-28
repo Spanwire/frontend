@@ -30,17 +30,23 @@ async function twoWorkspaces(page: Page, email: string) {
 async function chooseWorkspace(page: Page, name: string) {
   await page.getByRole("button", { name: /^Workspace: / }).click();
   await page.getByRole("menuitemradio", { name }).click();
+  // While it is open the menu hides the rest of the page from screen readers; wait until it is gone.
+  await expect(page.getByRole("menu")).toHaveCount(0);
 }
+
+/** The side bar's own navigation; pages have others of their own. */
+const sideNav = (page: Page) => page.getByRole("complementary", { name: "Side bar" }).getByRole("navigation", { name: "Navigation" });
 
 /** Follows one of the side bar's places, by its exact name. */
 async function navTo(page: Page, name: string) {
-  await page.getByRole("navigation").getByRole("link", { name, exact: true }).click();
+  await sideNav(page).getByRole("link", { name, exact: true }).click();
 }
 
 /** The side bar's "Needs you" group. */
 function needsYou(page: Page) {
-  const nav = page.getByRole("complementary", { name: "Side bar" }).getByRole("navigation", { name: "Navigation" });
-  return nav.locator("section").filter({ has: page.getByRole("heading", { name: "Needs you" }) });
+  return sideNav(page)
+    .locator("section")
+    .filter({ has: page.getByRole("heading", { name: "Needs you" }) });
 }
 
 /** The overview of `name`: its heading and `shown`'s node, with `hidden`'s node absent. */
@@ -150,8 +156,11 @@ test("Needs you still lists the waiting session when another workspace is chosen
 
   await chooseWorkspace(page, ALPHA);
   await expect(needsYou(page).getByRole("link", { name: /Fix the flaky login test/ })).toContainText("waits");
-  const nav = page.getByRole("complementary", { name: "Side bar" }).getByRole("navigation", { name: "Navigation" });
-  await expect(nav.locator("section").filter({ has: page.getByRole("heading", { name: "Working" }) })).toHaveCount(0);
+  await expect(
+    sideNav(page)
+      .locator("section")
+      .filter({ has: page.getByRole("heading", { name: "Working" }) }),
+  ).toHaveCount(0);
   await accessible(page);
   await st.disconnect();
 });
@@ -174,7 +183,7 @@ test("the Overview's send box adds a task to the chosen workspace and a message 
   await accessible(page);
 
   await page.goto(`/?workspace=${ids[ALPHA]}`);
-  await page.getByLabel("To").selectOption({ label: ATLAS });
+  await page.getByLabel("To", { exact: true }).selectOption({ label: ATLAS });
   await expect(page.getByText(`This will be a message to ${ATLAS}.`)).toBeVisible();
   await page.getByRole("textbox", { name: /Send something to Alpha/ }).fill(ALPHA_MESSAGE);
   await page.getByRole("button", { name: "Send", exact: true }).click();
