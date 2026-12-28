@@ -1,7 +1,7 @@
 // The Account page's GitHub card (Spanwire/web #94; Spanwire ADRs 0109 and 0120): an operator sees whether the App is set up and starts
-// making it; a person connects, chooses workspaces and repositories, and disconnects. Without the plugin it shows nothing. It stands on its
+// making it; a person connects, chooses workspaces and repositories, picks issues (GithubIssues, #95), and disconnects. Without the plugin it shows nothing. It stands on its
 // own, so it can move to another page. What it does is useGithub's.
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import type { Language } from "@/client/language";
 import { copyFor, type Copy } from "@/components/copy";
 import { fill } from "@/components/fill";
@@ -13,6 +13,7 @@ import { DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Confirm, Dialog } from "../sessions/SessionDialogs";
 import { failureText, type GithubPlaces, type GithubRead, type GithubSetup } from "./github";
+import { GithubIssues } from "./GithubIssues";
 import { useGithub, type Github } from "./useGithub";
 
 type Words = Copy["github"];
@@ -239,7 +240,7 @@ function Disconnect({ t, busy, onDisconnect }: { t: Words; busy: boolean; onDisc
 }
 
 /** The card for what was read. A person can't connect to an App an operator sees isn't made yet. */
-export function GithubView({ copy, github }: { copy: Copy; github: Github }) {
+export function GithubView({ copy, github, issues }: { copy: Copy; github: Github; issues?: ReactNode }) {
   const t = copy.github;
   const { read, busy } = github;
   if (!read) {
@@ -254,6 +255,7 @@ export function GithubView({ copy, github }: { copy: Copy; github: Github }) {
         <>
           <output className="text-data">{fill(t.connected, { n: read.places.length })}</output>
           <Choose t={t} copy={copy} read={read} github={github} />
+          {issues}
           <Disconnect t={t} busy={busy} onDisconnect={github.disconnect} />
         </>
       ) : (
@@ -267,5 +269,6 @@ export function GithubView({ copy, github }: { copy: Copy; github: Github }) {
 export function GithubCard({ lang }: { lang: Language }) {
   const copy = copyFor(lang);
   const github = useGithub(copy);
-  return <GithubView copy={copy} github={github} />;
+  const { read } = github;
+  return <GithubView copy={copy} github={github} issues={read?.connected && <GithubIssues lang={lang} read={read} />} />;
 }

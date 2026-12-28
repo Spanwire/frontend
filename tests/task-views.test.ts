@@ -31,10 +31,15 @@ const EN = copyFor("en");
 const AGENT = "mac-claude-1";
 const SESSION_LINK = 'href="/sessions/st1/s1"';
 const HOLDER = { name: AGENT, person: "marcel", station: { id: "st1", name: "Mac" }, session: "s1" };
+const REPO = "Spanwire/web";
+const KEY = `${REPO}#12`;
 /** A task's GitHub issue (#491): the hub gives its link, repository, number, title and who labelled it. */
 const ISSUE = {
+  plugin: null,
+  key: KEY,
+  place: REPO,
   url: "https://github.com/Spanwire/web/issues/12",
-  repository: "Spanwire/web",
+  repository: REPO,
   number: 12,
   title: "Tasks from labelled issues",
   labelled_by: "ana",
@@ -129,6 +134,21 @@ describe("a task from a GitHub issue", () => {
     expect(html).toContain('target="_blank"');
     expect(html).toContain('rel="noreferrer"');
     expect(html).toContain("opens the issue on GitHub in a new tab");
+  });
+
+  it("names a plugin's issue, which has no repository and number, by its key, and shows its title as plain text", () => {
+    const issue = { ...ISSUE, plugin: "github", key: "acme/app#7", repository: null, number: null, labelled_by: null, title: "<b>bold</b>" };
+    const whole = task({ issue }) as TaskWhole;
+    for (const html of [card(whole), renderToStaticMarkup(createElement(Facts, { task: whole, session: null, t: EN.tasks, when }))]) {
+      expect(html).toContain("acme/app#7");
+      expect(html).toContain("&lt;b&gt;bold&lt;/b&gt;");
+      expect(html).not.toContain("null");
+    }
+  });
+
+  it("names the issue of the hub from before plugins, which gives no key, by repository and number", () => {
+    const issue = { url: ISSUE.url, repository: REPO, number: 12, title: ISSUE.title, labelled_by: "ana" };
+    expect(card(task({ issue: issue as unknown as typeof ISSUE }))).toContain(KEY);
   });
 
   it("shows a task without an issue its text's first lines, and links nothing off the hub", () => {
