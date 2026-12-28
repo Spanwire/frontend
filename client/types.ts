@@ -21,6 +21,7 @@ import type {
   ReadMyAccountOk,
   ReadSessionOk,
   RemoveSessionOk,
+  SearchEverythingOk,
   SearchMessagesOk,
   WhoamiOk,
 } from "./hub-types";
@@ -90,6 +91,8 @@ export type Reachable = Of<Chat["directory"]>;
 export type Party = { agent: string; person: string };
 /** A message a search found. */
 export type Found = Of<SearchMessagesOk["messages"]>;
+/** One thing the hub's one search finds: a message, a task or a journal entry (Spanwire ADR 0121). */
+export type Insight = Of<SearchEverythingOk["items"]>;
 
 /** A workspace's wire graph and message log. */
 export type WorkspaceGrid = LiveWorkspaceWorkspace;

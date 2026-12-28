@@ -28,6 +28,8 @@ export function task(more: Partial<Task> = {}): Task {
     stalled_at: null,
     finished_by: null,
     issue: null,
+    origin: null,
+    pull_requests: null,
     ...more,
   };
 }
