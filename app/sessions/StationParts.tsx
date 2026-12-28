@@ -15,7 +15,7 @@ import type { Closing, Say } from "./SessionDialogs";
 import { StationWake } from "./StationWake";
 import { StatusBadge, UpdateBadge } from "./StationUpdates";
 import { UpdateNotice } from "./UpdateNotice";
-import { CARD, LINKED, speedsOf, stationDetail, usageOf } from "./session-text";
+import { agentsLine, CARD, LINKED, speedsOf, stationDetail, usageOf } from "./session-text";
 import type { JoinedStation } from "./joined-stations";
 
 /** What the stations section takes: the stations, the time, the words and what its menus open. */
@@ -98,6 +98,20 @@ export function SpeedBadges({ s, now, t }: { s: StationView; now: number; t: Ses
   );
 }
 
+/** A station's agents in one line under its details, with a label for screen readers; nothing when it reports none. */
+export function AgentsLine({ s, t }: { s: StationView; t: SessionsCopy }) {
+  const text = agentsLine(s, t);
+  if (!text) {
+    return null;
+  }
+  return (
+    <small data-testid="station-agents" className="block min-w-0 break-words text-label text-muted-foreground">
+      <span className="sr-only">{t.agentsLabel} </span>
+      {text}
+    </small>
+  );
+}
+
 /** Start session on a station: its page, with the start form open. */
 export function StartLink({ s, t }: { s: StationView; t: SessionsCopy }) {
   return (
@@ -161,6 +175,7 @@ function StationCard({ s, now, t, onReissue, onRevoke, onSettings, onRefresh, on
       <span className="grid min-w-0 flex-1 gap-0.5">
         <CardTitle s={s} now={now} t={t} />
         <small className="truncate tabular-nums text-label text-muted-foreground">{stationDetail(s, now, t)}</small>
+        <AgentsLine s={s} t={t} />
       </span>
       {s.online && s.boundary === "connected" && !single && <StartLink s={s} t={t} />}
       <StationWake s={s} t={t} now={now} full={single} />
