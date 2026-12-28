@@ -1,4 +1,5 @@
 // What several end-to-end tests start from: a person signed in, with a workspace, an agent in it, and a message they wrote to that agent.
+import AxeBuilder from "@axe-core/playwright";
 import { expect, type Locator, type Page } from "@playwright/test";
 import { FakeStation, fixture } from "../tests/fake-station";
 
@@ -61,6 +62,36 @@ export async function seedMessage(page: Page, { email, workspace, agent, text }:
   await makeAgent(page, workspace, agent);
   await writeAsYourself(page, agent, text);
 }
+
+/** Posts `data` to `path` from the page itself, by its cookie (the x-spanwire-page header, ADR 0070); throws on anything but a 2xx. */
+async function postAsPage(page: Page, path: string, data: object) {
+  await page.evaluate(
+    async ([path, body]) => {
+      const r = await fetch(path, { method: "POST", headers: { "content-type": "application/json", "x-spanwire-page": "1" }, body });
+      if (!r.ok) {
+        throw new Error(`${path}: ${r.status} ${await r.text()}`);
+      }
+    },
+    [path, JSON.stringify(data)] as const,
+  );
+}
+
+/** Signs `email` in with the workspace and the agent, and seeds all three kinds Insights searches: a message to the agent, a task and a journal entry, each holding `word`. */
+export async function seedInsights(page: Page, { email, workspace, agent, word }: { email: string; workspace: string; agent: string; word: string }) {
+  await seedMessage(page, { email, workspace, agent, text: `the ${word} needs a second look` });
+  await postAsPage(page, "/api/v1/tasks", { workspace, text: `Give the ${word} another look` });
+  await postAsPage(page, "/api/v1/journal", { workspace, what: `Noted the ${word}`, why: `The ${word} came up again` });
+}
+
+/** No accessibility violations in the part of the page `selector` marks (the shell is checked by its own specs), each named with where it is. */
+export async function accessible(page: Page, selector = "main") {
+  const a11y = await new AxeBuilder({ page }).include(selector).analyze();
+  expect(a11y.violations.map(v => `${v.id}: ${v.nodes.map(n => n.target.join(" ")).join(", ")}`)).toEqual([]);
+}
+
+/** How far the widest element on the page reaches past the right edge of the window (0 or less: nothing sticks out). */
+export const overflow = (page: Page) =>
+  page.evaluate(() => Math.max(...[...document.querySelectorAll("body *")].map(e => e.getBoundingClientRect().right - window.innerWidth)));
 
 /** Adds a station named `name` on the Sessions page and returns its token from the install command. */
 export async function addStation(page: Page, name: string): Promise<string> {

@@ -1,10 +1,9 @@
 // The task board (#453, Spanwire ADR 0090 and 0091): someone who never opens a terminal writes what should be done; with no station taking
 // tasks the board says so in plain words and leads to the setting; turned on there, Spanwire starts the task on the station and the board
 // shows who has it and where; its page has the whole text and asks before cancelling it, saying that the agent stops.
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator, type Page } from "./fixtures";
 import { FakeStation, fixture } from "../tests/fake-station";
-import { signInWithWorkspace } from "./seed";
+import { accessible, signInWithWorkspace } from "./seed";
 
 const FIRST = "fix the broken link";
 const TEXT = `In the website repository, ${FIRST} on the pricing page.\nThen open a pull request.`;
@@ -21,12 +20,6 @@ async function connectStation(page: Page, baseURL: string): Promise<FakeStation>
   expect((await st.connect()).status).toBe(200);
   expect((await st.sendSnapshot(fixture("snapshot-driven.json"))).status).toBe(204);
   return st;
-}
-
-/** No accessibility violations in the page's main part as it is (the shell is checked by its own specs), each named with where it is. */
-async function accessible(page: Page) {
-  const a11y = await new AxeBuilder({ page }).include("main").analyze();
-  expect(a11y.violations.map(v => `${v.id}: ${v.nodes.map(n => n.target.join(" ")).join(", ")}`)).toEqual([]);
 }
 
 /** Writes the task in the one field and adds it; with no station taking tasks, it waits and says why. */
