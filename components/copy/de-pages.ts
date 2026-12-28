@@ -78,8 +78,21 @@ export const DE_AGENTS_PAGE: Copy["agentsPage"] = {
   cancel: "Abbrechen",
 };
 
-/** The German copy of the Workspaces page. */
+/** The German copy of the Workspaces page, the same words as EN_WORKSPACES_PAGE; the settings page's words (#120) as the task gives them. */
 export const DE_WORKSPACES_PAGE: Copy["workspacesPage"] = {
+  settings: "Einstellungen",
+  settingsIntro: "Was zum Workspace {name} gehört.",
+  partGeneral: "Allgemein",
+  partMembers: "Mitglieder",
+  partIntegrations: "Integrationen",
+  loading: "Wird geladen…",
+  agentsHere: "Agents in diesem Workspace",
+  allAgentsIn: "Alle deine Agents sind in diesem Workspace.",
+  addAgent: "Agent hinzufügen",
+  takeOut: "Herausnehmen",
+  alsoIn: "auch in {names}",
+  nothingConnected: "Noch lässt sich nichts verbinden.",
+  notHere: "Diesen Workspace gibt es nicht, oder du bist nicht darin.",
   colName: "Arbeitsbereich",
   colOrg: "Organisation",
   colRole: YOUR_ROLE,

@@ -1,4 +1,5 @@
-// The Workspaces page's inspector (WorkspacesView.tsx): the selected workspace, who is in it, sharing it, and deleting it by typing its name.
+// The Workspaces page's inspector (WorkspacesView.tsx): the selected workspace, who is in it, sharing it, deleting it by typing its name,
+// and the way to its Settings page (#120).
 import Link from "@/components/Link";
 import type { Workspace } from "@/client/types";
 import { ActionForm, type FormAction } from "@/components/ActionForm";
@@ -11,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { insightsHref } from "@/app/insights/filter";
+import { settingsHref } from "./workspace-settings";
 
 /** An agent in the workspace, with whose it is. */
 export type WorkspaceAgent = { id: string; name: string; person: string };
@@ -87,8 +89,8 @@ function People({ agents, members, t }: { agents: WorkspaceAgent[]; members: Wor
   );
 }
 
-/** Inviting someone to the workspace by address, as a member or an admin. */
-function InviteToWorkspace({ workspaceId, t, inviteSomeone }: { workspaceId: string; t: Copy; inviteSomeone: FormAction }) {
+/** Inviting someone to the workspace by address, as a member or an admin. Also on the workspace's Settings page (#120). */
+export function InviteToWorkspace({ workspaceId, t, inviteSomeone }: { workspaceId: string; t: Copy; inviteSomeone: FormAction }) {
   const p = t.workspacesPage;
   return (
     <ActionForm action={inviteSomeone} submit={p.invite} icon="send" failed={t.failed} className="grid gap-2">
@@ -109,8 +111,8 @@ function InviteToWorkspace({ workspaceId, t, inviteSomeone }: { workspaceId: str
   );
 }
 
-/** Deleting the workspace, asked twice and only once its name is typed. */
-function DeleteWorkspace({ workspaceId, t, removeWorkspace }: { workspaceId: string; t: Copy; removeWorkspace: FormAction }) {
+/** Deleting the workspace, asked twice and only once its name is typed. Also on the workspace's Settings page (#120). */
+export function DeleteWorkspace({ workspaceId, t, removeWorkspace }: { workspaceId: string; t: Copy; removeWorkspace: FormAction }) {
   const p = t.workspacesPage;
   return (
     <ActionForm
@@ -165,6 +167,12 @@ export function WorkspaceInspector({ w, t, shared, agents, members, forms, hasIn
         <Link href={`/?workspace=${w.id}`}>
           <Icon icon={ACTION_ICONS.to} />
           {t.workspacesPage.open}
+        </Link>
+      </Button>
+      <Button asChild variant="secondary">
+        <Link href={settingsHref(w.id)}>
+          <Icon icon={ACTION_ICONS.settings} />
+          {t.workspacesPage.settings}
         </Link>
       </Button>
       {hasInsights && (
