@@ -3,10 +3,11 @@
 import { call } from "@/client/hub";
 import type { ListPluginsOk, StartPluginConnectionBody } from "@/client/hub-types";
 import { ask, failureText, GITHUB, type GithubDone } from "@/components/github/github";
+import { readPlaces, type GithubPlaces } from "@/components/github/places";
 
 // The hub's types want at least one workspace; the card only asks with one ticked, and the hub checks it.
 
-export { GITHUB, failureText, type GithubDone };
+export { GITHUB, failureText, readPlaces, type GithubDone, type GithubPlaces };
 
 /** The plugin as an operator sees it: its state and whether the App is set up (null: it can't say). */
 export type GithubSetup = ListPluginsOk["plugins"][number];
@@ -19,8 +20,6 @@ export type GithubRead = {
   /** null: they couldn't be read. */
   choices: { id: string; name: string }[] | null;
 };
-/** The repositories the person and the App both reach and where to give the App more, or the hub's refusal. */
-export type GithubPlaces = { ok: true; places: string[]; installUrl: string | null } | { ok: false; status: number; error: string };
 
 /**
  * The card's read; null when this installation has no GitHub plugin (a hub from before plugins has no such operation). What can't be read
@@ -43,12 +42,6 @@ export async function readGithub(last: GithubRead | null = null): Promise<Github
     setup: plugins.ok ? (plugins.value.plugins.find(p => p.name === GITHUB) ?? null) : (last?.setup ?? null),
     choices: workspaces.ok ? workspaces.value.workspaces.map(({ id, name }) => ({ id, name })) : (last?.choices ?? null),
   };
-}
-
-/** The repositories to choose from; the plugin asks GitHub for them, which can take a while. */
-export async function readPlaces(): Promise<GithubPlaces> {
-  const r = await ask(call("listPluginPlaces", { params: { plugin: GITHUB } }));
-  return r.ok ? { ok: true, places: r.value.places.map(p => p.place), installUrl: r.value.installUrl } : { ok: false, status: r.status, error: r.error };
 }
 
 /** Starts making the App: the form this browser posts to GitHub. */

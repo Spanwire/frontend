@@ -6,7 +6,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { copyFor } from "@/components/copy";
 import type { GithubIssuesState } from "@/components/github/useGithubIssues";
 import type { WorkspaceGithubState } from "@/components/github/useWorkspaceGithub";
-import { readReachable, readWorkspace, saveFeeds, workspaceOfPath } from "@/components/github/workspace-github";
+import { readPlaces } from "@/components/github/places";
+import { readWorkspace, saveFeeds, workspaceOfPath } from "@/components/github/workspace-github";
 import { hub } from "./fake-hub";
 
 const SAY = vi.fn();
@@ -60,7 +61,7 @@ describe("what it reads", () => {
     vi.stubGlobal("fetch", async () => Promise.reject(new TypeError("offline")));
     const last = { connected: true, feeds: ["acme/web"] };
     expect(await readWorkspace("w1", last)).toBe(last);
-    expect(await readWorkspace("w1")).toBeNull();
+    expect(await readWorkspace("w1")).toBe("unreadable");
   });
 
   it("lists the repositories to choose from, or the hub's refusal", async () => {
@@ -68,8 +69,8 @@ describe("what it reads", () => {
       [200, { places: [{ place: "acme/app", host: "github.com", path: "acme/app" }], installUrl: "https://example.test/install" }],
       [409, { error: "again" }],
     );
-    expect(await readReachable()).toEqual({ ok: true, places: ["acme/app"], installUrl: "https://example.test/install" });
-    expect(await readReachable()).toEqual({ ok: false, status: 409, error: "again" });
+    expect(await readPlaces()).toEqual({ ok: true, places: ["acme/app"], installUrl: "https://example.test/install" });
+    expect(await readPlaces()).toEqual({ ok: false, status: 409, error: "again" });
   });
 });
 
@@ -83,6 +84,31 @@ describe("saving", () => {
 });
 
 describe("the hook", () => {
+  /** The hook as the part holds it. */
+  function mount(): WorkspaceGithubState {
+    let held: WorkspaceGithubState | undefined;
+    renderToStaticMarkup(
+      createElement(() => {
+        held = useWorkspaceGithub(copyFor("en"), "w1");
+        return null;
+      }),
+    );
+    return held!;
+  }
+
+  it("says it saved only when the hub took the repositories, and toasts the refusal otherwise", async () => {
+    const asked = hub([200, { connections: [] }], [200, { workspace: "w1", places: ["acme/app"] }], [200, { connections: [] }], [403, { error: "no" }]);
+    const state = mount();
+    await vi.waitFor(() => expect(asked).toHaveLength(1));
+    const saved = vi.fn();
+    state.save(["acme/app"], saved);
+    await vi.waitFor(() => expect(saved).toHaveBeenCalledTimes(1));
+    state.save([], saved);
+    await vi.waitFor(() => expect(SAY).toHaveBeenCalledTimes(2));
+    expect(saved).toHaveBeenCalledTimes(1);
+    expect(SAY).toHaveBeenLastCalledWith(false, expect.stringContaining("no"));
+  });
+
   it("reads the connection, then the repositories of a connected person", async () => {
     const asked = hub([200, { connections: [CONNECTION] }], [200, { workspace: "w1", places: [] }], [200, { places: [], installUrl: null }]);
     renderToStaticMarkup(
@@ -100,6 +126,7 @@ const ISSUES: GithubIssuesState = { offered: false, listing: null, picked: {}, b
 const STATE: WorkspaceGithubState = {
   read: { connected: true, feeds: ["acme/app"] },
   known: true,
+  unreadable: false,
   reachable: { ok: true, places: ["acme/app", "acme/web"], installUrl: null },
   busy: false,
   save: () => {},
@@ -113,9 +140,23 @@ function show(state: Partial<WorkspaceGithubState>, lang: "en" | "de" = "en") {
 }
 
 describe("what it shows", () => {
-  it("shows the fallback until it knows, and where there is no plugin", () => {
-    expect(show({ known: false })).toBe(FALLBACK);
+  it("shows the fallback where there is no plugin", () => {
     expect(show({ read: null })).toBe(FALLBACK);
+  });
+
+  it("says that it reads, not that nothing can be connected, until the first read is over", () => {
+    const html = show({ known: false, read: null });
+    expect(html).toContain("Reading the GitHub connection");
+    expect(html).not.toContain(FALLBACK);
+    expect(show({ known: false, read: null }, "de")).toContain("wird gelesen");
+  });
+
+  it("says that the first read failed, and offers to read again, instead of the fallback", () => {
+    const html = show({ read: null, unreadable: true });
+    expect(html).toContain("couldn&#x27;t be read");
+    expect(html).toContain("Try again");
+    expect(html).not.toContain(FALLBACK);
+    expect(show({ read: null, unreadable: true }, "de")).toContain("konnte nicht gelesen werden");
   });
 
   it("says that GitHub isn't connected, and links the Account page", () => {

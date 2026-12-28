@@ -3,10 +3,11 @@
 import { call } from "@/client/hub";
 import { ask, GITHUB, type GithubDone } from "./github";
 
+/** What a read found: the connection, none (no plugin here), or that it couldn't be read. */
+export type WorkspaceAnswer = WorkspaceRead | null | "unreadable";
+
 /** What the part shows: whether the person is connected, and the repositories that feed the workspace now. */
 export type WorkspaceRead = { connected: boolean; feeds: string[] };
-/** The repositories the person and the App both reach, or the hub's refusal. */
-export type Reachable = { ok: true; places: string[]; installUrl: string | null } | { ok: false; status: number; error: string };
 
 /** The workspace's id in an address like `/workspaces/<id>/settings`, or "" for any other. */
 export function workspaceOfPath(path: string): string {
@@ -16,12 +17,15 @@ export function workspaceOfPath(path: string): string {
 
 /**
  * The read; null when this installation has no GitHub plugin (a hub from before plugins has no such operation). What can't be read stays as
- * it was in `last`: a hub that doesn't answer for a moment neither takes the part away nor empties it.
+ * it was in `last`: a hub that doesn't answer for a moment neither takes the part away nor empties it; without a `last`, it is "unreadable".
  */
-export async function readWorkspace(workspace: string, last: WorkspaceRead | null = null): Promise<WorkspaceRead | null> {
+export async function readWorkspace(workspace: string, last: WorkspaceRead | null = null): Promise<WorkspaceAnswer> {
   const connections = await ask(call("listPluginConnections"));
   if (!connections.ok) {
-    return connections.status === 404 ? null : last;
+    if (connections.status === 404) {
+      return null;
+    }
+    return last ?? "unreadable";
   }
   const connection = connections.value.connections.find(c => c.plugin === GITHUB);
   if (!connection) {
@@ -35,12 +39,6 @@ export async function readWorkspace(workspace: string, last: WorkspaceRead | nul
     return { connected: true, feeds: fed.value.places };
   }
   return last ?? { connected: true, feeds: connection.feeds.find(f => f.workspace === workspace)?.places ?? [] };
-}
-
-/** The repositories to choose from; the plugin asks GitHub for them, which can take a while. */
-export async function readReachable(): Promise<Reachable> {
-  const r = await ask(call("listPluginPlaces", { params: { plugin: GITHUB } }));
-  return r.ok ? { ok: true, places: r.value.places.map(p => p.place), installUrl: r.value.installUrl } : { ok: false, status: r.status, error: r.error };
 }
 
 /** Saves which repositories feed the workspace; this replaces the earlier list. */

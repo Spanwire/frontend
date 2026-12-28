@@ -9,17 +9,16 @@ import { fill } from "@/components/fill";
 import { ACTION_ICONS, Icon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
-import { Checkbox } from "@/components/ui/checkbox";
 import { DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import Link from "@/components/Link";
+import { Repositories, Ticks } from "@/components/github/Ticks";
 import { Confirm, Dialog } from "../sessions/SessionDialogs";
 import { settingsHref } from "../workspaces/workspace-settings";
-import { failureText, type GithubPlaces, type GithubRead, type GithubSetup } from "./github";
+import { failureText, type GithubRead, type GithubSetup } from "./github";
 import { useGithub, type Github } from "./useGithub";
 
 type Words = Copy["github"];
-type Listed = Extract<GithubPlaces, { ok: true }>;
 
 /** Whether the App is set up, in words. */
 export function setupText(t: Words, { state, setUp }: GithubSetup): string {
@@ -61,42 +60,6 @@ function Operator({ t, setup, github }: { t: Words; setup: GithubSetup; github: 
         </form>
       )}
     </div>
-  );
-}
-
-/** One name with its box. */
-function Tick({ name, ticked, busy, onTick }: { name: string; ticked: boolean; busy: boolean; onTick: (on: boolean) => void }) {
-  return (
-    <label className="flex items-center gap-2 text-sm break-all">
-      <Checkbox checked={ticked} disabled={busy} onCheckedChange={on => onTick(on === true)} />
-      {name}
-    </label>
-  );
-}
-
-/** A list of names to tick. */
-function Ticks({
-  legend,
-  options,
-  chosen,
-  busy,
-  onChange,
-}: {
-  legend: string;
-  options: { id: string; name: string }[];
-  chosen: string[];
-  busy: boolean;
-  onChange: (chosen: string[]) => void;
-}) {
-  return (
-    <fieldset className="grid gap-2">
-      <legend className="mb-2 font-medium">{legend}</legend>
-      <div className="grid max-h-64 gap-2 overflow-y-auto p-1">
-        {options.map(({ id, name }) => (
-          <Tick key={id} name={name} ticked={chosen.includes(id)} busy={busy} onTick={on => onChange(on ? [...chosen, id] : chosen.filter(x => x !== id))} />
-        ))}
-      </div>
-    </fieldset>
   );
 }
 
@@ -173,24 +136,6 @@ function Unread({ t, copy, read, github, refusal }: ChooseProps & { refusal: { s
   );
 }
 
-/** The repositories to tick, and where to give the App more. */
-function Repositories({ t, places, chosen, busy, onChange }: { t: Words; places: Listed; chosen: string[]; busy: boolean; onChange: (r: string[]) => void }) {
-  return (
-    <>
-      {places.places.length === 0 ? (
-        <p className="text-data">{t.noRepositories}</p>
-      ) : (
-        <Ticks legend={t.repositories} options={places.places.map(p => ({ id: p, name: p }))} chosen={chosen} busy={busy} onChange={onChange} />
-      )}
-      {places.installUrl && (
-        <a className="justify-self-start text-sm underline" href={places.installUrl} target="_blank" rel="noreferrer">
-          {t.more}
-        </a>
-      )}
-    </>
-  );
-}
-
 /** Connected: the workspaces and repositories, saved together. A repository no longer reached drops out on saving. */
 function Choose(props: ChooseProps) {
   const { t, read, github } = props;
@@ -208,7 +153,7 @@ function Choose(props: ChooseProps) {
   return (
     <div className="grid gap-3">
       <Workspaces t={t} read={read} chosen={inWorkspaces} github={github} onChange={setWorkspaces} />
-      <Repositories t={t} places={places} chosen={picked} busy={busy} onChange={setRepositories} />
+      <Repositories t={t} legend={t.repositories} places={places} chosen={picked} busy={busy} onChange={setRepositories} />
       <Button className="justify-self-start" disabled={busy || inWorkspaces.length === 0} onClick={() => github.save(picked, inWorkspaces)}>
         {t.save}
       </Button>
@@ -219,6 +164,9 @@ function Choose(props: ChooseProps) {
 /** Where the repositories per workspace and the issues are: each covered workspace's Settings, under Integrations. */
 function PerWorkspace({ t, read }: { t: Words; read: GithubRead }) {
   const covered = (read.choices ?? []).filter(c => read.workspaces.includes(c.id));
+  if (covered.length === 0) {
+    return null;
+  }
   return (
     <div className="grid gap-1">
       <p className="text-sm">{t.perWorkspace}</p>

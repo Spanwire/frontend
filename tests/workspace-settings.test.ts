@@ -205,7 +205,9 @@ describe("the settings page", () => {
     expect(none).toContain(T.newAgent);
   });
 
-  it("says nothing can be connected yet", () => {
-    expect(page("integrations", read())).toContain(T.workspacesPage.nothingConnected);
+  it("holds GitHub for this workspace, which says that it reads first (the placeholder stands where there is no plugin)", () => {
+    const html = page("integrations", read());
+    expect(html).toContain(T.github.workspace.title);
+    expect(html).toContain(T.github.workspace.loading);
   });
 });

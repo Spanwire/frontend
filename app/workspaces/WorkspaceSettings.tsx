@@ -188,7 +188,7 @@ function Members({ id, w, read, t, forms }: { id: string; w: Workspace; read: Se
   );
 }
 
-/** The Integrations part: nothing can be connected yet. */
+/** The Integrations part: GitHub for this workspace; where the installation has no plugin, that nothing can be connected yet. */
 function Integrations({ t }: { t: Copy }) {
   const nothing = (
     <Card>
@@ -197,7 +197,8 @@ function Integrations({ t }: { t: Copy }) {
       </CardContent>
     </Card>
   );
-  return <WorkspaceGithub copy={t} workspace={workspaceOfPath(usePathname())} fallback={nothing} />;
+  const workspace = workspaceOfPath(usePathname());
+  return <WorkspaceGithub key={workspace} copy={t} workspace={workspace} fallback={nothing} />;
 }
 
 /** The way out when the workspace isn't there, or the person isn't in it. */

@@ -203,6 +203,11 @@ describe("the GitHub card of a connected person", () => {
     expect(html).not.toContain("Put on the board");
   });
 
+  it("has no such line when no covered workspace can be named", () => {
+    expect(show({ read: { ...connected, choices: null } })).not.toContain("Integrations");
+    expect(show({ read: { ...connected, workspaces: [] } })).not.toContain("Integrations");
+  });
+
   it("offers to try or connect again when the repositories can't be read", () => {
     const html = show({ read: connected, places: { ok: false, status: 409, error: "connect again on the page" } });
     expect(html).toContain("connect again on the page");
