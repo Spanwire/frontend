@@ -2,19 +2,18 @@
 // to the hub; in a browser there is no way to a door, and the page is not there.
 import { useState } from "react";
 import type { Language } from "@/client/language";
-import { localPlatform, useLocalStations, type LocalStation } from "@/client/local";
+import { useLocalStations, type LocalStation } from "@/client/local";
 import { notFound } from "@/client/navigation";
 import { copyFor } from "@/components/copy";
-import { fill } from "@/components/fill";
 import Link from "@/components/Link";
 import { ACTION_ICONS, Icon, NAV_ICONS } from "@/components/icons";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { AppShell } from "@/components/shell/Shell";
 import { useToast } from "@/components/shell/Toasts";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { MAX_TEXT } from "../messages/messages";
 import type { SessionsCopy } from "./copy";
+import { doorShutText, OnThisMacBadge } from "./DoorParts";
 import { Dialog, type Say } from "./SessionDialogs";
 import { joinStations, localKey, startsOverDoor } from "./joined-stations";
 import { LocalSessions } from "./LocalSessions";
@@ -56,11 +55,7 @@ function StartHere({ door, startable, t, say }: { door: LocalStation; startable:
 /** What the station's page shows for its sessions: a shut door's why and what to do, its sessions, or that there are none. */
 function SessionsHere({ door, t }: { door: LocalStation; t: SessionsCopy }) {
   if (door.door === "shut") {
-    return (
-      <p className="text-sm text-muted-foreground">
-        {fill(t.doorShutWhy, { error: door.error ?? "" })} {t.doorShutFix}
-      </p>
-    );
+    return <p className="text-sm text-muted-foreground">{doorShutText(door, t)}</p>;
   }
   if (!door.sessions.length) {
     return <p className="text-sm text-muted-foreground">{t.localSessionsNone}</p>;
@@ -107,11 +102,7 @@ export function LocalStationView({ lang, station }: { lang: Language; station: s
         <PageHeader
           title={door.name}
           icon={NAV_ICONS.stations}
-          extra={
-            <Badge variant="neutral" data-testid="on-this-mac">
-              {t.sessions.onThisMac[localPlatform() ?? "macos"]}
-            </Badge>
-          }
+          extra={<OnThisMacBadge t={t.sessions} />}
           actions={<StartHere door={door} startable={startable} t={t.sessions} say={say} />}
         />
         <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-5 px-5 py-4 max-nav:px-3">

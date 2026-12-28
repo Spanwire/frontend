@@ -6,6 +6,7 @@ import type { Copy } from "@/components/copy";
 import { fill } from "@/components/fill";
 import { HELD_ID, heldOf } from "@/app/sessions/local-approve";
 import { localHrefOf, needsYou, offHubSessions } from "@/app/sessions/local-take-over";
+import { doorOf } from "@/app/sessions/joined-stations";
 import { sessionHref } from "@/app/sessions/session-text";
 import type { Place } from "./nav";
 import type { SideGroups, SideItem } from "./SideLists";
@@ -75,13 +76,9 @@ function heldItem(agent: string, t: Copy): SideItem {
 /** A station of the hub as the side bar sees it: enough to join this machine's doors with their rows (#130). */
 type HubStation = { id: string; online: boolean; tokenPrefix?: string | null };
 
-/** The hub's id of this machine's station `name`, when the hub has a row for it: its token's prefix matches the door's. */
+/** The hub's id of this machine's station `name`, when the hub has a row for its door. */
 function hubIdOf(stations: HubStation[], doors: LocalStation[] | null, name: string): string | null {
-  const token = doors?.find(d => d.name === name)?.tokenPrefix;
-  if (!token) {
-    return null;
-  }
-  return stations.find(s => s.tokenPrefix === token)?.id ?? null;
+  return stations.find(s => doorOf(s, doors)?.name === name)?.id ?? null;
 }
 
 /**

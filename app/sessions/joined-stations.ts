@@ -7,10 +7,13 @@ import type { StationView } from "@/client/types";
 /** A station once: its row on the hub, its door on this machine, or both; keyed by the hub's id, or `local:<name>` for a door alone. */
 export type JoinedStation = { key: string; name: string; hub: StationView | null; door: LocalStation | null };
 
+/** The door on this machine of the hub's row `s`: the one with its token's prefix, never one by name. */
+export const doorOf = (s: { tokenPrefix?: string | null }, doors: LocalStation[] | null): LocalStation | null =>
+  doors?.find(d => !!d.tokenPrefix && d.tokenPrefix === s.tokenPrefix) ?? null;
+
 /** The hub's stations, each with its door here when it has one, then the doors the hub has no row for; the hub's order, then the doors'. */
 export function joinStations(hub: StationView[], doors: LocalStation[] | null): JoinedStation[] {
-  const byPrefix = new Map((doors ?? []).filter(d => d.tokenPrefix).map(d => [d.tokenPrefix as string, d]));
-  const joined = hub.map(s => ({ key: s.id, name: s.name, hub: s, door: byPrefix.get(s.tokenPrefix) ?? null }));
+  const joined = hub.map(s => ({ key: s.id, name: s.name, hub: s, door: doorOf(s, doors) }));
   const used = new Set(joined.map(j => j.door).filter(d => d !== null));
   const alone = (doors ?? []).filter(d => !used.has(d)).map(d => ({ key: localKey(d.name), name: d.name, hub: null, door: d }));
   return [...joined, ...alone];
