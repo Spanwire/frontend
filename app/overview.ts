@@ -1,13 +1,15 @@
 // The overview's hook (ADR 0048, #316): the workspace in ?workspace= or the person's first, as the Grid shows it, with the person's own
 // agents, the members and the stations online, and what the inspector's forms do. The grid starts from the workspace stream's first view;
 // the Grid follows the stream from there.
-import { useSearchParams } from "@/client/navigation";
+import { useRouter, useSearchParams } from "@/client/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { call, once, pick } from "@/client/hub";
 import type { MyAgent, Workspace, WorkspaceGrid, WorkspaceMember } from "@/client/types";
 import type { Copy } from "@/components/copy";
 import { fill } from "@/components/fill";
 import { field, hubAction } from "@/components/hub-action";
+import { readRememberedChoice } from "@/components/shell/chosen-workspace";
+import { readWorkspaces } from "@/components/shell/person-workspaces";
 import type { InspectorActions, OwnAgent } from "@/components/grid/Inspector";
 
 /** How many minutes back the key figures count activity (backend ACTIVITY_MINUTES). */
@@ -82,12 +84,41 @@ export function overviewActions(t: Copy, after: () => void): InspectorActions {
   };
 }
 
+/** Where `/` without `?workspace=` goes for the remembered choice: its workspace while still a member, `/workspaces` for all, else the first as today. */
+export function rememberedRedirect(remembered: string | null, workspaces: Workspace[] | null): string | null {
+  if (!remembered || !workspaces) {
+    return null;
+  }
+  if (remembered === "all") {
+    return "/workspaces";
+  }
+  return workspaces.some(w => w.id === remembered) ? `/?workspace=${encodeURIComponent(remembered)}` : null;
+}
+
 /** The overview's state from the hub, for the workspace the address names. */
 export function useOverview(t: Copy): Overview & { actions: InspectorActions } {
   const asked = useSearchParams().get("workspace");
+  const router = useRouter();
   const [read, setRead] = useState<Overview>({ state: "reading" });
   const [round, setRound] = useState(0);
   const again = useCallback(() => setRound(n => n + 1), []);
+  useEffect(() => {
+    let live = true;
+    const remembered = asked === null ? readRememberedChoice() : null;
+    if (remembered) {
+      void readWorkspaces().then(ws => {
+        if (live) {
+          const to = rememberedRedirect(remembered, ws);
+          if (to) {
+            router.replace(to);
+          }
+        }
+      });
+    }
+    return () => {
+      live = false;
+    };
+  }, [asked, router]);
   useEffect(() => {
     let live = true;
     void readOverview(asked, t).then(r => live && setRead(r));

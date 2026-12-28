@@ -20,7 +20,7 @@ test("the side bar: New, Search, the places, the sessions by state with Stopped 
   await expect(side.getByRole("button", { name: "New", exact: true })).toBeVisible();
   await expect(side.getByRole("search")).toBeVisible();
   const nav = side.getByRole("navigation", { name: "Navigation" });
-  for (const place of ["Stations", "Agents", "Workspaces"]) {
+  for (const place of ["Stations", "Agents", "Overview"]) {
     await expect(nav.getByRole("link", { name: place, exact: true })).toBeVisible();
   }
   // The session that waits on the person heads the list, tagged; the working one is next; the stopped one is folded away.
@@ -40,8 +40,8 @@ test("the side bar marks where one is: the place, or the session whose page is o
   await connectDrivenStation(page, baseURL!, "devbox");
   const nav = sideBar(page).getByRole("navigation", { name: "Navigation" });
   const where: [string, string][] = [
-    ["/", "Workspaces"],
-    ["/workspaces", "Workspaces"],
+    ["/", "Overview"],
+    ["/workspaces", "Overview"],
     ["/sessions", "Stations"],
     ["/agents", "Agents"],
   ];

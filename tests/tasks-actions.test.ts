@@ -3,7 +3,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cancelTask, eventText, handBack, historyOf, postTask, readTask, saveTaskSetting } from "@/app/tasks/actions";
 import { ASK_AGAIN_MS, askUntilKnown, forgetTasks, hasTasks } from "@/components/shell/has-tasks";
-import { readWorkspaces } from "@/app/tasks/tasks";
+import { readWorkspaces } from "@/components/shell/person-workspaces";
 import { copyFor } from "@/components/copy";
 import { hub } from "./fake-hub";
 

@@ -15,7 +15,7 @@ import { openRowLink } from "@/components/shell/LinkedRow";
 import { AppShell } from "@/components/shell/Shell";
 import { NothingSelected } from "@/components/shell/TableBits";
 import { Button } from "@/components/ui/button";
-import { useWorkspaces } from "@/app/tasks/tasks";
+import { useWorkspaces } from "@/components/shell/person-workspaces";
 import { InsightInspector } from "./InsightInspector";
 import { InsightsFilters } from "./InsightsFilters";
 import { StateBadge } from "./StateBadge";

@@ -2,10 +2,11 @@
 // tasks live from /api/live/tasks, the person's stations and sessions live from /api/live/sessions (a holder's "needs you" is read there,
 // never from the task), and adding a task. A hub without tasks makes the page say so, and nothing else breaks.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { call, follow, type StreamState } from "@/client/hub";
+import { follow, type StreamState } from "@/client/hub";
 import { useSearchParams } from "@/client/navigation";
 import type { SessionsList, StationView, TaskBoard, Workspace } from "@/client/types";
-import { askUntilKnown, useTasksKnown } from "@/components/shell/has-tasks";
+import { useTasksKnown } from "@/components/shell/has-tasks";
+import { useWorkspaces } from "@/components/shell/person-workspaces";
 import { postTask } from "./actions";
 
 /** The stations a task may name: the person's own that send their sessions to Spanwire, by name. */
@@ -28,16 +29,6 @@ export function taskAgents(stations: StationView[]): { id: string; name: string 
 
 /** The workspace the board shows: the one the address names while the person is in it, else their first. */
 export const shownWorkspace = (workspaces: Workspace[], asked: string | null): Workspace | undefined => workspaces.find(w => w.id === asked) ?? workspaces[0];
-
-/** The person's workspaces, or null when the hub didn't answer them. */
-export const readWorkspaces = (): Promise<Workspace[] | null> => call("listWorkspaces").then(r => (r.ok ? r.value.workspaces : null));
-
-/** The person's workspaces: undefined while asked, null while the hub doesn't answer them (asked again every 10 seconds). */
-export function useWorkspaces() {
-  const [workspaces, setWorkspaces] = useState<Workspace[] | null | undefined>(undefined);
-  useEffect(() => askUntilKnown(readWorkspaces, setWorkspaces), []);
-  return workspaces;
-}
 
 /** How long the board's stream may be down before the page says so, as the Stations page does. */
 export const LOST_AFTER_MS = 20_000;
