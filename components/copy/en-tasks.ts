@@ -1,4 +1,4 @@
-// The English copy of the task board (#453, Spanwire ADR 0090): the board with its three groups, the new task's field, a task's page, why
+// The English copy of the task board (#453, Spanwire ADR 0090): the board with its three groups, the send box (#124), a task's page, why
 // an open task waits, what happened to a task (its workspace activity, category "tasks") and a station's setting for tasks.
 
 /** Why a station is busy, as words with {name}; the same words say an agent's room for another task (#490). */
@@ -20,11 +20,17 @@ export const EN_TASKS = {
   noWorkspace: "Tasks belong to a workspace, and you have none yet.",
   makeWorkspace: "Make one in Workspaces",
   lost: "The live connection dropped: the board may be out of date. It reconnects by itself; if it doesn't within a minute, reload the page.",
-  newLabel: "What should be done?",
-  newPlaceholder: "For example: In the website repository, fix the broken link on the pricing page and open a pull request.",
-  newHint: "Write it as you would ask a colleague: where, what, and what done looks like.",
-  post: "Add task",
-  posting: "Adding…",
+  sendLabel: "Send something to {name}…",
+  sendLabelNone: "Send something…",
+  sendPlaceholder: "For example: In the website repository, fix the broken link on the pricing page and open a pull request.",
+  sendTo: "To",
+  sendAny: "Any free agent",
+  sendWillBeTask: "This will be a task.",
+  sendWillBeMessage: "This will be a message to {name}.",
+  send: "Send",
+  sending: "Sending…",
+  sentMessage: "Message sent.",
+  sendGone: "That agent isn't listed any more. Pick another one, or send a task instead.",
   posted: "Task added.",
   options: "Options",
   workspace: "Workspace",

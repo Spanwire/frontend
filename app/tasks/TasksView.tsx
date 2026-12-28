@@ -7,7 +7,7 @@ import { NAV_ICONS } from "@/components/icons";
 import { Page } from "@/components/shell/AppShell";
 import { AppShell } from "@/components/shell/Shell";
 import { GROUPS, grouped, type Group, type TasksCopy } from "./board";
-import { NewTask } from "./NewTask";
+import { SendBox } from "./SendBox";
 import { finishFor } from "./actions";
 import { mayFinish, useWho, type Who } from "./who";
 import { TaskCard } from "./TaskCard";
@@ -103,24 +103,27 @@ export function NoBoard({ s, t }: { s: Pick<ReturnType<typeof useTasks>, "availa
   return null;
 }
 
-/** One board's view: adding a task, a lost connection, and the three groups; the Tasks page and the workspace's page show it, and only the
- * board of every workspace names each card's workspace and asks the form for the workspace (WEB #123). */
+/** One board's view: the send box, a lost connection, and the three groups; the Tasks page and the workspace's page show it, and only the
+ * board of every workspace names each card's workspace and asks the box for the workspace (WEB #123). */
 export function WorkspaceBoard({
   s,
   disabled,
   t,
   nameWorkspace,
+  workspace,
   workspaces,
 }: {
   s: WorkspaceTasks;
   disabled: boolean;
   t: TasksCopy;
   nameWorkspace?: boolean;
+  /** The workspace the box sends into, where the board is fixed to one; absent on the board of every workspace, which asks instead. */
+  workspace?: { id: string; name: string };
   workspaces?: { id: string; name: string }[];
 }) {
   return (
     <>
-      <NewTask t={t} add={s.add} stations={s.stations} agents={s.agents} workspaces={workspaces} disabled={disabled} />
+      <SendBox t={t} post={s.add} stations={s.stations} agents={s.agents} workspace={workspace} workspaces={workspaces} disabled={disabled} />
       {s.lost && (
         <p role="alert" className="rounded-2xl border border-border bg-card p-4 text-sm">
           {t.lost}
@@ -143,15 +146,25 @@ function TasksBody({ t }: { t: TasksCopy }) {
     return none;
   }
   // WEB #123: no second workspace choice here — the board follows the chosen workspace (the side bar's menu, or the address), and with no
-  // choice it shows every workspace, each card naming its own and "Add task" asking for the workspace first.
+  // choice it shows every workspace, each card naming its own and the send box asking for the workspace first.
   const all = s.workspace === null;
-  return <WorkspaceBoard s={s} disabled={false} t={t} nameWorkspace={all} workspaces={all ? (s.workspaces ?? []) : undefined} />;
+  return (
+    <WorkspaceBoard
+      s={s}
+      disabled={false}
+      t={t}
+      nameWorkspace={all}
+      workspace={all ? undefined : (s.workspace ?? undefined)}
+      workspaces={all ? (s.workspaces ?? []) : undefined}
+    />
+  );
 }
 
 /**
  * The task board (#453, Spanwire ADR 0090): say what should be done, and see each task wait, be worked on and finish, live. Made for
- * someone who never opens a terminal (Spanwire's values): one field first, the rest folded away. What it shows is useTasks' (WEB #123):
- * the board of the chosen workspace, or of every workspace with no choice — each card then names its workspace, and the form asks for it.
+ * someone who never opens a terminal (Spanwire's values): the send box first (#124), the rest folded away. What it shows is useTasks'
+ * (WEB #123): the board of the chosen workspace, or of every workspace with no choice — each card then names its workspace, and the box
+ * asks for it.
  */
 export function TasksView({ lang }: { lang: Language }) {
   const t = copyFor(lang).tasks;

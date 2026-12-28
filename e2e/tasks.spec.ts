@@ -28,10 +28,11 @@ async function addTask(page: Page) {
   await expect(page.getByRole("heading", { name: "Tasks" })).toBeVisible();
   // One field first; which station and which agent are folded away.
   await expect(page.getByLabel("Station", { exact: true })).toBeHidden();
-  // With one workspace there is nothing to choose (WEB #123): the form does not ask for it.
+  // With one workspace there is nothing to choose (WEB #123): the box does not ask for it, and names it (#124).
   await expect(page.getByLabel("Workspace", { exact: true })).toHaveCount(0);
-  await page.getByRole("textbox", { name: "What should be done?" }).fill(TEXT);
-  await page.getByRole("button", { name: "Add task" }).click();
+  await expect(page.getByText("This will be a task.")).toBeVisible();
+  await page.getByRole("textbox", { name: /Send something to Home/ }).fill(TEXT);
+  await page.getByRole("button", { name: "Send", exact: true }).click();
   const card = page.getByTestId("group-waiting").getByTestId("task").filter({ hasText: FIRST });
   await expect(card).toContainText("None of your stations takes tasks yet.");
   await accessible(page);
@@ -74,7 +75,7 @@ async function onItsWorkspacePage(page: Page) {
   await page.getByRole("tab", { name: "Tasks" }).click();
   const tasks = page.getByTestId("workspace-tasks");
   await expect(tasks.getByTestId("group-finished").getByTestId("task").filter({ hasText: FIRST })).toContainText("Cancelled");
-  await expect(tasks.getByRole("textbox", { name: "What should be done?" })).toBeVisible();
+  await expect(tasks.getByRole("textbox", { name: /Send something to Home/ })).toBeVisible();
   await expect(tasks.getByRole("link", { name: "All workspaces on the Tasks page" })).toHaveAttribute("href", /\/tasks\?workspace=/);
   await accessible(page);
 }

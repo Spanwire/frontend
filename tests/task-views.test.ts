@@ -1,7 +1,8 @@
 // What the task pages draw (#453): a card's "Needs you" leads to the holder's session in one click and says so to a screen reader; an open
 // task says why it waits and links to the setting; a task from a GitHub issue shows its issue's title and links the issue (#491); a station's
 // setting for tasks offers its three choices, off by default, and lists its agents' room for another task (#490); the side bar shows Tasks
-// only where the hub has them; the notifications about tasks are sentences in either language.
+// only where the hub has them; the notifications about tasks are sentences in either language; the send box says which of the two it will
+// be and asks for the workspace first on the board of every workspace (#124).
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
@@ -26,7 +27,7 @@ const { TasksPart } = await import("@/app/sessions/TasksPart");
 const { Sidebar } = await import("@/components/shell/Sidebar");
 const { Stalled, cancelAsk, handBackAsk, Facts } = await import("@/app/tasks/TaskView");
 const { NoBoard } = await import("@/app/tasks/TasksView");
-const { NewTask } = await import("@/app/tasks/NewTask");
+const { SendBox } = await import("@/app/tasks/SendBox");
 
 const EN = copyFor("en");
 const AGENT = "mac-claude-1";
@@ -132,34 +133,47 @@ describe("a card on the board of every workspace (WEB #123)", () => {
   });
 });
 
-describe("adding a task on the board of every workspace (WEB #123)", () => {
-  const choose = "Choose a workspace";
-  const form = (workspaces?: { id: string; name: string }[]) =>
+describe("the send box on the board of every workspace (#124)", () => {
+  const box = (over: { workspace?: { id: string; name: string }; workspaces?: { id: string; name: string }[] } = {}) =>
     renderToStaticMarkup(
-      createElement(NewTask, {
+      createElement(SendBox, {
         t: EN.tasks,
-        add: async () => ({ ok: true as const, value: undefined }),
+        post: async () => ({ ok: true as const, value: undefined }),
         stations: [],
         agents: [],
-        workspaces,
         disabled: false,
+        ...over,
       }),
     );
 
-  it("asks which workspace the task goes to, first and required, naming each", () => {
-    const html = form([
-      { id: "w1", name: "Home" },
-      { id: "w2", name: "Shop" },
-    ]);
-    expect(html).toContain(choose);
+  it("asks which workspace the send goes to, first and required, naming each", () => {
+    const html = box({
+      workspaces: [
+        { id: "w1", name: "Home" },
+        { id: "w2", name: "Shop" },
+      ],
+    });
+    expect(html).toContain("Choose a workspace");
     expect(html).toContain(">Home<");
     expect(html).toContain(">Shop<");
     expect(html.match(/<select[^>]*>/g)?.some(x => x.includes("required"))).toBe(true);
+    expect(html).toContain("Send something…");
   });
 
-  it("asks nothing on a workspace's own board, where the workspace is fixed", () => {
-    expect(form()).not.toContain(choose);
-    expect(form([])).not.toContain(choose);
+  it("asks nothing on a workspace's own board, where the workspace is fixed and named", () => {
+    const html = box({ workspace: { id: "w1", name: "Home" } });
+    expect(html).not.toContain("Choose a workspace");
+    expect(html).toContain("Send something to Home…");
+  });
+
+  it('says which of the two it will be, announced, with "To" and the task\'s options folded away', () => {
+    const html = box({ workspace: { id: "w1", name: "Home" } });
+    expect(html).toContain("To");
+    expect(html).toContain("Any free agent");
+    expect(html).toContain('aria-live="polite"');
+    expect(html).toContain("This will be a task.");
+    expect(html).toContain("Options");
+    expect(html).toContain(">Send<");
   });
 });
 

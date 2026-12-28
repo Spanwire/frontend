@@ -1,5 +1,6 @@
 // A workspace's tasks on its own page (#459): the workspace's header offers a Tasks view only where the hub has tasks, and that view is the
-// board of the Tasks page fixed to the workspace (no picker), with "Add task" and a link to the Tasks page for every workspace.
+// board of the Tasks page fixed to the workspace (no picker), with the send box naming it (#124) and a link to the Tasks page for every
+// workspace.
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
@@ -45,12 +46,13 @@ describe("the workspace's views", () => {
 });
 
 describe("a workspace's tasks", () => {
-  const view = (lang: "en" | "de") => renderToStaticMarkup(createElement(WorkspaceTasks, { workspace: "w 1", t: (lang === "en" ? EN : DE).tasks }));
+  const view = (lang: "en" | "de") =>
+    renderToStaticMarkup(createElement(WorkspaceTasks, { workspace: { id: "w 1", name: "Home" }, t: (lang === "en" ? EN : DE).tasks }));
 
-  it("are the board for that workspace: one field and Add task, without a workspace to pick (WEB #123)", () => {
+  it("are the board for that workspace: the send box naming it, without a workspace to pick (WEB #123, #124)", () => {
     const html = view("en");
-    expect(html).toContain("What should be done?");
-    expect(html).toContain("Add task");
+    expect(html).toContain("Send something to Home…");
+    expect(html).toContain(">Send<");
     expect(html).not.toContain('id="tasks-workspace"');
     expect(html).not.toContain("Choose a workspace");
     expect(html).toContain(EN.tasks.connecting);
