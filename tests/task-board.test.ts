@@ -3,9 +3,9 @@
 // task names its poster. An agent's room for another task (#490) is one line of the station's setting, and a waiting task with the hub's own
 // words shows them.
 import { describe, expect, it } from "vitest";
-import type { CodingAgent, SessionView, StationView, TaskWaiting } from "@/client/types";
+import type { CodingAgent, SessionView, StationView, TaskWaiting, Workspace } from "@/client/types";
 import { firstLines, grouped, holderLook, holderSession, posterName, roomLine, sessionHref, sinceOf, waitingLinks, waitingText } from "@/app/tasks/board";
-import { taskStations } from "@/app/tasks/tasks";
+import { followId, shownWorkspace, taskStations } from "@/app/tasks/tasks";
 import { copyFor } from "@/components/copy";
 import { EIGHT, task } from "./task-fixture";
 
@@ -173,6 +173,26 @@ describe("the stations a task may name", () => {
   it("offers the person's connected stations by name, not those that only show presence", () => {
     const st = (name: string, boundary: StationView["boundary"]) => ({ id: name, name, boundary }) as StationView;
     expect(taskStations([st("Mac", "connected"), st("Laptop", "presence"), st("Box", "connected")]).map(s => s.name)).toEqual(["Box", "Mac"]);
+  });
+});
+
+describe("the workspace the board shows (WEB #123)", () => {
+  const ws = (id: string, name: string): Workspace => ({ id, name, orgId: "o1", org: "Home", restricted: false, role: "admin", agents: 1, unread: 0 });
+
+  it("shows the workspace the address names while the person is in it", () => {
+    expect(shownWorkspace([ws("w1", "Home"), ws("w2", "Shop")], "w2")).toMatchObject({ id: "w2", name: "Shop" });
+  });
+
+  it("shows the board of every workspace when the address names none or one the person is not in", () => {
+    expect(shownWorkspace([ws("w1", "Home")], null)).toBeNull();
+    expect(shownWorkspace([ws("w1", "Home")], "gone")).toBeNull();
+    expect(shownWorkspace([], null)).toBeNull();
+  });
+
+  it("follows the shown workspace's id, null for every workspace, and nothing while the workspaces are still being asked for", () => {
+    expect(followId(ws("w1", "Home"))).toBe("w1");
+    expect(followId(null)).toBeNull();
+    expect(followId(undefined)).toBeUndefined();
   });
 });
 

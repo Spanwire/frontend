@@ -28,6 +28,7 @@ export const DE_TASKS: typeof EN_TASKS = {
   posted: "Aufgabe hinzugefügt.",
   options: "Optionen",
   workspace: "Arbeitsbereich",
+  chooseWorkspace: "Arbeitsbereich wählen",
   station: "Station",
   anyStation: "Jede, die passt",
   agent: "Agent",

@@ -1,5 +1,6 @@
 // Adding a task (#453): one field, "What should be done?", and its button; which station and which agent are folded away under Options,
-// each "any that fits" until chosen. Ctrl+Enter or ⌘+Enter adds it too.
+// each "any that fits" until chosen. Ctrl+Enter or ⌘+Enter adds it too. On the board of every workspace (WEB #123) the form also asks, first
+// and required, which workspace the task goes to.
 import { useId, useState, type FormEvent, type KeyboardEvent } from "react";
 import { StationOptions } from "@/app/sessions/StationOptions";
 import type { StationView } from "@/client/types";
@@ -11,11 +12,12 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Textarea } from "@/components/ui/textarea";
 import type { Done } from "../sessions/run-as";
 import type { TasksCopy } from "./board";
+import type { TaskInput } from "./tasks";
 
 /** The longest text a task takes (the hub's limit). */
 export const MAX_TASK = 20_000;
 
-type Add = (input: { text: string; station: string; agent: string }) => Promise<Done<unknown>>;
+type Add = (input: TaskInput) => Promise<Done<unknown>>;
 
 type ChoiceProps = {
   id: string;
@@ -39,23 +41,33 @@ function Choice({ id, label, any, value, set, options }: ChoiceProps) {
   );
 }
 
-type Props = { t: TasksCopy; add: Add; stations: StationView[]; agents: { id: string; name: string }[]; disabled: boolean };
+type Props = {
+  t: TasksCopy;
+  add: Add;
+  stations: StationView[];
+  agents: { id: string; name: string }[];
+  /** The person's workspaces, only on the board of every workspace (WEB #123): given, the form asks for the workspace first and required. */
+  workspaces?: { id: string; name: string }[];
+  disabled: boolean;
+};
 
-/** The form's state: the text and the choices, and adding it, which empties the text and says so. */
-function useNewTask(add: Add, t: TasksCopy) {
+/** The form's state: the text, the workspace and the choices, and adding it, which empties the text and says so. `asked` is whether the
+ * workspace must be chosen before anything is posted (WEB #123). */
+function useNewTask(add: Add, t: TasksCopy, asked: boolean) {
   const say = useToast();
   const [text, setText] = useState("");
+  const [workspace, setWorkspace] = useState("");
   const [station, setStation] = useState("");
   const [agent, setAgent] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   async function submit(e?: FormEvent) {
     e?.preventDefault();
-    if (!text.trim() || pending) {
+    if (!text.trim() || pending || (asked && !workspace)) {
       return;
     }
     setPending(true);
-    const r = await add({ text: text.trim(), station, agent });
+    const r = await add({ text: text.trim(), station, agent, workspace: workspace || undefined });
     setPending(false);
     setError(r.ok ? null : r.error);
     if (r.ok) {
@@ -63,10 +75,27 @@ function useNewTask(add: Add, t: TasksCopy) {
       say(true, t.posted);
     }
   }
-  return { text, setText, station, setStation, agent, setAgent, pending, error, submit };
+  return { text, setText, workspace, setWorkspace, station, setStation, agent, setAgent, pending, error, submit };
 }
 
 type Form = ReturnType<typeof useNewTask>;
+
+/** Which workspace the task goes to, asked first and required on the board of every workspace (WEB #123). */
+function WorkspaceChoice({ id, f, t, workspaces }: { id: string; f: Form; t: TasksCopy; workspaces: { id: string; name: string }[] }) {
+  return (
+    <div className="grid gap-1.5">
+      <Label htmlFor={`${id}-workspace`}>{t.workspace}</Label>
+      <NativeSelect id={`${id}-workspace`} required value={f.workspace} onChange={e => f.setWorkspace(e.target.value)}>
+        <NativeSelectOption value="">{t.chooseWorkspace}</NativeSelectOption>
+        {workspaces.map(w => (
+          <NativeSelectOption key={w.id} value={w.id}>
+            {w.name}
+          </NativeSelectOption>
+        ))}
+      </NativeSelect>
+    </div>
+  );
+}
 
 /** The folded choices: which station and which agent, each "any" until chosen. */
 function Options({ id, f, t, stations, agents }: { id: string; f: Form; t: TasksCopy; stations: StationView[]; agents: { id: string; name: string }[] }) {
@@ -127,19 +156,21 @@ function TextField({ id, f, t }: { id: string; f: Form; t: TasksCopy }) {
   );
 }
 
-/** The new task's form. */
-export function NewTask({ t, add, stations, agents, disabled }: Props) {
+/** The new task's form; on the board of every workspace it asks for the workspace first (WEB #123), and posts nothing without it. */
+export function NewTask({ t, add, stations, agents, workspaces, disabled }: Props) {
   const id = useId();
-  const f = useNewTask(add, t);
+  const asked = (workspaces?.length ?? 0) > 0;
+  const f = useNewTask(add, t, asked);
   return (
     <form onSubmit={f.submit} className="grid gap-3 rounded-2xl border border-border bg-card p-4" aria-labelledby={`${id}-label`}>
       <Label id={`${id}-label`} htmlFor={`${id}-text`} className="text-[0.9375rem] font-semibold">
         {t.newLabel}
       </Label>
       <TextField id={id} f={f} t={t} />
+      {asked && workspaces ? <WorkspaceChoice id={id} f={f} t={t} workspaces={workspaces} /> : null}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <Options id={id} f={f} t={t} stations={stations} agents={agents} />
-        <Button type="submit" disabled={disabled || f.pending || !f.text.trim()}>
+        <Button type="submit" disabled={disabled || f.pending || !f.text.trim() || (asked && !f.workspace)}>
           {f.pending ? t.posting : t.post}
         </Button>
       </div>

@@ -13,7 +13,6 @@ export const DE_INSIGHTS: typeof EN_INSIGHTS = {
   allKinds: "Alles",
   kindChips: { message: "Nachrichten", task: "Aufgaben", entry: "Journal" },
   workspace: "Workspace",
-  allWorkspaces: "Alle Workspaces",
   span: "Zeitraum",
   anyTime: "Jederzeit",
   lastNight: "Letzte Nacht",

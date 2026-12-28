@@ -26,6 +26,7 @@ const { TasksPart } = await import("@/app/sessions/TasksPart");
 const { Sidebar } = await import("@/components/shell/Sidebar");
 const { Stalled, cancelAsk, handBackAsk, Facts } = await import("@/app/tasks/TaskView");
 const { NoBoard } = await import("@/app/tasks/TasksView");
+const { NewTask } = await import("@/app/tasks/NewTask");
 
 const EN = copyFor("en");
 const AGENT = "mac-claude-1";
@@ -113,6 +114,52 @@ describe("a task on the board", () => {
     expect(html).toContain(">Failed<");
     expect(html).toContain("by mac-claude-1");
     expect(html).not.toContain("has it");
+  });
+});
+
+describe("a card on the board of every workspace (WEB #123)", () => {
+  const named = (t: ReturnType<typeof task>) =>
+    renderToStaticMarkup(createElement(TaskCard, { task: t, sessions: [], t: EN.tasks, when, nameWorkspace: true }));
+
+  it("names the task's workspace beside who has it", () => {
+    const html = named(task({ state: "claimed", holder: HOLDER }));
+    expect(html).toContain(">Home<");
+    expect(html.indexOf("Home")).toBeLessThan(html.indexOf("on Mac"));
+  });
+
+  it("stays silent about the workspace on a workspace's own board", () => {
+    expect(card(task())).not.toContain(">Home<");
+  });
+});
+
+describe("adding a task on the board of every workspace (WEB #123)", () => {
+  const CHOOSE = "Choose a workspace";
+  const form = (workspaces?: { id: string; name: string }[]) =>
+    renderToStaticMarkup(
+      createElement(NewTask, {
+        t: EN.tasks,
+        add: async () => ({ ok: true as const, value: undefined }),
+        stations: [],
+        agents: [],
+        workspaces,
+        disabled: false,
+      }),
+    );
+
+  it("asks which workspace the task goes to, first and required, naming each", () => {
+    const html = form([
+      { id: "w1", name: "Home" },
+      { id: "w2", name: "Shop" },
+    ]);
+    expect(html).toContain(CHOOSE);
+    expect(html).toContain(">Home<");
+    expect(html).toContain(">Shop<");
+    expect(html.match(/<select[^>]*>/g)?.some(x => x.includes("required"))).toBe(true);
+  });
+
+  it("asks nothing on a workspace's own board, where the workspace is fixed", () => {
+    expect(form()).not.toContain(CHOOSE);
+    expect(form([])).not.toContain(CHOOSE);
   });
 });
 

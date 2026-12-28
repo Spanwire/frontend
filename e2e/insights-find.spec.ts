@@ -1,6 +1,7 @@
 // The Insights search (#104): one search finds the message, the task and the journal entry that hold the word, each once, and the kind
-// filter keeps through a reload; the workspace filter narrows the search and All workspaces widens it back; a task's details open its page
-// and a message's the conversation; somebody else finds nothing; and the list, the open details and the nothing-found state are accessible.
+// filter keeps through a reload; the workspace in the address (WEB #123: chosen in the side bar's menu, the page has no choice of its
+// own) narrows the search and leaving it widens it back; a task's details open its page and a message's the conversation; somebody else
+// finds nothing; and the list, the open details and the nothing-found state are accessible.
 import { expect, test, type Page } from "./fixtures";
 import { accessible, seedInsights, signInWithWorkspace } from "./seed";
 
@@ -38,15 +39,23 @@ test("one search finds the message, the task and the journal entry each once, an
   await expect(rows(page)).toHaveCount(3);
 });
 
-test("the workspace filter narrows the search to one workspace, and All workspaces widens it back", async ({ page }) => {
+test("the workspace in the address narrows the search to one workspace, chosen in the side bar's menu (WEB #123)", async ({ page }) => {
   await seedInsights(page, { email: "opal@example.com", workspace: "Atelier", agent: "quill", word: "lantern" });
   await seedInsights(page, { email: "opal@example.com", workspace: "Foundry", agent: "brass", word: "lantern" });
   await search(page, "lantern");
   await expect(rows(page)).toHaveCount(6);
-  await page.getByLabel("Workspace", { exact: true }).selectOption({ label: "Atelier" });
+  // The page has no workspace choice of its own; the side bar's menu is the one, and it writes ?workspace= in the address.
+  await page.getByRole("button", { name: /^Workspace: / }).click();
+  await page.getByRole("menuitemradio", { name: "Foundry" }).click();
+  await expect(page).toHaveURL(/\/insights\?workspace=/);
   await expect(rows(page)).toHaveCount(3);
-  await expect(rows(page).filter({ hasText: "Atelier" })).toHaveCount(3);
-  await page.getByLabel("Workspace", { exact: true }).selectOption({ label: "All workspaces" });
+  await expect(rows(page).filter({ hasText: "Foundry" })).toHaveCount(3);
+  // A ?workspace= address still narrows the search, and without it the search widens back to every workspace.
+  const workspace = new URL(page.url()).searchParams.get("workspace")!;
+  await page.goto(`/insights?q=lantern&workspace=${encodeURIComponent(workspace)}`);
+  await expect(rows(page)).toHaveCount(3);
+  await expect(rows(page).filter({ hasText: "Foundry" })).toHaveCount(3);
+  await page.goto("/insights?q=lantern");
   await expect(rows(page)).toHaveCount(6);
 });
 

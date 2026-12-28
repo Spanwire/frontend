@@ -15,7 +15,6 @@ import { openRowLink } from "@/components/shell/LinkedRow";
 import { AppShell } from "@/components/shell/Shell";
 import { NothingSelected } from "@/components/shell/TableBits";
 import { Button } from "@/components/ui/button";
-import { useWorkspaces } from "@/components/shell/person-workspaces";
 import { InsightInspector } from "./InsightInspector";
 import { InsightsFilters } from "./InsightsFilters";
 import { StateBadge } from "./StateBadge";
@@ -113,7 +112,6 @@ function InsightsBody({ t }: { t: Copy }) {
   const filter = useMemo(() => filterOf(params), [filterKey]);
   const id = params.get("id");
   const s = useInsights(filter);
-  const workspaces = useWorkspaces();
   const display = useDisplaySettings();
   const timeZone = display?.timeZone ?? "UTC";
   const lang = display?.lang ?? "en";
@@ -168,7 +166,7 @@ function InsightsBody({ t }: { t: Copy }) {
       closeLabel={t.grid.close}
     >
       <div className="grid min-w-0 gap-5">
-        <InsightsFilters filter={filter} t={t.insights} workspaces={workspaces} />
+        <InsightsFilters filter={filter} t={t.insights} />
         <InsightsContent s={s} bits={bits} timeZone={timeZone} lang={lang} groups={groups} showMoreRef={showMoreRef} />
         <output aria-live="polite" className="sr-only">
           {heardText(t.insights, s.shown, s.lastAdded)}

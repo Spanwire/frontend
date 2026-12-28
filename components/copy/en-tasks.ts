@@ -28,6 +28,7 @@ export const EN_TASKS = {
   posted: "Task added.",
   options: "Options",
   workspace: "Workspace",
+  chooseWorkspace: "Choose a workspace",
   station: "Station",
   anyStation: "Any that fits",
   agent: "Agent",
