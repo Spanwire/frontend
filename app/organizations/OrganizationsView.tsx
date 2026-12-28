@@ -9,14 +9,13 @@ import { Workbench } from "@/components/shell/AppShell";
 import { AppShell } from "@/components/shell/Shell";
 import { LinkedRow } from "@/components/shell/LinkedRow";
 import { NothingSelected, RowLink } from "@/components/shell/TableBits";
+import { INSPECTOR_LABEL } from "@/components/shell/side";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useOrganizations } from "./organizations";
-
-const LABEL = "tabular-nums text-label font-medium tracking-[0.04em] text-faint";
 
 /** A role in words. */
 function roleName(role: string, t: Copy): string {
@@ -184,7 +183,7 @@ function OrgInspector({ o, members, t, invite }: { o: Org; members: OrgMember[];
         </div>
       </div>
       <div className="grid gap-1 text-sm">
-        <span className={LABEL}>{p.members}</span>
+        <span className={INSPECTOR_LABEL}>{p.members}</span>
         <ul className="grid gap-1">
           {members.map(m => (
             <li key={m.personId} className="tabular-nums text-data">

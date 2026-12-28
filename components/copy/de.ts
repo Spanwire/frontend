@@ -8,6 +8,7 @@ import { DE_PAIR } from "./de-pair";
 import { DE_SESSION } from "./de-session";
 import { DE_SESSIONS } from "./de-sessions";
 import { DE_SET_UP_KEYS } from "./de-set-up-keys";
+import { DE_INSIGHTS } from "./de-insights";
 import { DE_TASKS } from "./de-tasks";
 
 /** The web app's German strings, typed against the English ones so none is missing. */
@@ -80,6 +81,7 @@ export const DE: Copy = {
     organizations: "Organisationen",
     notifications: "Benachrichtigungen",
     tasks: "Aufgaben",
+    insights: "Einblicke",
     main: "Hauptmenü",
   },
   shell: {
@@ -151,6 +153,7 @@ export const DE: Copy = {
   sessions: DE_SESSIONS,
   session: DE_SESSION,
   notifications: DE_NOTIFICATIONS,
+  insights: DE_INSIGHTS,
   tasks: DE_TASKS,
   pair: DE_PAIR,
   setUpKeys: DE_SET_UP_KEYS,

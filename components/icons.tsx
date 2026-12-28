@@ -64,6 +64,8 @@ import {
   Trash2,
   UserRound,
   X,
+  ChartColumn,
+  NotebookPen,
   type LucideIcon,
   type LucideProps,
   Settings2,
@@ -84,6 +86,7 @@ export const NAV_ICONS = {
   organizations: Building2,
   notifications: Bell,
   tasks: ListTodo,
+  insights: ChartColumn,
 } satisfies Record<string, LucideIcon>;
 
 /** What a person does. */
@@ -135,6 +138,9 @@ export const ACTION_ICONS = {
   notifyOff: BellOff,
   undo: Undo2,
 } satisfies Record<string, LucideIcon>;
+
+/** What an Insights row is: a message, a task or a journal entry. */
+export const INSIGHT_ICONS = { message: MessageCircle, task: ListTodo, entry: NotebookPen } satisfies Record<string, LucideIcon>;
 
 /** What a row in the side bar is: a session on a station, or a chat with an agent. */
 export const ITEM_ICONS = { session: SquareTerminal, chat: MessageCircle } satisfies Record<string, LucideIcon>;

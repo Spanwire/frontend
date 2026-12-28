@@ -27,15 +27,24 @@ export type WorkspaceViewProps = {
   idleMinutes: number;
   /** The workspace's tasks as a view of its own (#459): its name and what it shows; absent where the hub has no tasks. */
   tasks?: { label: string; view: ReactNode };
+  /** The workspace's Insights as a view of its own (#103): its name and what it shows; absent where the hub has no Insights. */
+  insights?: { label: string; view: ReactNode };
 };
 
 /** One workspace as the Grid shows it, live. */
 export function WorkspaceView(props: WorkspaceViewProps) {
   const { initial, t, members } = props;
   const v = useWorkspace(initial);
-  const header = { id: v.grid.workspace.id, name: v.grid.workspace.name, onRain: v.toggleRain, onDetails: () => v.setDrawer(true), tasks: props.tasks?.label };
+  const header = {
+    id: v.grid.workspace.id,
+    name: v.grid.workspace.name,
+    onRain: v.toggleRain,
+    onDetails: () => v.setDrawer(true),
+    tasks: props.tasks?.label,
+    insights: props.insights?.label,
+  };
   return (
-    <div className="grid h-full min-h-0 wide:grid-cols-[minmax(0,1fr)_320px]">
+    <div className="grid h-full min-h-0 grid-cols-[minmax(0,1fr)] wide:grid-cols-[minmax(0,1fr)_320px]">
       <Tabs defaultValue="graph" className="h-full min-h-0 gap-0">
         <main className="flex h-full min-h-0 flex-col overflow-auto bg-card pb-(--safe-bottom)">
           <ViewHeader {...header} rain={v.reduce ? null : v.rain} t={t} />
@@ -52,6 +61,7 @@ export function WorkspaceView(props: WorkspaceViewProps) {
             <MembersTable members={members} t={t} />
           </OtherTab>
           {props.tasks && <OtherTab value="tasks">{props.tasks.view}</OtherTab>}
+          {props.insights && <OtherTab value="insights">{props.insights.view}</OtherTab>}
         </main>
       </Tabs>
       <InspectorColumn v={v} {...props} />

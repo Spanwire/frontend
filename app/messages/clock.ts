@@ -2,12 +2,10 @@
 // every browser writes as the server does; times of day come from next-app-kit's stamp ("clock"), which takes care of the browsers' ways.
 import type { Stamp } from "next-app-kit/display";
 import type { Copy } from "@/components/copy";
+import { dateKey, longDay } from "@/components/dates";
 
 /** The reader's language and time zone. */
 export type Clock = { lang: string; timeZone: string; now: string };
-
-/** The calendar day of an instant in the reader's time zone, as 2026-12-10. */
-const dateKey = (at: string | Date, timeZone: string) => new Intl.DateTimeFormat("en-CA", { timeZone }).format(new Date(at));
 
 /** A day heading: Today, Yesterday, or the date. */
 export function dayOf(at: string, clock: Clock, t: Copy["chat"]): string {
@@ -20,7 +18,7 @@ export function dayOf(at: string, clock: Clock, t: Copy["chat"]): string {
   if (day === yesterday) {
     return t.yesterday;
   }
-  return new Intl.DateTimeFormat(clock.lang, { day: "numeric", month: "long", year: "numeric", timeZone: clock.timeZone }).format(new Date(at));
+  return longDay(at, clock.lang, clock.timeZone);
 }
 
 /** A conversation's last time in the list: the time today (`time`, the kit's clock), the date before. */

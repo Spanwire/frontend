@@ -6,6 +6,7 @@ import { useLocalStations } from "@/client/local";
 import type { Conversation, Me, SessionsList } from "@/client/types";
 import type { Copy } from "@/components/copy";
 import { useBell, type Bell } from "./bell";
+import { useHasInsights } from "./has-insights";
 import { useHasTasks } from "./has-tasks";
 import type { Place } from "./nav";
 import { searchEverything, type Found } from "./search";
@@ -23,6 +24,8 @@ export type Shell = {
   search: (q: string) => Promise<Found>;
   /** Whether the hub has tasks (#453), so the side bar shows Tasks. */
   tasks: boolean;
+  /** Whether the hub has Insights, so the side bar shows Insights. */
+  insights: boolean;
 };
 
 /** The sessions and chats the side bar lists: read once per page, and again after a change made here. */
@@ -64,5 +67,6 @@ export function useShell(t: Copy, place: Place): Shell {
   const search = useCallback((q: string) => searchEverything(q, you?.handle ?? "", listed.sessions), [you, listed]);
   const doors = useLocalStations();
   const tasks = useHasTasks();
-  return { tasks, you, lists: sideLists(listed.sessions, chats, listed.stations, t, doors), here: hereOf(place), bell, search };
+  const insights = useHasInsights();
+  return { tasks, insights, you, lists: sideLists(listed.sessions, chats, listed.stations, t, doors), here: hereOf(place), bell, search };
 }

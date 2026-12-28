@@ -5,7 +5,7 @@ import { TableRow } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 
 /** Clicks the row's link unless the click was on something of its own (a link, a button, a field). */
-function openRowLink(e: MouseEvent<HTMLTableRowElement>) {
+export function openRowLink(e: MouseEvent<HTMLElement>) {
   if ((e.target as HTMLElement).closest("a, button, input, select, textarea, label")) {
     return;
   }

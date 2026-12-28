@@ -3875,7 +3875,7 @@ export type PostTaskBody = {
    */
   os?: "linux" | "macos" | "windows";
   /**
-   * The one station the task must run on, by name or id from list_stations; only a person names one. Left out: any that fits.
+   * The one station the task must run on: a person names one they direct, by name or id from list_stations; an agent names one its person lets it start sessions on (a refusal lists them). Left out: any that fits.
    */
   station?: string;
   /**
@@ -4592,7 +4592,7 @@ export type SetAgentGrantsBody = {
    */
   start?: boolean;
   /**
-   * The stations (names or ids) the agent may start sessions on; null: every station its owner directs, also ones added later. Left out, they stay as they are. A revoked station leaves the list, and when none is left the agent may start nowhere. Tasks the agent posts are not under this: they start where a station takes tasks.
+   * The stations (names or ids) the agent may start sessions on; null: every station its owner directs, also ones added later. Left out, they stay as they are. A revoked station leaves the list, and when none is left the agent may start nowhere. Tasks the agent posts start only there too.
    */
   startStations?: [string, ...string[]] | null;
   /**

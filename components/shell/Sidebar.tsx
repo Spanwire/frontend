@@ -21,19 +21,31 @@ import type { SideLists } from "./side-lists";
 /** Where the person is, so the side bar marks it: the page's place and address. */
 export type SideHere = { nav?: NavKey; href?: string };
 
-/** The places that list what the person has: Tasks (#453, only where the hub has them), Stations, Agents and Workspaces, each a calm page. */
-const PLACES: { key: "tasks" | "stations" | "agents" | "workspaces"; href: string; also: NavKey[] }[] = [
+/** The places that list what the person has: Insights and Tasks (only where the hub has them), Stations, Agents and Workspaces, each a calm page. */
+const PLACES: { key: "insights" | "tasks" | "stations" | "agents" | "workspaces"; href: string; also: NavKey[] }[] = [
+  { key: "insights", href: "/insights", also: [] },
   { key: "tasks", href: "/tasks", also: [] },
   { key: "stations", href: "/sessions", also: [] },
   { key: "agents", href: "/agents", also: [] },
   { key: "workspaces", href: "/workspaces", also: ["overview"] },
 ];
 
+/** Whether a place shows: Insights and Tasks only where the hub has them, the rest always. */
+function placeShown(p: (typeof PLACES)[number], tasks: boolean, insights: boolean): boolean {
+  if (p.key === "tasks") {
+    return tasks;
+  }
+  if (p.key === "insights") {
+    return insights;
+  }
+  return true;
+}
+
 /** The places, as rows with their icons; the one the page belongs to is marked. */
-function Places({ t, here, tasks }: { t: Copy; here: SideHere; tasks: boolean }) {
+function Places({ t, here, tasks, insights }: { t: Copy; here: SideHere; tasks: boolean; insights: boolean }) {
   return (
     <ul className={SIDE_LIST}>
-      {PLACES.filter(p => tasks || p.key !== "tasks").map(p => {
+      {PLACES.filter(p => placeShown(p, tasks, insights)).map(p => {
         const current = !here.href && !!here.nav && (here.nav === p.key || p.also.includes(here.nav));
         return (
           <li key={p.key}>
@@ -115,6 +127,8 @@ type SidebarProps = {
   search: (q: string) => Promise<Found>;
   /** Whether the hub has tasks, so Tasks is one of the places. */
   tasks?: boolean;
+  /** Whether the hub has Insights, so Insights is one of the places. */
+  insights?: boolean;
 };
 
 /**
@@ -122,7 +136,7 @@ type SidebarProps = {
  * (Stations, Agents, Workspaces); what they pinned, their sessions by state and their chats; their account at the
  * bottom (`foot`). A desktop shows it beside the page, a phone in a drawer. Its colour fills the edges it stands at, its rows keep the safe areas free.
  */
-export function Sidebar({ t, here, lists, top, foot, search, tasks = false }: SidebarProps) {
+export function Sidebar({ t, here, lists, top, foot, search, tasks = false, insights = false }: SidebarProps) {
   const s = t.shell;
   return (
     <div className="flex h-full min-h-0 flex-col bg-sidebar pt-(--safe-top) pl-(--safe-left) text-sidebar-foreground">
@@ -148,7 +162,7 @@ export function Sidebar({ t, here, lists, top, foot, search, tasks = false }: Si
         words={resultWords(t)}
       >
         <nav aria-label={s.navigation} className="min-h-0 flex-1 overflow-y-auto pb-3">
-          <Places t={t} here={here} tasks={tasks} />
+          <Places t={t} here={here} tasks={tasks} insights={insights} />
           <Lists groups={lists.groups} here={here.href} words={recentWords(t)} />
         </nav>
       </SearchField>

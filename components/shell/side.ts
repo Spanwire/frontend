@@ -15,3 +15,6 @@ export const SIDE_SECTION = "px-4.5 pt-4 pb-1 text-[13px] text-muted-foreground 
 
 /** The inspector as a sheet from the right: room for its close button on top, and the phone's clock, home indicator and rounded edge kept clear (#56). */
 export const INSPECTOR_SHEET = "overflow-auto pt-[calc(3rem+var(--safe-top))] pr-[calc(1rem+var(--safe-right))] pb-[calc(1rem+var(--safe-bottom))] pl-4";
+
+/** The small label above a fact in an inspector. */
+export const INSPECTOR_LABEL = "tabular-nums text-label font-medium tracking-[0.04em] text-faint";

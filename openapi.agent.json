@@ -1799,7 +1799,7 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 100,
-                    "description": "The one station the task must run on, by name or id from list_stations; only a person names one. Left out: any that fits."
+                    "description": "The one station the task must run on: a person names one they direct, by name or id from list_stations; an agent names one its person lets it start sessions on (a refusal lists them). Left out: any that fits."
                   },
                   "from_message": {
                     "type": "string",
