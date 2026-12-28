@@ -37,6 +37,23 @@ export const EN_GITHUB = {
   disconnectText: "Waiting tasks from your issues are cancelled and your GitHub sign-in is deleted. A running task goes on without GitHub.",
   keep: "Stay connected",
   disconnected: "GitHub is disconnected.",
+  issues: {
+    title: "Put an issue on the board",
+    visibility: "The people of the chosen workspace see the issue's title and text.",
+    repository: "Repository",
+    chooseRepository: "Choose a repository",
+    workspace: "Workspace",
+    reading: "Reading the open issues from GitHub…",
+    none: "There is no open issue here.",
+    by: "by {name}",
+    opens: "opens the issue on GitHub in a new tab",
+    add: "Put on the board",
+    addIssue: "Put {issue} on the board",
+    added: "It is on the board.",
+    alreadyBy: "{name} put it on the board already.",
+    already: "It is on the board already.",
+    openTask: "Open the task",
+  },
   returned: {
     setup: {
       done: "The GitHub App is set up.",

@@ -16,7 +16,7 @@ import { DialogTitle } from "@/components/ui/dialog";
 import { Confirm, Dialog } from "../sessions/SessionDialogs";
 import type { Done } from "../sessions/run-as";
 import { eventText } from "./actions";
-import { holderLook, holderSession, posterName, type HolderSession, type TasksCopy } from "./board";
+import { holderLook, holderSession, issueName, posterName, type HolderSession, type TasksCopy } from "./board";
 import { HolderState, Waiting } from "./TaskCard";
 import { FinishButtons, type Finish } from "./FinishTask";
 import { useTask } from "./task";
@@ -73,7 +73,7 @@ function IssueFact({ task, t }: { task: TaskWhole; t: TasksCopy }) {
   return (
     <Fact name={t.issue}>
       <a href={task.issue.url} target="_blank" rel="noreferrer" className="inline-flex items-baseline gap-1 text-primary underline underline-offset-2">
-        {`${task.issue.repository}#${task.issue.number}: ${task.issue.title}`}
+        {`${issueName(task.issue)}: ${task.issue.title}`}
         <Icon icon={ACTION_ICONS.external} />
         <span className="sr-only">{` (${t.issueOpens})`}</span>
       </a>

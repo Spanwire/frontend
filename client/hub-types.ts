@@ -3737,11 +3737,29 @@ export type ListTasksOk = {
     finished_at: string | null;
     stalled_at: string | null;
     issue: {
+      /**
+       * The plugin it came through; null for one of a GitHub repository entry
+       */
+      plugin: string | null;
       url: string;
-      repository: string;
-      number: number;
+      /**
+       * Names it at its tracker (for GitHub, owner/repository#number); tasks with the same plugin and key are one issue's
+       */
+      key: string;
+      /**
+       * Where it lives there (for GitHub, the repository)
+       */
+      place: string;
+      /**
+       * Its author's words
+       */
       title: string;
-      labelled_by: string;
+      /**
+       * Only for a GitHub repository entry's, as are number and labelled_by; use place and key
+       */
+      repository: string | null;
+      number: number | null;
+      labelled_by: string | null;
     } | null;
     origin: {
       task: {
@@ -3847,11 +3865,29 @@ export type PostTaskOk = {
   finished_at: string | null;
   stalled_at: string | null;
   issue: {
+    /**
+     * The plugin it came through; null for one of a GitHub repository entry
+     */
+    plugin: string | null;
     url: string;
-    repository: string;
-    number: number;
+    /**
+     * Names it at its tracker (for GitHub, owner/repository#number); tasks with the same plugin and key are one issue's
+     */
+    key: string;
+    /**
+     * Where it lives there (for GitHub, the repository)
+     */
+    place: string;
+    /**
+     * Its author's words
+     */
     title: string;
-    labelled_by: string;
+    /**
+     * Only for a GitHub repository entry's, as are number and labelled_by; use place and key
+     */
+    repository: string | null;
+    number: number | null;
+    labelled_by: string | null;
   } | null;
   origin: {
     task: {
@@ -3964,11 +4000,29 @@ export type GetTaskOk = {
   finished_at: string | null;
   stalled_at: string | null;
   issue: {
+    /**
+     * The plugin it came through; null for one of a GitHub repository entry
+     */
+    plugin: string | null;
     url: string;
-    repository: string;
-    number: number;
+    /**
+     * Names it at its tracker (for GitHub, owner/repository#number); tasks with the same plugin and key are one issue's
+     */
+    key: string;
+    /**
+     * Where it lives there (for GitHub, the repository)
+     */
+    place: string;
+    /**
+     * Its author's words
+     */
     title: string;
-    labelled_by: string;
+    /**
+     * Only for a GitHub repository entry's, as are number and labelled_by; use place and key
+     */
+    repository: string | null;
+    number: number | null;
+    labelled_by: string | null;
   } | null;
   origin: {
     task: {
@@ -4046,11 +4100,29 @@ export type ClaimTaskOk = {
   finished_at: string | null;
   stalled_at: string | null;
   issue: {
+    /**
+     * The plugin it came through; null for one of a GitHub repository entry
+     */
+    plugin: string | null;
     url: string;
-    repository: string;
-    number: number;
+    /**
+     * Names it at its tracker (for GitHub, owner/repository#number); tasks with the same plugin and key are one issue's
+     */
+    key: string;
+    /**
+     * Where it lives there (for GitHub, the repository)
+     */
+    place: string;
+    /**
+     * Its author's words
+     */
     title: string;
-    labelled_by: string;
+    /**
+     * Only for a GitHub repository entry's, as are number and labelled_by; use place and key
+     */
+    repository: string | null;
+    number: number | null;
+    labelled_by: string | null;
   } | null;
   origin: {
     task: {
@@ -4128,11 +4200,29 @@ export type CompleteTaskOk = {
   finished_at: string | null;
   stalled_at: string | null;
   issue: {
+    /**
+     * The plugin it came through; null for one of a GitHub repository entry
+     */
+    plugin: string | null;
     url: string;
-    repository: string;
-    number: number;
+    /**
+     * Names it at its tracker (for GitHub, owner/repository#number); tasks with the same plugin and key are one issue's
+     */
+    key: string;
+    /**
+     * Where it lives there (for GitHub, the repository)
+     */
+    place: string;
+    /**
+     * Its author's words
+     */
     title: string;
-    labelled_by: string;
+    /**
+     * Only for a GitHub repository entry's, as are number and labelled_by; use place and key
+     */
+    repository: string | null;
+    number: number | null;
+    labelled_by: string | null;
   } | null;
   origin: {
     task: {
@@ -4228,11 +4318,29 @@ export type FailTaskOk = {
   finished_at: string | null;
   stalled_at: string | null;
   issue: {
+    /**
+     * The plugin it came through; null for one of a GitHub repository entry
+     */
+    plugin: string | null;
     url: string;
-    repository: string;
-    number: number;
+    /**
+     * Names it at its tracker (for GitHub, owner/repository#number); tasks with the same plugin and key are one issue's
+     */
+    key: string;
+    /**
+     * Where it lives there (for GitHub, the repository)
+     */
+    place: string;
+    /**
+     * Its author's words
+     */
     title: string;
-    labelled_by: string;
+    /**
+     * Only for a GitHub repository entry's, as are number and labelled_by; use place and key
+     */
+    repository: string | null;
+    number: number | null;
+    labelled_by: string | null;
   } | null;
   origin: {
     task: {
@@ -4321,11 +4429,29 @@ export type ReleaseTaskOk = {
   finished_at: string | null;
   stalled_at: string | null;
   issue: {
+    /**
+     * The plugin it came through; null for one of a GitHub repository entry
+     */
+    plugin: string | null;
     url: string;
-    repository: string;
-    number: number;
+    /**
+     * Names it at its tracker (for GitHub, owner/repository#number); tasks with the same plugin and key are one issue's
+     */
+    key: string;
+    /**
+     * Where it lives there (for GitHub, the repository)
+     */
+    place: string;
+    /**
+     * Its author's words
+     */
     title: string;
-    labelled_by: string;
+    /**
+     * Only for a GitHub repository entry's, as are number and labelled_by; use place and key
+     */
+    repository: string | null;
+    number: number | null;
+    labelled_by: string | null;
   } | null;
   origin: {
     task: {
@@ -4410,11 +4536,29 @@ export type CancelTaskOk = {
   finished_at: string | null;
   stalled_at: string | null;
   issue: {
+    /**
+     * The plugin it came through; null for one of a GitHub repository entry
+     */
+    plugin: string | null;
     url: string;
-    repository: string;
-    number: number;
+    /**
+     * Names it at its tracker (for GitHub, owner/repository#number); tasks with the same plugin and key are one issue's
+     */
+    key: string;
+    /**
+     * Where it lives there (for GitHub, the repository)
+     */
+    place: string;
+    /**
+     * Its author's words
+     */
     title: string;
-    labelled_by: string;
+    /**
+     * Only for a GitHub repository entry's, as are number and labelled_by; use place and key
+     */
+    repository: string | null;
+    number: number | null;
+    labelled_by: string | null;
   } | null;
   origin: {
     task: {
@@ -4492,11 +4636,29 @@ export type FinishTaskOk = {
   finished_at: string | null;
   stalled_at: string | null;
   issue: {
+    /**
+     * The plugin it came through; null for one of a GitHub repository entry
+     */
+    plugin: string | null;
     url: string;
-    repository: string;
-    number: number;
+    /**
+     * Names it at its tracker (for GitHub, owner/repository#number); tasks with the same plugin and key are one issue's
+     */
+    key: string;
+    /**
+     * Where it lives there (for GitHub, the repository)
+     */
+    place: string;
+    /**
+     * Its author's words
+     */
     title: string;
-    labelled_by: string;
+    /**
+     * Only for a GitHub repository entry's, as are number and labelled_by; use place and key
+     */
+    repository: string | null;
+    number: number | null;
+    labelled_by: string | null;
   } | null;
   origin: {
     task: {
@@ -5310,6 +5472,164 @@ export type ChoosePluginPlacesBody = {
 export type DisconnectPluginOk = {
   disconnected: true;
 };
+/** The open issues you may see in one of your chosen places, a page at a time */
+export type ListPluginIssuesOk = {
+  issues: {
+    /**
+     * What picking it takes
+     */
+    key: string;
+    /**
+     * Its author's words: show them as plain text
+     */
+    title: string;
+    /**
+     * An https address
+     */
+    url: string;
+    author: string | null;
+  }[];
+  /**
+   * Pass it as after for the following page; null at the end. A page may hold few issues, or none, and still have a next
+   */
+  next: string | null;
+};
+/** What listPluginIssues takes in its query. */
+export type ListPluginIssuesQuery = {
+  /**
+   * One of the places you chose, by its name (for GitHub, owner/repository).
+   */
+  place?: string;
+  /**
+   * The next of the page before, for the page after it.
+   */
+  after?: string;
+};
+/** Put an open issue on a workspace's board as your own task */
+export type PickPluginIssueOk = {
+  task: {
+    id: string;
+    workspace: {
+      id: string;
+      name: string;
+    };
+    text: string;
+    text_cut: boolean;
+    needs: {
+      coding_agent: string | null;
+      model: string | null;
+      os: ("linux" | "macos" | "windows") | null;
+      station: {
+        id: string | null;
+        name: string | null;
+      } | null;
+    };
+    state: "open" | "claimed" | "done" | "failed" | "cancelled";
+    poster: {
+      name: string;
+      person: string;
+    } | null;
+    holder: {
+      name: string;
+      person: string;
+      station: {
+        id: string;
+        name: string;
+      } | null;
+      session: string | null;
+    } | null;
+    claim: number;
+    lost_claims: number;
+    finished_by: {
+      name: string;
+      person: string;
+    } | null;
+    result: string | null;
+    result_cut: boolean;
+    waiting: {
+      reason: "not_yours" | "offline" | "tasks_off" | "no_fit" | "busy" | "refused" | "agent_tasks_off" | "agent_limit" | "not_allowed" | "chained" | "stopped";
+      stations: {
+        id: string;
+        name: string;
+        running: number;
+        atOnce: number | null;
+        why: ("tasks" | "starting" | "unmeasured" | "cpu" | "memory" | "model_server" | "claude_limit") | null;
+      }[];
+      detail: string | null;
+    } | null;
+    tries: number;
+    /**
+     * An ISO 8601 time
+     */
+    created_at: string;
+    claimed_at: string | null;
+    finished_at: string | null;
+    stalled_at: string | null;
+    issue: {
+      /**
+       * The plugin it came through; null for one of a GitHub repository entry
+       */
+      plugin: string | null;
+      url: string;
+      /**
+       * Names it at its tracker (for GitHub, owner/repository#number); tasks with the same plugin and key are one issue's
+       */
+      key: string;
+      /**
+       * Where it lives there (for GitHub, the repository)
+       */
+      place: string;
+      /**
+       * Its author's words
+       */
+      title: string;
+      /**
+       * Only for a GitHub repository entry's, as are number and labelled_by; use place and key
+       */
+      repository: string | null;
+      number: number | null;
+      labelled_by: string | null;
+    } | null;
+    origin: {
+      task: {
+        id: string;
+        path: string;
+      } | null;
+      message: string | null;
+      link: string | null;
+    } | null;
+    pull_requests: string[] | null;
+    ran: {
+      coding_agent: string;
+      model: string | null;
+    } | null;
+    path: string;
+    url: string;
+  };
+  /**
+   * Whether this made the task; false when the issue has an unfinished one in the workspace
+   */
+  posted: boolean;
+  /**
+   * The handle of the person who put the issue there; null once they left the workspace
+   */
+  by: string | null;
+};
+/** What pickPluginIssue takes in its body. */
+export type PickPluginIssueBody = {
+  /**
+   * A workspace's id.
+   */
+  workspace: string;
+  /**
+   * One of the places you chose, by its name (for GitHub, owner/repository).
+   */
+  place: string;
+  /**
+   * The issue's key, from list_plugin_issues (for GitHub, owner/repository#number).
+   */
+  issue: string;
+};
 
 /** Every operation of /api/v1 by its operationId. */
 export type Operations = {
@@ -5598,6 +5918,8 @@ export type Operations = {
     ok: ChoosePluginPlacesOk;
   };
   disconnectPlugin: { method: "DELETE"; path: "/plugins/{plugin}/connection"; params: "plugin"; query: never; body: never; ok: DisconnectPluginOk };
+  listPluginIssues: { method: "GET"; path: "/plugins/{plugin}/issues"; params: "plugin"; query: ListPluginIssuesQuery; body: never; ok: ListPluginIssuesOk };
+  pickPluginIssue: { method: "POST"; path: "/plugins/{plugin}/issues/pick"; params: "plugin"; query: never; body: PickPluginIssueBody; ok: PickPluginIssueOk };
 };
 
 /** Where each operation is, for the hub client. */
@@ -5726,6 +6048,8 @@ export const OPERATIONS = {
   listPluginPlaces: { method: "GET", path: "/plugins/{plugin}/places" },
   choosePluginPlaces: { method: "PUT", path: "/plugins/{plugin}/connection" },
   disconnectPlugin: { method: "DELETE", path: "/plugins/{plugin}/connection" },
+  listPluginIssues: { method: "GET", path: "/plugins/{plugin}/issues" },
+  pickPluginIssue: { method: "POST", path: "/plugins/{plugin}/issues/pick" },
 } as const;
 
 /** The sessions event of /api/live/sessions. */
@@ -6379,11 +6703,29 @@ export type LiveTasksTasks = {
     finished_at: string | null;
     stalled_at: string | null;
     issue: {
+      /**
+       * The plugin it came through; null for one of a GitHub repository entry
+       */
+      plugin: string | null;
       url: string;
-      repository: string;
-      number: number;
+      /**
+       * Names it at its tracker (for GitHub, owner/repository#number); tasks with the same plugin and key are one issue's
+       */
+      key: string;
+      /**
+       * Where it lives there (for GitHub, the repository)
+       */
+      place: string;
+      /**
+       * Its author's words
+       */
       title: string;
-      labelled_by: string;
+      /**
+       * Only for a GitHub repository entry's, as are number and labelled_by; use place and key
+       */
+      repository: string | null;
+      number: number | null;
+      labelled_by: string | null;
     } | null;
     origin: {
       task: {

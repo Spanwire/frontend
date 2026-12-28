@@ -39,6 +39,23 @@ export const DE_GITHUB: typeof EN_GITHUB = {
     "Wartende Aufgaben aus deinen Issues werden abgebrochen, und deine GitHub-Anmeldung wird gelöscht. Eine laufende Aufgabe läuft ohne GitHub weiter.",
   keep: "Verbunden bleiben",
   disconnected: "GitHub ist getrennt.",
+  issues: {
+    title: "Ein Issue auf das Board setzen",
+    visibility: "Die Personen im gewählten Arbeitsbereich sehen Titel und Text des Issues.",
+    repository: "Repository",
+    chooseRepository: "Wähle ein Repository",
+    workspace: "Arbeitsbereich",
+    reading: "Die offenen Issues werden von GitHub gelesen …",
+    none: "Hier gibt es kein offenes Issue.",
+    by: "von {name}",
+    opens: "öffnet das Issue auf GitHub in einem neuen Tab",
+    add: "Auf das Board",
+    addIssue: "{issue} auf das Board setzen",
+    added: "Es ist auf dem Board.",
+    alreadyBy: "{name} hat es schon auf das Board gesetzt.",
+    already: "Es ist schon auf dem Board.",
+    openTask: "Aufgabe öffnen",
+  },
   returned: {
     setup: {
       done: "Die GitHub-App ist eingerichtet.",
