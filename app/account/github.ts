@@ -1,14 +1,12 @@
 // GitHub on the Account page (Spanwire/web #94; Spanwire ADRs 0109 and 0120): what the card reads of the hub's plugin operations, and what
 // its buttons ask of them. An installation without the plugin lists no connection for it, and then there is nothing to show.
-import { call, type Answer } from "@/client/hub";
+import { call } from "@/client/hub";
 import type { ListPluginsOk, StartPluginConnectionBody } from "@/client/hub-types";
-import type { Copy } from "@/components/copy";
-import { hubRefusalText } from "@/components/failure";
+import { ask, failureText, GITHUB, type GithubDone } from "@/components/github/github";
 
 // The hub's types want at least one workspace; the card only asks with one ticked, and the hub checks it.
 
-/** The plugin's name at the hub. */
-export const GITHUB = "github";
+export { GITHUB, failureText, type GithubDone };
 
 /** The plugin as an operator sees it: its state and whether the App is set up (null: it can't say). */
 export type GithubSetup = ListPluginsOk["plugins"][number];
@@ -23,16 +21,6 @@ export type GithubRead = {
 };
 /** The repositories the person and the App both reach and where to give the App more, or the hub's refusal. */
 export type GithubPlaces = { ok: true; places: string[]; installUrl: string | null } | { ok: false; status: number; error: string };
-/** An action's end: done, or the hub's refusal. */
-export type GithubDone<T = object> = ({ ok: true } & T) | { ok: false; status: number; error: string };
-
-/** A call's answer, never rejected: no network, or a proxy's error page instead of the hub's answer, is a refusal with status 0. */
-const ask = <T>(answer: Promise<Answer<T>>): Promise<Answer<T>> => answer.catch(() => ({ ok: false, status: 0, error: "", code: "unreachable" }));
-
-/** Why something didn't work, in the reader's language. */
-export function failureText(t: Copy, r: { status: number; error: string }): string {
-  return r.status === 0 ? t.github.unreachable : hubRefusalText(t, r);
-}
 
 /**
  * The card's read; null when this installation has no GitHub plugin (a hub from before plugins has no such operation). What can't be read

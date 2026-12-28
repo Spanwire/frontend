@@ -1,6 +1,7 @@
 // The workspace's Settings page (#120): General, Members and Integrations — the part the address names — over the workspace's hook
 // (workspace-settings.ts): its facts, its people and its agents, and the forms an admin or the agent's owner may use.
 import type { Language } from "@/client/language";
+import { usePathname } from "@/client/navigation";
 import type { MyAgent, Workspace, WorkspaceMember } from "@/client/types";
 import { ActionForm, type FormAction } from "@/components/ActionForm";
 import { copyFor, type Copy } from "@/components/copy";
@@ -9,6 +10,8 @@ import { NAV_ICONS } from "@/components/icons";
 import Link from "@/components/Link";
 import { Page } from "@/components/shell/AppShell";
 import { AppShell } from "@/components/shell/Shell";
+import { WorkspaceGithub } from "@/components/github/WorkspaceGithub";
+import { workspaceOfPath } from "@/components/github/workspace-github";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
@@ -187,13 +190,14 @@ function Members({ id, w, read, t, forms }: { id: string; w: Workspace; read: Se
 
 /** The Integrations part: nothing can be connected yet. */
 function Integrations({ t }: { t: Copy }) {
-  return (
+  const nothing = (
     <Card>
       <CardContent>
         <p className="text-sm text-muted-foreground">{t.workspacesPage.nothingConnected}</p>
       </CardContent>
     </Card>
   );
+  return <WorkspaceGithub copy={t} workspace={workspaceOfPath(usePathname())} fallback={nothing} />;
 }
 
 /** The way out when the workspace isn't there, or the person isn't in it. */

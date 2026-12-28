@@ -1,17 +1,16 @@
-// Picking an issue on the GitHub card (Spanwire/web #95): a chosen repository's open issues, and a button that puts one on a workspace's
-// board, saying who put it there when it already is. Titles and authors are strangers' words, shown as plain text. What it does is
-// useGithubIssues'.
-import { useState, type ReactNode } from "react";
-import type { Language } from "@/client/language";
+// Picking an issue in a workspace's Settings (Spanwire/web #95): a chosen repository's open issues, and a button that puts one on the
+// workspace's board, saying who put it there when it already is. Titles and authors are strangers' words, shown as plain text. What it does
+// is useGithubIssues'.
+import type { ReactNode } from "react";
 import Link from "@/components/Link";
-import { copyFor, type Copy } from "@/components/copy";
+import type { Copy } from "@/components/copy";
 import { fill } from "@/components/fill";
 import { ACTION_ICONS, Icon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
-import { failureText, type GithubRead } from "./github";
+import { failureText } from "./github";
 import type { OpenIssue, PickedIssue } from "./github-issues";
-import { pickedKey, useGithubIssues, type GithubIssuesState, type Listing } from "./useGithubIssues";
+import type { GithubIssuesState, Listing } from "./useGithubIssues";
 
 type Words = Copy["github"]["issues"];
 
@@ -63,10 +62,10 @@ function Stopped({ copy, refusal, onRetry }: { copy: Copy; refusal: { status: nu
   );
 }
 
-type ListProps = { copy: Copy; listing: Listing; workspace: string; state: GithubIssuesState };
+type ListProps = { copy: Copy; listing: Listing; state: GithubIssuesState };
 
 /** The repository's open issues, how far they are read, and why reading stopped. */
-function List({ copy, listing, workspace, state }: ListProps) {
+function List({ copy, listing, state }: ListProps) {
   const t = copy.github.issues;
   const { issues, reading, refusal } = listing;
   return (
@@ -74,14 +73,7 @@ function List({ copy, listing, workspace, state }: ListProps) {
       {issues.length > 0 && (
         <ul className="grid max-h-96 gap-2 overflow-y-auto p-1">
           {issues.map(issue => (
-            <Row
-              key={issue.key}
-              t={t}
-              issue={issue}
-              picked={state.picked[pickedKey(workspace, issue.key)]}
-              busy={state.busy}
-              onPick={() => state.pick(workspace, issue.key)}
-            />
+            <Row key={issue.key} t={t} issue={issue} picked={state.picked[issue.key]} busy={state.busy} onPick={() => state.pick(issue.key)} />
           ))}
         </ul>
       )}
@@ -92,45 +84,12 @@ function List({ copy, listing, workspace, state }: ListProps) {
   );
 }
 
-type SelectProps = { label: string; value: string; onChange: (value: string) => void; children: ReactNode };
+type ViewProps = { copy: Copy; places: string[]; state: GithubIssuesState };
 
-/** A choice with its name. */
-function Select({ label, value, onChange, children }: SelectProps) {
-  return (
-    <label className="grid gap-1 text-sm">
-      {label}
-      <NativeSelect value={value} onChange={e => onChange(e.target.value)}>
-        {children}
-      </NativeSelect>
-    </label>
-  );
-}
-
-type RepositoryProps = { t: Words; places: string[]; value: string; onChange: (place: string) => void };
-
-/** The saved repositories to choose one of. */
-function Repository({ t, places, value, onChange }: RepositoryProps) {
-  return (
-    <Select label={t.repository} value={value} onChange={onChange}>
-      <NativeSelectOption value="">{t.chooseRepository}</NativeSelectOption>
-      {places.map(p => (
-        <NativeSelectOption key={p} value={p}>
-          {p}
-        </NativeSelectOption>
-      ))}
-    </Select>
-  );
-}
-
-type ViewProps = { copy: Copy; read: GithubRead; state: GithubIssuesState };
-
-/** Nothing until a repository and a workspace are saved, or at a hub that can't pick. */
-export function GithubIssuesView({ copy, read, state }: ViewProps) {
+/** Nothing until a repository feeds the workspace, or at a hub that can't pick. */
+export function GithubIssuesView({ copy, places, state }: ViewProps): ReactNode {
   const t = copy.github.issues;
-  const [workspace, setWorkspace] = useState("");
-  const workspaces = (read.choices ?? []).filter(c => read.workspaces.includes(c.id));
-  const chosen = workspaces.find(w => w.id === workspace) ?? workspaces[0];
-  if (!state.offered || !chosen || read.places.length === 0) {
+  if (!state.offered || places.length === 0) {
     return null;
   }
   const { listing } = state;
@@ -140,22 +99,18 @@ export function GithubIssuesView({ copy, read, state }: ViewProps) {
         {t.title}
       </h3>
       <p className="text-sm">{t.visibility}</p>
-      <Repository t={t} places={read.places} value={listing?.place ?? ""} onChange={state.show} />
-      <Select label={t.workspace} value={chosen.id} onChange={setWorkspace}>
-        {workspaces.map(w => (
-          <NativeSelectOption key={w.id} value={w.id}>
-            {w.name}
-          </NativeSelectOption>
-        ))}
-      </Select>
-      {listing && read.places.includes(listing.place) && <List copy={copy} listing={listing} workspace={chosen.id} state={state} />}
+      <label className="grid gap-1 text-sm">
+        {t.repository}
+        <NativeSelect value={listing?.place ?? ""} onChange={e => state.show(e.target.value)}>
+          <NativeSelectOption value="">{t.chooseRepository}</NativeSelectOption>
+          {places.map(p => (
+            <NativeSelectOption key={p} value={p}>
+              {p}
+            </NativeSelectOption>
+          ))}
+        </NativeSelect>
+      </label>
+      {listing && places.includes(listing.place) && <List copy={copy} listing={listing} state={state} />}
     </section>
   );
-}
-
-/** The part of the card, reading for itself. */
-export function GithubIssues({ lang, read }: { lang: Language; read: GithubRead }) {
-  const copy = copyFor(lang);
-  const state = useGithubIssues(copy);
-  return <GithubIssuesView copy={copy} read={read} state={state} />;
 }
