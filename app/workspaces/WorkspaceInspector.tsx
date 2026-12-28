@@ -4,14 +4,13 @@ import type { Workspace } from "@/client/types";
 import { ActionForm, type FormAction } from "@/components/ActionForm";
 import type { Copy } from "@/components/copy";
 import { ACTION_ICONS, Icon, MARK_ICONS } from "@/components/icons";
+import { INSPECTOR_LABEL } from "@/components/shell/side";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { insightsHref } from "@/app/insights/filter";
-
-const LABEL = "tabular-nums text-label font-medium tracking-[0.04em] text-faint";
 
 /** An agent in the workspace, with whose it is. */
 export type WorkspaceAgent = { id: string; name: string; person: string };
@@ -53,7 +52,7 @@ function AgentsIn({ agents, t }: { agents: WorkspaceAgent[]; t: Copy }) {
   const p = t.workspacesPage;
   return (
     <div className="grid gap-1 text-sm">
-      <span className={LABEL}>{p.agentsIn}</span>
+      <span className={INSPECTOR_LABEL}>{p.agentsIn}</span>
       {agents.length ? (
         <ul className="grid gap-1">
           {agents.map(a => (
@@ -75,7 +74,7 @@ function People({ agents, members, t }: { agents: WorkspaceAgent[]; members: Wor
     <>
       <AgentsIn agents={agents} t={t} />
       <div className="grid gap-1 text-sm">
-        <span className={LABEL}>{p.members}</span>
+        <span className={INSPECTOR_LABEL}>{p.members}</span>
         <ul className="grid gap-1">
           {members.map(m => (
             <li key={m.personId} className="tabular-nums text-data">

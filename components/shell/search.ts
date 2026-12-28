@@ -2,7 +2,7 @@
 // API (#316). Enter still opens every matching message on the Messages page.
 import { call } from "@/client/hub";
 import type { SessionView } from "@/client/types";
-import { conversationHref, keyOf, sessionsByAgent } from "@/app/messages/party";
+import { conversationOf, sessionsByAgent } from "@/app/messages/party";
 import { sessionHref, sessionMatches } from "@/app/sessions/session-text";
 
 /** How many of each kind the search shows. */
@@ -30,11 +30,9 @@ export async function searchEverything(query: string, you: string, all: SessionV
   const messages = found.ok ? found.value.messages : [];
   return {
     sessions: sessions.map(x => ({ href: sessionHref(x), name: x.label, station: x.station, state: x.archived ? "archived" : x.state })),
-    messages: messages.map(m => {
-      const mine = m.from === you && m.from_person === you;
-      const other = mine ? { agent: m.to, person: m.to_person } : { agent: m.from, person: m.from_person };
-      const session = other.person === you ? (driven.get(other.agent) ?? null) : null;
-      return { id: m.id, href: conversationHref({ key: keyOf(other), session }), with: other.agent, text: m.text, at: m.created_at };
+    messages: messages.flatMap(m => {
+      const open = conversationOf({ agent: m.from, person: m.from_person }, [{ agent: m.to, person: m.to_person }], you, driven);
+      return open ? [{ id: m.id, href: open.href, with: open.with, text: m.text, at: m.created_at }] : [];
     }),
   };
 }

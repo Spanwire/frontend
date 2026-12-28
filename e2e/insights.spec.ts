@@ -1,10 +1,15 @@
 // The Insights page (#100): the message a person just wrote is there; more pages come with Show more, which keeps what is listed when it
-// fails and moves the focus to the first new row at the end; an unreachable hub is said, and Try again asks again.
+// fails and moves the focus to the first new row at the end; an unreachable hub is said, and Try again asks again. The chosen row (#102)
+// is read in full beside the list, its address keeping the search, and going back drops the choice but not the filters.
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "./fixtures";
 import { seedMessage } from "./seed";
 
 const TEXT = "the price is rounded twice";
+/** The search's words as the address keeps them, escaped for the URL's regex. */
+const Q = "the\\+price\\+is\\+rounded\\+twice";
+/** The page's search box. */
+const SEARCH = "Search insights";
 
 /** A made-up task as the search gives it. */
 const found = (n: number) => ({
@@ -62,16 +67,33 @@ test("Insights can be searched and filtered by kind, kept in the address", async
   await seedMessage(page, { email: "frida@example.com", workspace: "Bakery", agent: "lead", text: TEXT });
   await page.getByRole("navigation").getByRole("link", { name: "Insights" }).click();
   await expect(page.getByRole("heading", { name: "Insights", level: 1 })).toBeVisible();
-  await page.getByRole("searchbox", { name: "Search insights" }).fill(TEXT);
-  await page.getByRole("searchbox", { name: "Search insights" }).press("Enter");
-  await expect(page).toHaveURL(/\/insights\?q=the\+price\+is\+rounded\+twice/);
+  await page.getByRole("searchbox", { name: SEARCH }).fill(TEXT);
+  await page.getByRole("searchbox", { name: SEARCH }).press("Enter");
+  await expect(page).toHaveURL(new RegExp(`/insights\\?q=${Q}`));
   await expect(page.getByRole("listitem").filter({ hasText: TEXT }).filter({ hasText: "Message" })).toBeVisible();
   await page.getByRole("navigation", { name: "Kind" }).getByRole("link", { name: "Tasks" }).click();
-  await expect(page).toHaveURL(/\/insights\?q=the\+price\+is\+rounded\+twice&kind=task/);
+  await expect(page).toHaveURL(new RegExp(`/insights\\?q=${Q}&kind=task`));
   await expect(page.getByText("Nothing matches.")).toBeVisible();
   await page.getByRole("link", { name: "Clear all filters" }).click();
   await expect(page).toHaveURL(/\/insights$/);
   await expect(page.getByRole("listitem").filter({ hasText: TEXT }).filter({ hasText: "Message" })).toBeVisible();
+});
+
+test("an insight can be read in full beside the list, and going back keeps the search", async ({ page }) => {
+  await seedMessage(page, { email: "kai@example.com", workspace: "Reading", agent: "lead", text: TEXT });
+  await page.getByRole("navigation").getByRole("link", { name: "Insights" }).click();
+  await expect(page.getByRole("heading", { name: "Insights", level: 1 })).toBeVisible();
+  await page.getByRole("searchbox", { name: SEARCH }).fill(TEXT);
+  await page.getByRole("searchbox", { name: SEARCH }).press("Enter");
+  await expect(page).toHaveURL(new RegExp(`/insights\\?q=${Q}$`));
+  await page.getByRole("link", { name: TEXT }).click();
+  await expect(page).toHaveURL(new RegExp(`/insights\\?q=${Q}&id=[\\w-]+`));
+  const details = page.getByRole("complementary", { name: "Details" });
+  await expect(details).toContainText(TEXT);
+  await page.goBack();
+  await expect(page).toHaveURL(new RegExp(`/insights\\?q=${Q}$`));
+  await expect(details).toContainText("Select a row to see it here.");
+  await expect(page.getByRole("link", { name: TEXT })).toBeFocused();
 });
 
 test("a workspace's Insights tab leads to the Insights page for that workspace", async ({ page }) => {

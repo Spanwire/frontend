@@ -22,3 +22,26 @@ export function sessionsByAgent(
   }
   return by;
 }
+
+/** One side of a message: an agent's name and its person's handle, each missing when the hub doesn't say. */
+export type Side = { agent: string | null; person: string | null };
+
+/**
+ * Where a message's conversation opens: with the sender, or, when the person wrote it themselves or the sender isn't known, with the
+ * first recipient whose name and person are. One with the person's own driven session opens that session's page, any other the chat with
+ * the agent. Null when nobody can be named, so there is nothing to open.
+ */
+export function conversationOf(
+  from: Side | null,
+  to: Side[],
+  you: string,
+  driven: Map<string, Conversation["session"]>,
+): { href: string; with: string } | null {
+  const mine = from !== null && from.agent === you && from.person === you;
+  const other = mine || from === null ? (to.find(x => x.agent && x.person) ?? null) : from;
+  if (!other?.agent || !other.person) {
+    return null;
+  }
+  const session = other.person === you ? (driven.get(other.agent) ?? null) : null;
+  return { href: conversationHref({ key: keyOf({ agent: other.agent, person: other.person }), session }), with: other.agent };
+}

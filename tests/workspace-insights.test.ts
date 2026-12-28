@@ -20,7 +20,6 @@ vi.mock("@/client/navigation", () => {
   };
 });
 
-const { InsightRow } = await import("@/app/insights/InsightsView");
 const { WorkspaceInsights, WorkspaceInsightsBody } = await import("@/app/insights/WorkspaceInsights");
 const { ViewHeader } = await import("@/components/grid/WorkspaceParts");
 const { WorkspaceInspector } = await import("@/app/workspaces/WorkspaceInspector");
@@ -140,25 +139,6 @@ describe("a workspace's Insights tab", () => {
       ),
     );
     expect(html).toContain(EN.insights.loading);
-  });
-});
-
-describe("an Insights row with an href", () => {
-  /** One row, with or without the href it links to. */
-  const row = (item: Insight, href?: string) =>
-    renderToStaticMarkup(createElement(InsightRow, { item, t: EN.insights, states: EN.tasks.states, when: WHEN, href }));
-
-  it("links its text where the href says", () => {
-    const html = row(insight(), "/insights?workspace=w1&id=i1");
-    expect(html).toContain('href="/insights?workspace=w1&amp;id=i1"');
-    expect(html).toContain(">Hello<");
-  });
-
-  it("changes nothing without an href: a message stays plain and a task keeps its path", () => {
-    expect(row(insight())).not.toContain('href="/insights');
-    const task = row(insight({ kind: "task", state: "claimed", path: "/tasks/t1", what: "Fix the link" }));
-    expect(task).toContain('href="/tasks/t1"');
-    expect(task).not.toContain('href="/insights');
   });
 });
 

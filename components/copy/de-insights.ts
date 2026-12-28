@@ -36,4 +36,12 @@ export const DE_INSIGHTS: typeof EN_INSIGHTS = {
   shown: "{n} gezeigt.",
   shownMore: "Mehr als {n} gezeigt.",
   to: "{from} an {to}",
+  from: "Von",
+  ended: "Beendet",
+  why: "Warum",
+  against: "Verworfen",
+  openConversation: "Unterhaltung öffnen",
+  openTask: "Aufgabe öffnen",
+  onlyBeginning: "Das ist nur der Anfang.",
+  linkHasWhole: "Der Link führt zum Ganzen.",
 };
