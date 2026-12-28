@@ -11,10 +11,16 @@ const NEW_WORKSPACE = "New workspace";
 /** The side bar, by the name it carries for assistive technology. */
 const sideBar = (page: Page) => page.getByRole("complementary", { name: "Side bar" });
 
+/** Opens a page with all workspaces chosen: these sessions have no agent in a workspace, so only then are all of them listed (#122). */
+async function seeAllWorkspaces(page: Page) {
+  await page.evaluate(() => localStorage.setItem("spanwire.workspace", "all"));
+  await page.goto("/agents");
+}
+
 test("the side bar: New, Search, the places, the sessions by state with Stopped folded, and the account", async ({ page, baseURL }) => {
   await signInWithWorkspace(page, "wanda@example.com", "Night shift");
   await connectDrivenStation(page, baseURL!, "devbox");
-  await page.goto("/");
+  await seeAllWorkspaces(page);
   const side = sideBar(page);
   await expect(side.getByRole("link", { name: "Spanwire, overview" })).toBeVisible();
   await expect(side.getByRole("button", { name: "New", exact: true })).toBeVisible();
@@ -33,6 +39,11 @@ test("the side bar: New, Search, the places, the sessions by state with Stopped 
   await stopped.click();
   await expect(group(/^Stopped/).getByRole("link", { name: /Update the changelog/ })).toBeVisible();
   await expect(side.getByRole("button", { name: /^Account menu for / })).toBeVisible();
+  // In one workspace only its sessions are listed; what waits on the person stays.
+  await side.getByRole("button", { name: "Workspace: All workspaces" }).click();
+  await page.getByRole("menuitemradio", { name: "Night shift" }).click();
+  await expect(group("Working")).toHaveCount(0);
+  await expect(group("Needs you").getByRole("link", { name: /Fix the flaky login test/ })).toBeVisible();
 });
 
 test("the side bar marks where one is: the place, or the session whose page is open", async ({ page, baseURL }) => {
@@ -157,7 +168,7 @@ async function withLongNames(page: Page, baseURL: string, email: string) {
     x.title = `${x.name} with a title far too long for the side bar to show whole`;
   }
   expect((await st.sendSnapshot(snapshot)).status).toBe(204);
-  await page.goto("/");
+  await seeAllWorkspaces(page);
   return sideBar(page);
 }
 
