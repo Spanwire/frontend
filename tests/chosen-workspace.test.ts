@@ -1,7 +1,7 @@
 // The workspace chosen once, in the side bar (WEB #121): which page shows which workspace, the addresses a choice leads to, and
 // the remembered choice when storage refuses it. Fake data, made up.
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { chosenOf, hrefFor, readRememberedChoice, rememberChoice } from "@/components/shell/chosen-workspace";
+import { chosenName, chosenOf, hrefFor, readRememberedChoice, rememberChoice, remembers } from "@/components/shell/chosen-workspace";
 
 const W1 = "w1";
 const IDS = [W1, "w2"];
@@ -94,5 +94,22 @@ describe("the remembered choice", () => {
     expect(() => rememberChoice(W1)).not.toThrow();
     expect(() => rememberChoice(null)).not.toThrow();
     expect(readRememberedChoice()).toBeNull();
+  });
+});
+
+describe("what is remembered", () => {
+  it("leaves the remembered choice alone on `/` without a workspace, so it can still be read there", () => {
+    expect(remembers("/", null)).toBe(false);
+    expect(remembers("/", "w1")).toBe(true);
+    expect(remembers("/insights", null)).toBe(true);
+    expect(remembers("/workspaces", null)).toBe(true);
+    expect(remembers("/agents", null)).toBe(false);
+  });
+
+  it("names the chosen workspace, else all of them", () => {
+    const list = [{ id: "w1", name: "Garden" }] as Parameters<typeof chosenName>[0];
+    expect(chosenName(list, "w1", "All")).toBe("Garden");
+    expect(chosenName(list, null, "All")).toBe("All");
+    expect(chosenName(undefined, "w1", "All")).toBe("All");
   });
 });

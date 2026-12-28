@@ -8,7 +8,7 @@ import type { MyAgent, Workspace, WorkspaceGrid, WorkspaceMember } from "@/clien
 import type { Copy } from "@/components/copy";
 import { fill } from "@/components/fill";
 import { field, hubAction } from "@/components/hub-action";
-import { readRememberedChoice } from "@/components/shell/chosen-workspace";
+import { hrefFor, readRememberedChoice } from "@/components/shell/chosen-workspace";
 import { readWorkspaces } from "@/components/shell/person-workspaces";
 import type { InspectorActions, OwnAgent } from "@/components/grid/Inspector";
 
@@ -92,7 +92,7 @@ export function rememberedRedirect(remembered: string | null, workspaces: Worksp
   if (remembered === "all") {
     return "/workspaces";
   }
-  return workspaces.some(w => w.id === remembered) ? `/?workspace=${encodeURIComponent(remembered)}` : null;
+  return workspaces.some(w => w.id === remembered) ? hrefFor("/", remembered) : null;
 }
 
 /** The overview's state from the hub, for the workspace the address names. */

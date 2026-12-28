@@ -6,7 +6,7 @@ import type { Copy } from "@/components/copy";
 import { Icon, NAV_ICONS } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { NewMenu } from "./NewMenu";
-import { useChosenWorkspace } from "./chosen-workspace";
+import { chosenName, hrefFor, useChosenWorkspace } from "./chosen-workspace";
 import type { NavKey } from "./nav";
 import type { Found } from "./search";
 import { SearchField } from "./SearchField";
@@ -43,7 +43,7 @@ function Place({ place, here }: { place: PlaceRow; here: SideHere }) {
 function workspacePlaces(t: Copy, chosen: string | null, tasks: boolean, insights: boolean): PlaceRow[] {
   const q = chosen ? `?workspace=${encodeURIComponent(chosen)}` : "";
   return [
-    { key: "overview", href: chosen ? `/${q}` : "/workspaces", icon: NAV_ICONS.workspaces, label: t.nav.overview, also: ["workspaces"] },
+    { key: "overview", href: hrefFor("/", chosen), icon: NAV_ICONS.overview, label: t.nav.overview, also: ["workspaces"] },
     ...(insights ? [{ key: "insights" as const, href: `/insights${q}`, icon: NAV_ICONS.insights, label: t.nav.insights }] : []),
     ...(tasks ? [{ key: "tasks" as const, href: `/tasks${q}`, icon: NAV_ICONS.tasks, label: t.nav.tasks }] : []),
     ...(chosen
@@ -74,7 +74,7 @@ function Places({
   tasks: boolean;
   insights: boolean;
 }) {
-  const firstLabel = workspaces?.find(w => w.id === chosen)?.name ?? t.shell.allWorkspaces;
+  const firstLabel = chosenName(workspaces, chosen, t.shell.allWorkspaces);
   const yours = YOUR_PLACES.map(p => ({ ...p, label: t.nav[p.key] }));
   return (
     <>

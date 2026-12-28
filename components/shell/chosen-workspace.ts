@@ -106,9 +106,18 @@ export function chosenOf({
   return rememberedId(remembered, ids);
 }
 
-/** Whether a page's choice becomes the remembered one: the first three kinds and the settings page, never every other page. */
-function remembers(path: string): boolean {
-  return path === "/" || path === INSIGHTS || path === TASKS || path === WORKSPACES || settingsWorkspace(path) !== null;
+/** Whether a page's choice becomes the remembered one: the first three kinds and the settings page, never every other page. `/` without
+ * a workspace in its address chooses nothing: it shows the remembered one, so remembering there would overwrite it before it is read. */
+export function remembers(path: string, param: string | null): boolean {
+  if (path === "/") {
+    return param !== null;
+  }
+  return path === INSIGHTS || path === TASKS || path === WORKSPACES || settingsWorkspace(path) !== null;
+}
+
+/** The chosen workspace's name, or the words for all of them while none is chosen or known. */
+export function chosenName(workspaces: Workspace[] | null | undefined, chosen: string | null, all: string): string {
+  return workspaces?.find(w => w.id === chosen)?.name ?? all;
 }
 
 /** Whether `path` is the Tasks page or a task's own page. */
@@ -142,9 +151,9 @@ export function useChosenWorkspace(): { chosen: string | null; workspaces: Works
   const ids = workspaces ? workspaces.map(w => w.id) : null;
   const chosen = chosenOf({ path, param, remembered, ids });
   useEffect(() => {
-    if (remembers(path)) {
+    if (remembers(path, param)) {
       rememberChoice(chosen);
     }
-  }, [path, chosen]);
+  }, [path, param, chosen]);
   return { chosen, workspaces };
 }

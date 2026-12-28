@@ -16,7 +16,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { hrefFor } from "./chosen-workspace";
+import { chosenName, hrefFor } from "./chosen-workspace";
 import { SIDE_ROW } from "./side";
 
 /** The workspace's first letter, a square decoration beside its name. */
@@ -63,8 +63,7 @@ export function WorkspaceMenu({ t, workspaces, chosen }: { t: Copy; workspaces: 
       </Link>
     );
   }
-  const current = workspaces?.find(w => w.id === chosen);
-  const name = current?.name ?? t.shell.allWorkspaces;
+  const name = chosenName(workspaces, chosen, t.shell.allWorkspaces);
   const choose = (value: string) => router.push(hrefFor(path, value === "all" ? null : value));
   const byName = (workspaces ?? []).slice().sort((a, b) => a.name.localeCompare(b.name));
   return (
