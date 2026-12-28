@@ -9,12 +9,11 @@ import { NAV_ICONS } from "@/components/icons";
 import Link from "@/components/Link";
 import { Page } from "@/components/shell/AppShell";
 import { AppShell } from "@/components/shell/Shell";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
-import { DeleteWorkspace, InviteToWorkspace, OtherCompany, roleName, type WorkspaceAgent } from "./WorkspaceInspector";
+import { AgentName, DeleteWorkspace, InviteToWorkspace, MemberLine, WorkspaceBadges, type WorkspaceAgent } from "./WorkspaceInspector";
 import {
   addableAgents,
   otherWorkspaces,
@@ -56,7 +55,6 @@ function SettingsNav({ id, part, t }: { id: string; part: Part; t: Copy }) {
 
 /** The workspace's facts — its name, organization, role, and its marks — and for an admin deleting it. */
 function General({ w, shared, t, remove }: { w: Workspace; shared: boolean; t: Copy; remove: FormAction }) {
-  const p = t.workspacesPage;
   return (
     <div className="grid min-w-0 gap-4">
       <Card>
@@ -65,10 +63,7 @@ function General({ w, shared, t, remove }: { w: Workspace; shared: boolean; t: C
         </CardHeader>
         <CardContent>
           <div className="flex flex-wrap gap-1.5">
-            <Badge variant="outline">{`${p.role}: ${roleName(w.role, t)}`}</Badge>
-            <Badge variant="neutral">{w.org}</Badge>
-            {w.restricted && <Badge variant="neutral">{p.restricted}</Badge>}
-            {shared && <OtherCompany t={t} />}
+            <WorkspaceBadges w={w} shared={shared} t={t} />
           </div>
         </CardContent>
       </Card>
@@ -92,9 +87,7 @@ function People({ w, members, t, invite }: { w: Workspace; members: WorkspaceMem
       <CardContent>
         <ul className="grid gap-1 text-sm">
           {members.map(m => (
-            <li key={m.personId} className="tabular-nums text-data">
-              {m.handle} <span className="text-muted-foreground">{`${roleName(m.role, t)}${m.direct ? ` · ${p.direct}` : ""}`}</span>
-            </li>
+            <MemberLine key={m.personId} m={m} t={t} />
           ))}
         </ul>
         {w.role === "admin" && <InviteToWorkspace workspaceId={w.id} t={t} inviteSomeone={invite} />}
@@ -110,7 +103,7 @@ function AgentRow({ a, mine, id, t, leave }: { a: WorkspaceAgent; mine: MyAgent 
   return (
     <li className="flex min-w-0 flex-wrap items-center justify-between gap-2 text-sm">
       <span className="min-w-0 tabular-nums text-data break-words">
-        {a.name} <span className="text-muted-foreground">{`(${a.person})`}</span>
+        <AgentName a={a} />
       </span>
       {mine && (
         <span className="flex min-w-0 flex-wrap items-center gap-2">
