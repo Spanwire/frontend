@@ -49,10 +49,7 @@
                       "type": "string"
                     },
                     "agentTasksAtOnce": {
-                      "type": [
-                        "number",
-                        "null"
-                      ]
+                      "type": "number"
                     }
                   },
                   "required": [
@@ -172,10 +169,7 @@
                       "type": "string"
                     },
                     "agentTasksAtOnce": {
-                      "type": [
-                        "number",
-                        "null"
-                      ]
+                      "type": "number"
                     }
                   },
                   "required": [
@@ -371,17 +365,10 @@
                 "type": "object",
                 "properties": {
                   "atOnce": {
-                    "anyOf": [
-                      {
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 100
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ],
-                    "description": "How many sessions started by your agents' tasks may run at once (10 until you set it); 0: your agents' tasks start none; null: no limit."
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100,
+                    "description": "How many sessions started by your agents' tasks may run at once (10 until you set it); 0: your agents' tasks start none."
                   }
                 },
                 "required": [
@@ -412,10 +399,7 @@
                       "type": "string"
                     },
                     "agentTasksAtOnce": {
-                      "type": [
-                        "number",
-                        "null"
-                      ]
+                      "type": "number"
                     }
                   },
                   "required": [
@@ -21832,6 +21816,32 @@
                               }
                             ]
                           },
+                          "ran": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "coding_agent": {
+                                    "type": "string"
+                                  },
+                                  "model": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "coding_agent",
+                                  "model"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
                           "path": {
                             "type": "string"
                           },
@@ -21862,6 +21872,7 @@
                           "issue",
                           "origin",
                           "pull_requests",
+                          "ran",
                           "path",
                           "url"
                         ],
@@ -22509,6 +22520,32 @@
                         }
                       ]
                     },
+                    "ran": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "coding_agent": {
+                              "type": "string"
+                            },
+                            "model": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "coding_agent",
+                            "model"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "path": {
                       "type": "string"
                     },
@@ -22539,6 +22576,7 @@
                     "issue",
                     "origin",
                     "pull_requests",
+                    "ran",
                     "path",
                     "url"
                   ],
@@ -23100,6 +23138,32 @@
                         }
                       ]
                     },
+                    "ran": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "coding_agent": {
+                              "type": "string"
+                            },
+                            "model": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "coding_agent",
+                            "model"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "path": {
                       "type": "string"
                     },
@@ -23130,6 +23194,7 @@
                     "issue",
                     "origin",
                     "pull_requests",
+                    "ran",
                     "path",
                     "url"
                   ],
@@ -23681,6 +23746,32 @@
                         }
                       ]
                     },
+                    "ran": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "coding_agent": {
+                              "type": "string"
+                            },
+                            "model": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "coding_agent",
+                            "model"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "path": {
                       "type": "string"
                     },
@@ -23711,6 +23802,7 @@
                     "issue",
                     "origin",
                     "pull_requests",
+                    "ran",
                     "path",
                     "url"
                   ],
@@ -24301,6 +24393,32 @@
                         }
                       ]
                     },
+                    "ran": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "coding_agent": {
+                              "type": "string"
+                            },
+                            "model": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "coding_agent",
+                            "model"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "path": {
                       "type": "string"
                     },
@@ -24331,6 +24449,7 @@
                     "issue",
                     "origin",
                     "pull_requests",
+                    "ran",
                     "path",
                     "url"
                   ],
@@ -24920,6 +25039,32 @@
                         }
                       ]
                     },
+                    "ran": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "coding_agent": {
+                              "type": "string"
+                            },
+                            "model": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "coding_agent",
+                            "model"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "path": {
                       "type": "string"
                     },
@@ -24950,6 +25095,7 @@
                     "issue",
                     "origin",
                     "pull_requests",
+                    "ran",
                     "path",
                     "url"
                   ],
@@ -25532,6 +25678,32 @@
                         }
                       ]
                     },
+                    "ran": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "coding_agent": {
+                              "type": "string"
+                            },
+                            "model": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "coding_agent",
+                            "model"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "path": {
                       "type": "string"
                     },
@@ -25562,6 +25734,7 @@
                     "issue",
                     "origin",
                     "pull_requests",
+                    "ran",
                     "path",
                     "url"
                   ],
@@ -26123,6 +26296,32 @@
                         }
                       ]
                     },
+                    "ran": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "coding_agent": {
+                              "type": "string"
+                            },
+                            "model": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "coding_agent",
+                            "model"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "path": {
                       "type": "string"
                     },
@@ -26153,6 +26352,7 @@
                     "issue",
                     "origin",
                     "pull_requests",
+                    "ran",
                     "path",
                     "url"
                   ],
@@ -26740,6 +26940,32 @@
                         }
                       ]
                     },
+                    "ran": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "coding_agent": {
+                              "type": "string"
+                            },
+                            "model": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "coding_agent",
+                            "model"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "path": {
                       "type": "string"
                     },
@@ -26770,6 +26996,7 @@
                     "issue",
                     "origin",
                     "pull_requests",
+                    "ran",
                     "path",
                     "url"
                   ],
@@ -30338,6 +30565,222 @@
           },
           "409": {
             "description": "The request conflicts with the current state of the thing, such as a name that is taken (`conflict`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/plugins": {
+      "get": {
+        "operationId": "listPlugins",
+        "summary": "The plugins and whether each is set up, for an operator on a page; empty for anyone else",
+        "tags": [
+          "Plugins"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The plugins",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "operator": {
+                      "type": "boolean",
+                      "description": "Whether you set plugins up here; only then are any listed"
+                    },
+                    "plugins": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "state": {
+                            "type": "string",
+                            "enum": [
+                              "ready",
+                              "too_old",
+                              "too_new",
+                              "down"
+                            ]
+                          },
+                          "setUp": {
+                            "description": "Whether it is set up; null when it can't say",
+                            "type": [
+                              "boolean",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "state",
+                          "setUp"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "operator",
+                    "plugins"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid API token or OAuth access token for this API (`unauthorized`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/plugins/{plugin}/setup": {
+      "post": {
+        "operationId": "startPluginSetup",
+        "summary": "Start a plugin's set-up (operators, on a page): the answer is a form for this browser to post",
+        "tags": [
+          "Plugins"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "plugin",
+            "in": "path",
+            "required": true,
+            "description": "The plugin's name",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "organization": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100,
+                    "description": "The organization at the tracker that the plugin's registration is to belong to; left out, the person's own."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The form",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "url": {
+                      "type": "string",
+                      "description": "An https address"
+                    },
+                    "fields": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string"
+                      },
+                      "additionalProperties": {
+                        "type": "string"
+                      },
+                      "description": "Post these to the address as a form, in the same browser"
+                    }
+                  },
+                  "required": [
+                    "url",
+                    "fields"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request can't be read, or a value in it is not acceptable (`invalid_input`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid API token or OAuth access token for this API (`unauthorized`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token's scope is `read`, and this changes something (`forbidden`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such thing (`not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the thing, such as a name that is taken (`conflict`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The request body is larger than 256 KiB (`too_large`)",
             "content": {
               "application/json": {
                 "schema": {

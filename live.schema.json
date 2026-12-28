@@ -3036,6 +3036,32 @@
                     }
                   ]
                 },
+                "ran": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "coding_agent": {
+                          "type": "string"
+                        },
+                        "model": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "coding_agent",
+                        "model"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
                 "path": {
                   "type": "string"
                 }
@@ -3063,6 +3089,7 @@
                 "issue",
                 "origin",
                 "pull_requests",
+                "ran",
                 "path"
               ],
               "additionalProperties": false

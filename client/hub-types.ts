@@ -7,7 +7,7 @@ export type WhoamiOk = {
   email: string;
   handle: string;
   personAgentId: string;
-  agentTasksAtOnce: number | null;
+  agentTasksAtOnce: number;
 };
 /** Change your handle */
 export type SetHandleOk = {
@@ -15,7 +15,7 @@ export type SetHandleOk = {
   email: string;
   handle: string;
   personAgentId: string;
-  agentTasksAtOnce: number | null;
+  agentTasksAtOnce: number;
 };
 /** What setHandle takes in its body. */
 export type SetHandleBody = {
@@ -41,14 +41,14 @@ export type SetAgentTasksAtOnceOk = {
   email: string;
   handle: string;
   personAgentId: string;
-  agentTasksAtOnce: number | null;
+  agentTasksAtOnce: number;
 };
 /** What setAgentTasksAtOnce takes in its body. */
 export type SetAgentTasksAtOnceBody = {
   /**
-   * How many sessions started by your agents' tasks may run at once (10 until you set it); 0: your agents' tasks start none; null: no limit.
+   * How many sessions started by your agents' tasks may run at once (10 until you set it); 0: your agents' tasks start none.
    */
-  atOnce: number | null;
+  atOnce: number;
 };
 /** Your sign-in account: time zone, passkeys, sessions, API tokens and connected clients */
 export type ReadMyAccountOk = {
@@ -3748,6 +3748,10 @@ export type ListTasksOk = {
       link: string | null;
     } | null;
     pull_requests: string[] | null;
+    ran: {
+      coding_agent: string;
+      model: string | null;
+    } | null;
     path: string;
     url: string;
   }[];
@@ -3853,6 +3857,10 @@ export type PostTaskOk = {
     link: string | null;
   } | null;
   pull_requests: string[] | null;
+  ran: {
+    coding_agent: string;
+    model: string | null;
+  } | null;
   path: string;
   url: string;
 };
@@ -3961,6 +3969,10 @@ export type GetTaskOk = {
     link: string | null;
   } | null;
   pull_requests: string[] | null;
+  ran: {
+    coding_agent: string;
+    model: string | null;
+  } | null;
   path: string;
   url: string;
 };
@@ -4038,6 +4050,10 @@ export type ClaimTaskOk = {
     link: string | null;
   } | null;
   pull_requests: string[] | null;
+  ran: {
+    coding_agent: string;
+    model: string | null;
+  } | null;
   path: string;
   url: string;
 };
@@ -4115,6 +4131,10 @@ export type CompleteTaskOk = {
     link: string | null;
   } | null;
   pull_requests: string[] | null;
+  ran: {
+    coding_agent: string;
+    model: string | null;
+  } | null;
   path: string;
   url: string;
 };
@@ -4210,6 +4230,10 @@ export type FailTaskOk = {
     link: string | null;
   } | null;
   pull_requests: string[] | null;
+  ran: {
+    coding_agent: string;
+    model: string | null;
+  } | null;
   path: string;
   url: string;
 };
@@ -4298,6 +4322,10 @@ export type ReleaseTaskOk = {
     link: string | null;
   } | null;
   pull_requests: string[] | null;
+  ran: {
+    coding_agent: string;
+    model: string | null;
+  } | null;
   path: string;
   url: string;
 };
@@ -4382,6 +4410,10 @@ export type CancelTaskOk = {
     link: string | null;
   } | null;
   pull_requests: string[] | null;
+  ran: {
+    coding_agent: string;
+    model: string | null;
+  } | null;
   path: string;
   url: string;
 };
@@ -4459,6 +4491,10 @@ export type FinishTaskOk = {
     link: string | null;
   } | null;
   pull_requests: string[] | null;
+  ran: {
+    coding_agent: string;
+    model: string | null;
+  } | null;
   path: string;
   url: string;
 };
@@ -5158,6 +5194,41 @@ export type EditGithubRepositoryBody = {
 export type RemoveGithubRepositoryOk = {
   removed: true;
 };
+/** The plugins and whether each is set up, for an operator on a page; empty for anyone else */
+export type ListPluginsOk = {
+  /**
+   * Whether you set plugins up here; only then are any listed
+   */
+  operator: boolean;
+  plugins: {
+    name: string;
+    state: "ready" | "too_old" | "too_new" | "down";
+    /**
+     * Whether it is set up; null when it can't say
+     */
+    setUp: boolean | null;
+  }[];
+};
+/** Start a plugin's set-up (operators, on a page): the answer is a form for this browser to post */
+export type StartPluginSetupOk = {
+  /**
+   * An https address
+   */
+  url: string;
+  /**
+   * Post these to the address as a form, in the same browser
+   */
+  fields: {
+    [k: string]: string;
+  };
+};
+/** What startPluginSetup takes in its body. */
+export type StartPluginSetupBody = {
+  /**
+   * The organization at the tracker that the plugin's registration is to belong to; left out, the person's own.
+   */
+  organization?: string;
+};
 
 /** Every operation of /api/v1 by its operationId. */
 export type Operations = {
@@ -5425,6 +5496,8 @@ export type Operations = {
     body: never;
     ok: RemoveGithubRepositoryOk;
   };
+  listPlugins: { method: "GET"; path: "/plugins"; params: never; query: never; body: never; ok: ListPluginsOk };
+  startPluginSetup: { method: "POST"; path: "/plugins/{plugin}/setup"; params: "plugin"; query: never; body: StartPluginSetupBody; ok: StartPluginSetupOk };
 };
 
 /** Where each operation is, for the hub client. */
@@ -5546,6 +5619,8 @@ export const OPERATIONS = {
   addGithubRepository: { method: "POST", path: "/workspaces/{workspace}/github-repositories" },
   editGithubRepository: { method: "PATCH", path: "/github-repositories/{repository}" },
   removeGithubRepository: { method: "DELETE", path: "/github-repositories/{repository}" },
+  listPlugins: { method: "GET", path: "/plugins" },
+  startPluginSetup: { method: "POST", path: "/plugins/{plugin}/setup" },
 } as const;
 
 /** The sessions event of /api/live/sessions. */
@@ -6212,6 +6287,10 @@ export type LiveTasksTasks = {
       link: string | null;
     } | null;
     pull_requests: string[] | null;
+    ran: {
+      coding_agent: string;
+      model: string | null;
+    } | null;
     path: string;
   }[];
   counts: {

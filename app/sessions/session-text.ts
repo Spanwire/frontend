@@ -3,7 +3,7 @@
 import type { SessionState, SessionView, StationView } from "@/client/types";
 import { count, duration, fill } from "@/components/fill";
 import type { SessionsCopy } from "./copy";
-import { agentText, agentsOf } from "./coding-agents";
+import { agentName, agentText, agentsOf } from "./coding-agents";
 
 /** The states in the order the page counts and filters them. */
 export const ORDER: SessionState[] = ["needs_you", "working", "unsaved", "pr_open", "done", "unknown", "stopped"];
@@ -183,7 +183,7 @@ export function agentsLine(s: StationView, t: SessionsCopy): string | null {
   if (!agents.length) {
     return null;
   }
-  return agents.map(a => agentText({ name: a.name || a.id }, a.model, t)).join(", ");
+  return agents.map(a => agentText({ name: a.name || agentName(a.id) }, a.model, t)).join(", ");
 }
 
 /** The station's detail column: it needs an update, what it runs (or for a presence-only one, how many sessions need you), or when it was

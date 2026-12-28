@@ -29,6 +29,9 @@ const { NoBoard } = await import("@/app/tasks/TasksView");
 
 const EN = copyFor("en");
 const AGENT = "mac-claude-1";
+const RUN_AGENT = "opencode";
+const RUN_MODEL = "example-model";
+const RUN_TEXT = `OpenCode · ${RUN_MODEL}`;
 const SESSION_LINK = 'href="/sessions/st1/s1"';
 const HOLDER = { name: AGENT, person: "marcel", station: { id: "st1", name: "Mac" }, session: "s1" };
 /** A task's GitHub issue (#491): the hub gives its link, repository, number, title and who labelled it. */
@@ -114,6 +117,11 @@ describe("a task on the board", () => {
     expect(html).toContain("by mac-claude-1");
     expect(html).not.toContain("has it");
   });
+
+  it("shows what a done task ran with on the card, and not for an open one", () => {
+    expect(card(task({ state: "done", finished_at: EIGHT, ran: { coding_agent: RUN_AGENT, model: RUN_MODEL } }))).toContain(RUN_TEXT);
+    expect(card(task())).not.toContain(RUN_MODEL);
+  });
 });
 
 describe("a task from a GitHub issue", () => {
@@ -169,6 +177,15 @@ describe("a task's details", () => {
     const html = facts(task());
     expect(html).not.toContain("GitHub issue");
     expect(html).not.toContain("target=");
+  });
+
+  it("shows what a finished task ran with, only the agent without a model, and nothing when ran is null", () => {
+    const withRan = (state: "done" | "failed", model: string | null) => facts(task({ state, finished_at: EIGHT, ran: { coding_agent: RUN_AGENT, model } }));
+    expect(withRan("done", RUN_MODEL)).toContain("Done with");
+    expect(withRan("done", RUN_MODEL)).toContain(RUN_TEXT);
+    expect(withRan("done", null)).toContain(">OpenCode<");
+    expect(withRan("failed", RUN_MODEL)).toContain(RUN_TEXT);
+    expect(facts(task())).not.toContain("Done with");
   });
 });
 
