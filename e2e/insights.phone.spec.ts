@@ -19,7 +19,8 @@ test("on a phone the chosen row opens the Details drawer, and Close goes back to
   await expect(drawer).toBeVisible();
   await expect(drawer).toContainText(TEXT);
   await expect(page).toHaveURL(new RegExp(`/insights\\?q=${WORD}&id=[\\w-]+`));
-  expect(await overflow(page)).toBeLessThanOrEqual(1);
+  // The drawer slides in from the right edge: it sticks out until it has arrived.
+  await expect.poll(() => overflow(page)).toBeLessThanOrEqual(1);
   await drawer.getByRole("button", { name: "Close" }).tap();
   await expect(drawer).toBeHidden();
   await expect(page).not.toHaveURL(/id=/);
