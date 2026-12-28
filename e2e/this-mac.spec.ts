@@ -1,5 +1,6 @@
-// "This Mac" (#320, #364, ADR 0065): in Spanwire's app the Stations page has this machine's stations straight from their doors in its one
-// table, each joined with its row on the hub by its token's prefix; in a browser there are none. Here a stand-in for the app's bridge gives the doors (wire/fixtures/local), and the hub's
+// A station on this machine (#320, #364, #130, ADR 0065): in Spanwire's app the Stations page has this machine's stations straight from their
+// doors in its one table, each joined with its row on the hub by its token's prefix, and each one with a page of its own (#130); in a
+// browser there are none. Here a stand-in for the app's bridge gives the doors (wire/fixtures/local), and the hub's
 // transport stays the browser's, so every request the page makes to the hub can be checked: none carries a local station's data.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -58,18 +59,22 @@ test("the app joins this machine's stations into the one stations table, by thei
   await expect(released).toContainText("This app can't open its door");
   await expect(released).not.toContainText("Opening its door");
 
-  await expect(page.getByTestId("this-mac").getByRole("heading", { name: "This Mac" })).toBeVisible();
+  // Their sessions are not in the table any more: each station has its own page (#130).
+  await expect(page.getByTestId("this-mac")).toHaveCount(0);
   expect(sent.length).toBeGreaterThan(0);
   for (const what of [...SESSIONS.flatMap(s => [s.sessionId, s.name]), "cqse", "apple", "released"]) {
     expect(sent.filter(r => r.includes(what))).toEqual([]);
   }
 });
 
-test("a driven session of this machine opens on its local page, read and steered over its door, and nothing of it goes to the hub", async ({ page }) => {
+test("a driven session of this machine opens on its local page from the station's page, read and steered over its door, and nothing of it goes to the hub", async ({
+  page,
+}) => {
   await signInWithWorkspace(page, "door@example.com", "Door");
   const doors = { apple: { hello: { ...HELLO, name: "apple", boundary: "local" }, sessions: SESSIONS, error: null } };
   const sent = await asTheApp(page, doors, { history: local("response-history.json"), replay: local("response-replay.json") });
-  await page.goto("/sessions");
+  // The station's own page lists its sessions from its door (#130).
+  await page.goto("/local/apple");
   const driven = SESSIONS[0];
   await page.getByTestId("local-session").getByRole("link", { name: driven.name }).click();
   await expect(page).toHaveURL(`/local/apple/${driven.sessionId}`);
@@ -167,7 +172,8 @@ test("this machine's sessions that need you are under Needs you, marked as local
   const row = side.getByRole("link", { name: /wrike-28/ });
   await expect(row.getByTestId("local-mark")).toHaveText("this Mac");
   await row.click();
-  await expect(page).toHaveURL(/\/sessions#session-local-apple-/);
+  // The hub has no row for the station, so the link goes to the station's own page (#130).
+  await expect(page).toHaveURL(/\/local\/apple#session-local-apple-/);
 
   const mine = page.getByTestId("local-session").filter({ hasText: "wrike-28" });
   await mine.getByRole("button", { name: "Continue in Spanwire" }).click();

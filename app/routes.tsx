@@ -16,6 +16,7 @@ import { OrganizationsView } from "./organizations/OrganizationsView";
 import { OverviewView } from "./OverviewView";
 import { PairView } from "./pair/PairView";
 import { NotFound, Root } from "./Root";
+import { LocalStationView } from "./sessions/LocalStationView";
 import { SessionsPageView } from "./sessions/SessionsPageView";
 import { SetUpKeysView } from "./set-up-keys/SetUpKeysView";
 import { TasksView } from "./tasks/TasksView";
@@ -55,10 +56,19 @@ const SESSION_PAGE = createRoute({
   path: "$session",
   component: SessionPage,
 });
-// A session of one of this machine's stations, over its local door (#320); only the app has a way to it.
-const LOCAL_SESSION_PAGE = createRoute({
+// A station this machine's door alone knows has its own page with its sessions read over the door (#130); only the app has a way to it.
+const LOCAL_STATION = createRoute({
   getParentRoute: () => ROOT,
-  path: "/local/$station/$session",
+  path: "/local/$station",
+});
+const LOCAL_STATION_PAGE = createRoute({
+  getParentRoute: () => LOCAL_STATION,
+  path: "/",
+  component: LocalStationPage,
+});
+const LOCAL_SESSION_PAGE = createRoute({
+  getParentRoute: () => LOCAL_STATION,
+  path: "$session",
   component: LocalSessionPage,
 });
 
@@ -100,6 +110,10 @@ function LocalSessionPage() {
   );
 }
 
+function LocalStationPage() {
+  return <LocalStationView lang={LANG} station={LOCAL_STATION_PAGE.useParams().station} />;
+}
+
 const TREE = ROOT.addChildren([
   page("/", OverviewView),
   page("/account", AccountView),
@@ -127,7 +141,7 @@ const TREE = ROOT.addChildren([
         page("/consent", ({ lang }) => <AccountViewPage lang={lang} kind="consent" />),
       ]),
   STATION.addChildren([STATION_PAGE, SESSION_PAGE]),
-  LOCAL_SESSION_PAGE,
+  LOCAL_STATION.addChildren([LOCAL_STATION_PAGE, LOCAL_SESSION_PAGE]),
   TASK_PAGE,
 ]);
 
