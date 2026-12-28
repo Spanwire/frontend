@@ -115,7 +115,7 @@ export function useSend(input: SendBoxInput) {
   const asked = !input.workspace && (input.workspaces?.length ?? 0) > 0;
   const [text, setText] = useState("");
   const [to, setTo] = useState("");
-  const [chosen, setChosen] = useState("");
+  const [chosen, setWorkspace] = useState("");
   const [station, setStation] = useState("");
   const [agent, setAgent] = useState("");
   const [pending, setPending] = useState(false);
@@ -123,6 +123,11 @@ export function useSend(input: SendBoxInput) {
   const into = input.workspace?.id ?? (asked ? chosen : undefined);
   const directory = useDirectory(into || undefined);
   const kind = sendKind(to);
+  // Another workspace lists other agents, so "To" starts over with it.
+  const setChosen = (id: string) => {
+    setWorkspace(id);
+    setTo("");
+  };
   const ready = canSend({ text, pending, workspace: into ?? "", asked });
   async function submit(e?: FormEvent) {
     e?.preventDefault();
