@@ -107,6 +107,9 @@ test("the side bar's search: / puts the cursor in it, it finds sessions as one t
   await search.fill("deploy");
   await search.press("Enter");
   await expect(page).toHaveURL(/\/insights\?q=deploy$/);
+  // An old search address on the Messages page opens in Insights too (#126).
+  await page.goto("/messages?q=deploy");
+  await expect(page).toHaveURL(/\/insights\?q=deploy$/);
 });
 
 test("the Conversation colours: near-black and near-white, with a calm grey side bar", async ({ page }) => {
