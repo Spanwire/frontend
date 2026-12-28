@@ -78,7 +78,7 @@ function useLiveTasks(workspace: string | null | undefined, on: boolean) {
 }
 
 /** The person's stations and sessions, live. */
-function useLiveStations(on: boolean) {
+export function useLiveStations(on: boolean) {
   const [list, setList] = useState<SessionsList>({ stations: [], sessions: [] });
   useEffect(() => {
     if (!on) {

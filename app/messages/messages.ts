@@ -59,7 +59,7 @@ export async function sessionPageOf(open: string, you: string): Promise<string |
 }
 
 /** The chat, kept current by /api/live/messages; null until its first event. */
-function useLiveChat() {
+export function useLiveChat() {
   const [chat, setChat] = useState<Chat | null>(null);
   useEffect(() => follow("/api/live/messages", { chat: setChat }), []);
   return [chat, setChat] as const;

@@ -1,15 +1,14 @@
 // The send box's logic (#124, part of WEB #119): one box sends something into a workspace — its text, and "To": any free agent makes it a
 // task, a chosen agent a message there. All the hub's calls live in this .ts module (ADR 0073); SendBox.tsx only renders what they answer.
-import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { follow } from "@/client/hub";
-import type { Chat, Party, Reachable, SessionsList } from "@/client/types";
+import { useMemo, useState, type FormEvent } from "react";
+import type { Chat, Party, Reachable } from "@/client/types";
 import { fill } from "@/components/fill";
 import { useToast } from "@/components/shell/Toasts";
 import { keyOf } from "../messages/party";
-import { sendChat, type Done } from "../messages/messages";
+import { sendChat, useLiveChat, type Done } from "../messages/messages";
 import { postTask } from "./actions";
 import type { TasksCopy } from "./board";
-import { taskAgents, taskStations, type TaskInput } from "./tasks";
+import { taskAgents, taskStations, useLiveStations, type TaskInput } from "./tasks";
 
 /** The longest text the box takes (the hub's limit, as a task's and a message's). */
 export const MAX_TEXT = 20_000;
@@ -53,16 +52,14 @@ export function directoryOf(chat: Chat | null, workspace: string | undefined): R
 
 /** The agents to write to, live from the chat's stream; `workspace` an id to keep only the agents listed in it. */
 export function useDirectory(workspace: string | undefined): Reachable[] {
-  const [chat, setChat] = useState<Chat | null>(null);
-  useEffect(() => follow("/api/live/messages", { chat: setChat }), []);
+  const [chat] = useLiveChat();
   return useMemo(() => directoryOf(chat, workspace), [chat, workspace]);
 }
 
 /** The stations and coding agents a send box away from a board offers (the Overview's): the person's stations, live, as the board's list
  * them. */
 export function useSendOptions() {
-  const [list, setList] = useState<SessionsList>({ stations: [], sessions: [] });
-  useEffect(() => follow("/api/live/sessions", { sessions: setList }), []);
+  const list = useLiveStations(true);
   const stations = useMemo(() => taskStations(list.stations), [list]);
   return { stations, agents: taskAgents(stations) };
 }
