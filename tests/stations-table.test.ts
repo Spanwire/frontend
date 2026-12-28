@@ -1,6 +1,7 @@
 // Stations that name the same machine stand together in the Stations table (#484): a heading row with the machine's name, how many of its
 // stations are online and how many sessions need the person; the stations under it indented, their names cut to what the machine's name
 // doesn't already say with the whole name for a screen reader; a machine with one shown station stays a plain row with its whole name.
+import type { LocalStation } from "@/client/local";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
@@ -30,11 +31,11 @@ const station = (id: string, name: string, more: Partial<StationView> = {}) =>
     ...more,
   }) as StationView;
 
-const html = (stations: StationView[], sessions: SessionView[] = []) =>
+const html = (stations: StationView[], sessions: SessionView[] = [], doors: LocalStation[] | null = null) =>
   renderToStaticMarkup(
     createElement(StationsTable, {
       stations,
-      doors: null,
+      doors,
       sessions,
       now: Date.UTC(2026, 0, 1),
       t: T,
@@ -71,5 +72,14 @@ describe("the stations table grouped by machine", () => {
     expect(out).not.toContain('aria-label="Laptop"');
     expect(out).toMatch(/<a[^>]*>Tablet<\/a>/);
     expect(out).toContain("pl-8");
+  });
+});
+
+describe("a station of this machine without a hub page", () => {
+  it("links its name to its own page over its door (#130)", () => {
+    const apple = { name: "apple pie", door: "shut", error: "no answer", sessions: [], held: [], tokenPrefix: null, needsYou: 0 };
+    const out = html([], [], [apple as unknown as LocalStation]);
+    expect(out).toContain('href="/local/apple%20pie"');
+    expect(out).toContain("no answer");
   });
 });

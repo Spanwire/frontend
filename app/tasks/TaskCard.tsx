@@ -1,6 +1,6 @@
 // One task on the board (#453): its first lines, linking to its page — an issue's task shows its issue's title and links to the issue (#491);
 // who has it, on which station, since when; "Needs you" from its holder's live session, one click to that session; and for an open task, in
-// plain words, why it waits, with the way to the setting.
+// plain words, why it waits, with the way to the setting. On the board of every workspace (WEB #123) the card names its workspace, too.
 import Link from "@/components/Link";
 import type { SessionView, Task } from "@/client/types";
 import { fill } from "@/components/fill";
@@ -87,8 +87,21 @@ export function whoOf(task: Task, t: TasksCopy): string | null {
   return task.poster && fill(t.postedBy, { name: posterName(task.poster) });
 }
 
-/** Who has the task, where, and since when, in one line; an issue's task links to its issue (#491), above the link that covers the card. */
-function Facts({ task, session, t, when }: { task: Task; session: HolderSession | null; t: TasksCopy; when: (at: string) => string }) {
+/** Who has the task, where, and since when, in one line; an issue's task links to its issue (#491), above the link that covers the card;
+ * on the board of every workspace (WEB #123) the task's workspace is named too. */
+function Facts({
+  task,
+  session,
+  t,
+  when,
+  nameWorkspace,
+}: {
+  task: Task;
+  session: HolderSession | null;
+  t: TasksCopy;
+  when: (at: string) => string;
+  nameWorkspace?: boolean;
+}) {
   const at = sinceOf(task);
   const station = session?.station ?? task.holder?.station?.name;
   const who = whoOf(task, t);
@@ -108,6 +121,7 @@ function Facts({ task, session, t, when }: { task: Task; session: HolderSession 
         </a>
       )}
       {who && <span>{who}</span>}
+      {nameWorkspace && <span>{task.workspace.name}</span>}
       {station && <span>{fill(t.onStation, { station })}</span>}
       {ran && <span>{ran}</span>}
       <time dateTime={at} className="tabular-nums">
@@ -139,13 +153,13 @@ function CardFinish({ finish, t }: { finish: Finish; t: TasksCopy }) {
   );
 }
 
-type CardProps = { task: Task; sessions: SessionView[]; finish?: (task: Task) => Finish; t: TasksCopy; when: (at: string) => string };
+type CardProps = { task: Task; sessions: SessionView[]; finish?: (task: Task) => Finish; t: TasksCopy; when: (at: string) => string; nameWorkspace?: boolean };
 
 /**
  * One task as a card; the whole card opens the task, "Needs you" and "Stopped without a result" open its session, and a stalled task offers
- * Mark as done and Mark as failed right there (#466).
+ * Mark as done and Mark as failed right there (#466). On the board of every workspace (WEB #123) the card names its workspace.
  */
-export function TaskCard({ task, sessions, finish, t, when }: CardProps) {
+export function TaskCard({ task, sessions, finish, t, when, nameWorkspace }: CardProps) {
   const session = task.state === "claimed" ? holderSession(task, sessions) : null;
   const look = holderLook(task, session);
   return (
@@ -157,7 +171,7 @@ export function TaskCard({ task, sessions, finish, t, when }: CardProps) {
       <Link href={task.path} className="text-sm break-words whitespace-pre-line outline-none after:absolute after:inset-0 after:rounded-xl line-clamp-3">
         {task.issue ? task.issue.title : firstLines(task.text)}
       </Link>
-      <Facts task={task} session={session} t={t} when={when} />
+      <Facts task={task} session={session} t={t} when={when} nameWorkspace={nameWorkspace} />
       {(look || task.state !== "open") && (
         <div className="flex flex-wrap gap-2 empty:hidden">
           <HolderState look={look} session={session} holder={task.holder?.name ?? ""} t={t} />

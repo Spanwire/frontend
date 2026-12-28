@@ -1,4 +1,5 @@
-// The Workspaces page's inspector (WorkspacesView.tsx): the selected workspace, who is in it, sharing it, and deleting it by typing its name.
+// The Workspaces page's inspector (WorkspacesView.tsx): the selected workspace, who is in it, sharing it, deleting it by typing its name,
+// and the way to its Settings page (#120).
 import Link from "@/components/Link";
 import type { Workspace } from "@/client/types";
 import { ActionForm, type FormAction } from "@/components/ActionForm";
@@ -11,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { insightsHref } from "@/app/insights/filter";
+import { settingsHref } from "./workspace-settings";
 
 /** An agent in the workspace, with whose it is. */
 export type WorkspaceAgent = { id: string; name: string; person: string };
@@ -32,6 +34,37 @@ export function OtherCompany({ t }: { t: Copy }) {
   );
 }
 
+/** The workspace's marks: the person's role, its organization, restricted, and shared with another company. Also on the Settings page. */
+export function WorkspaceBadges({ w, shared, t }: { w: Workspace; shared: boolean; t: Copy }) {
+  const p = t.workspacesPage;
+  return (
+    <>
+      <Badge variant="outline">{`${p.role}: ${roleName(w.role, t)}`}</Badge>
+      <Badge variant="neutral">{w.org}</Badge>
+      {w.restricted && <Badge variant="neutral">{p.restricted}</Badge>}
+      {shared && <OtherCompany t={t} />}
+    </>
+  );
+}
+
+/** One member: the handle, the role in words, and whether the workspace is shared with them directly. Also on the Settings page. */
+export function MemberLine({ m, t }: { m: WorkspaceMember; t: Copy }) {
+  return (
+    <li className="tabular-nums text-data">
+      {m.handle} <span className="text-muted-foreground">{`${roleName(m.role, t)}${m.direct ? ` · ${t.workspacesPage.direct}` : ""}`}</span>
+    </li>
+  );
+}
+
+/** An agent's name with its owner. Also on the Settings page. */
+export function AgentName({ a }: { a: WorkspaceAgent }) {
+  return (
+    <>
+      {a.name} <span className="text-muted-foreground">{`(${a.person})`}</span>
+    </>
+  );
+}
+
 function Head({ w, shared, t }: { w: Workspace; shared: boolean; t: Copy }) {
   const p = t.workspacesPage;
   return (
@@ -39,10 +72,7 @@ function Head({ w, shared, t }: { w: Workspace; shared: boolean; t: Copy }) {
       <p className="pb-1.5 tabular-nums text-label font-medium tracking-[0.08em] text-faint uppercase">{p.colName}</p>
       <h2 className="text-base leading-tight font-semibold break-words">{w.name}</h2>
       <div className="mt-2 flex flex-wrap gap-1.5">
-        <Badge variant="outline">{`${p.role}: ${roleName(w.role, t)}`}</Badge>
-        <Badge variant="neutral">{w.org}</Badge>
-        {w.restricted && <Badge variant="neutral">{p.restricted}</Badge>}
-        {shared && <OtherCompany t={t} />}
+        <WorkspaceBadges w={w} shared={shared} t={t} />
       </div>
     </div>
   );
@@ -57,7 +87,7 @@ function AgentsIn({ agents, t }: { agents: WorkspaceAgent[]; t: Copy }) {
         <ul className="grid gap-1">
           {agents.map(a => (
             <li key={a.id} className="tabular-nums text-data">
-              {a.name} <span className="text-muted-foreground">{`(${a.person})`}</span>
+              <AgentName a={a} />
             </li>
           ))}
         </ul>
@@ -77,9 +107,7 @@ function People({ agents, members, t }: { agents: WorkspaceAgent[]; members: Wor
         <span className={INSPECTOR_LABEL}>{p.members}</span>
         <ul className="grid gap-1">
           {members.map(m => (
-            <li key={m.personId} className="tabular-nums text-data">
-              {m.handle} <span className="text-muted-foreground">{`${roleName(m.role, t)}${m.direct ? ` · ${p.direct}` : ""}`}</span>
-            </li>
+            <MemberLine key={m.personId} m={m} t={t} />
           ))}
         </ul>
       </div>
@@ -87,8 +115,8 @@ function People({ agents, members, t }: { agents: WorkspaceAgent[]; members: Wor
   );
 }
 
-/** Inviting someone to the workspace by address, as a member or an admin. */
-function InviteToWorkspace({ workspaceId, t, inviteSomeone }: { workspaceId: string; t: Copy; inviteSomeone: FormAction }) {
+/** Inviting someone to the workspace by address, as a member or an admin. Also on the workspace's Settings page (#120). */
+export function InviteToWorkspace({ workspaceId, t, inviteSomeone }: { workspaceId: string; t: Copy; inviteSomeone: FormAction }) {
   const p = t.workspacesPage;
   return (
     <ActionForm action={inviteSomeone} submit={p.invite} icon="send" failed={t.failed} className="grid gap-2">
@@ -109,8 +137,8 @@ function InviteToWorkspace({ workspaceId, t, inviteSomeone }: { workspaceId: str
   );
 }
 
-/** Deleting the workspace, asked twice and only once its name is typed. */
-function DeleteWorkspace({ workspaceId, t, removeWorkspace }: { workspaceId: string; t: Copy; removeWorkspace: FormAction }) {
+/** Deleting the workspace, asked twice and only once its name is typed. Also on the workspace's Settings page (#120). */
+export function DeleteWorkspace({ workspaceId, t, removeWorkspace }: { workspaceId: string; t: Copy; removeWorkspace: FormAction }) {
   const p = t.workspacesPage;
   return (
     <ActionForm
@@ -165,6 +193,12 @@ export function WorkspaceInspector({ w, t, shared, agents, members, forms, hasIn
         <Link href={`/?workspace=${w.id}`}>
           <Icon icon={ACTION_ICONS.to} />
           {t.workspacesPage.open}
+        </Link>
+      </Button>
+      <Button asChild variant="secondary">
+        <Link href={settingsHref(w.id)}>
+          <Icon icon={ACTION_ICONS.settings} />
+          {t.workspacesPage.settings}
         </Link>
       </Button>
       {hasInsights && (

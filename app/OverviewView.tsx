@@ -6,22 +6,15 @@ import { NAV_ICONS } from "@/components/icons";
 import { Page } from "@/components/shell/AppShell";
 import { NoWorkspaceCard } from "@/components/shell/NoWorkspaceCard";
 import { AppShell } from "@/components/shell/Shell";
-import { useHasInsights } from "@/components/shell/has-insights";
-import { useHasTasks } from "@/components/shell/has-tasks";
-import { WorkspaceInsights } from "./insights/WorkspaceInsights";
 import { ACTIVITY_MINUTES, useOverview } from "./overview";
-import { WorkspaceTasks } from "./tasks/WorkspaceTasks";
+import { SendBox } from "./tasks/SendBox";
+import { postInto, useSendOptions } from "./tasks/send";
 
-/**
- * The overview (ADR 0048): one workspace as the Grid shows it, the one in ?workspace= or the person's first. Its key figures, the wire
- * graph and the message log stay live through /api/live/workspace; the inspector shows the selected agent. Where the hub has tasks, its
- * tasks are a view of their own (#459).
- */
+/** The overview (ADR 0048): one workspace as the Grid shows it, the one in ?workspace= or the person's first, live through /api/live/workspace, with the inspector for the selected agent. */
 export function OverviewView({ lang }: { lang: Language }) {
   const t = copyFor(lang);
   const o = useOverview(t);
-  const hasTasks = useHasTasks();
-  const hasInsights = useHasInsights();
+  const send = useSendOptions();
   if (o.state === "reading") {
     return (
       <AppShell lang={lang} place={{ nav: "overview", here: t.nav.overview }}>
@@ -39,21 +32,17 @@ export function OverviewView({ lang }: { lang: Language }) {
     );
   }
   const { chosen, shown, actions } = o;
-  const tasks = hasTasks ? { label: t.tasks.title, view: <WorkspaceTasks workspace={chosen.id} t={t.tasks} /> } : undefined;
-  const insights = hasInsights
-    ? { label: t.insights.title, view: <WorkspaceInsights workspace={chosen.id} t={t.insights} states={t.tasks.states} /> }
-    : undefined;
   return (
     <AppShell lang={lang} place={{ nav: "overview", org: { name: chosen.org, href: "/organizations" }, here: chosen.name, workspaceId: chosen.id }}>
       <WorkspaceView
         key={chosen.id}
         {...shown}
         t={t.grid}
+        insights={t.insights}
         actions={actions}
         activityMinutes={ACTIVITY_MINUTES}
         idleMinutes={IDLE_MINUTES}
-        tasks={tasks}
-        insights={insights}
+        box={<SendBox t={t.tasks} post={postInto(chosen)} stations={send.stations} agents={send.agents} workspace={chosen} disabled={false} />}
       />
     </AppShell>
   );

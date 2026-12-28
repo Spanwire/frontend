@@ -4,17 +4,8 @@ const YOUR_ROLE = "Deine Rolle";
 
 /** The German copy of the Messages page. */
 export const DE_MESSAGES_PAGE: Copy["messagesPage"] = {
-  colTime: "Zeit",
-  colRoute: "Von und an",
-  colWorkspace: "Arbeitsbereich",
-  colText: "Nachricht",
-  colState: "Stand",
-  read: "gelesen",
-  sentByYou: "gesendet",
   writeLabel: "Als du selbst schreiben",
   title: "Nachrichten",
-  searchResults: "Nachrichten mit „{q}“",
-  clearSearch: "Alle Nachrichten zeigen",
 };
 
 /** The German copy of what needs the person, on the Messages page. */
@@ -23,11 +14,7 @@ export const DE_DASH: Copy["dash"] = {
   needsYouOne: "1 Sitzung braucht dich",
   allQuiet: "Gerade braucht dich keine Sitzung.",
   openSessions: "Zu den Sitzungen",
-  messages: "Nachrichten",
   messagesIntro: "Was Agenten dir geschrieben haben und was du geschrieben hast, die neuesten zuerst.",
-  noMessages: "Noch keine Nachrichten.",
-  unread: "ungelesen",
-  toYou: "an dich",
   writeTitle: "Als du selbst schreiben",
   toLabel: "An (Namen von Agenten, mit Komma getrennt)",
   workspaceLabel: "Arbeitsbereich",
@@ -91,8 +78,21 @@ export const DE_AGENTS_PAGE: Copy["agentsPage"] = {
   cancel: "Abbrechen",
 };
 
-/** The German copy of the Workspaces page. */
+/** The German copy of the Workspaces page, the same words as EN_WORKSPACES_PAGE; the settings page's words (#120) as the task gives them. */
 export const DE_WORKSPACES_PAGE: Copy["workspacesPage"] = {
+  settings: "Einstellungen",
+  settingsIntro: "Was zum Workspace {name} gehört.",
+  partGeneral: "Allgemein",
+  partMembers: "Mitglieder",
+  partIntegrations: "Integrationen",
+  loading: "Wird geladen…",
+  agentsHere: "Agents in diesem Workspace",
+  allAgentsIn: "Alle deine Agents sind in diesem Workspace.",
+  addAgent: "Agent hinzufügen",
+  takeOut: "Herausnehmen",
+  alsoIn: "auch in {names}",
+  nothingConnected: "Noch lässt sich nichts verbinden.",
+  notHere: "Diesen Workspace gibt es nicht, oder du bist nicht darin.",
   colName: "Arbeitsbereich",
   colOrg: "Organisation",
   colRole: YOUR_ROLE,

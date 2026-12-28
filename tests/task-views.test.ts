@@ -1,7 +1,8 @@
 // What the task pages draw (#453): a card's "Needs you" leads to the holder's session in one click and says so to a screen reader; an open
 // task says why it waits and links to the setting; a task from a GitHub issue shows its issue's title and links the issue (#491); a station's
 // setting for tasks offers its three choices, off by default, and lists its agents' room for another task (#490); the side bar shows Tasks
-// only where the hub has them; the notifications about tasks are sentences in either language.
+// only where the hub has them; the notifications about tasks are sentences in either language; the send box says which of the two it will
+// be and asks for the workspace first on the board of every workspace (#124).
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
@@ -126,6 +127,21 @@ describe("a task on the board", () => {
   it("shows what a done task ran with on the card, and not for an open one", () => {
     expect(card(task({ state: "done", finished_at: EIGHT, ran: { coding_agent: RUN_AGENT, model: RUN_MODEL } }))).toContain(RUN_TEXT);
     expect(card(task())).not.toContain(RUN_MODEL);
+  });
+});
+
+describe("a card on the board of every workspace (WEB #123)", () => {
+  const named = (t: ReturnType<typeof task>) =>
+    renderToStaticMarkup(createElement(TaskCard, { task: t, sessions: [], t: EN.tasks, when, nameWorkspace: true }));
+
+  it("names the task's workspace beside who has it", () => {
+    const html = named(task({ state: "claimed", holder: HOLDER }));
+    expect(html).toContain(">Home<");
+    expect(html.indexOf("Home")).toBeLessThan(html.indexOf("on Mac"));
+  });
+
+  it("stays silent about the workspace on a workspace's own board", () => {
+    expect(card(task())).not.toContain(">Home<");
   });
 });
 

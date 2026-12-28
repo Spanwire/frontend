@@ -1,10 +1,11 @@
+// The sessions of one of this machine's stations (#130), read only from its door, on that station's page: a driven one opens on its local
+// page, any other can continue in Spanwire (#366). Nothing of them goes to the hub.
 import type { DoorSession, LocalStation } from "@/client/local";
 import Link from "@/components/Link";
-import { localPlatform } from "@/client/local";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { SessionsCopy } from "./copy";
 import { localPageOf } from "./local-start";
-import { localRowId } from "./local-take-over";
+import { localRowId, needsYou } from "./local-take-over";
 import { LocalTakeOver } from "./LocalTakeOver";
 import { LINKED } from "./session-text";
 
@@ -16,7 +17,7 @@ function stateText(x: DoorSession, t: SessionsCopy): string {
   return t[`state_${state}`];
 }
 
-/** One session of this machine's stations: its name (a driven one's to its local page), its station, its state, Continue in Spanwire. */
+/** One session of this machine's station: its name (a driven one's to its local page), its state, Continue in Spanwire. */
 function LocalRow({ door, x, t }: { door: LocalStation; x: DoorSession; t: SessionsCopy }) {
   return (
     <TableRow id={localRowId(door.name, x.sessionId)} data-testid="local-session" className={LINKED}>
@@ -29,7 +30,6 @@ function LocalRow({ door, x, t }: { door: LocalStation; x: DoorSession; t: Sessi
           x.name || x.shortId
         )}
       </TableCell>
-      <TableCell>{door.name}</TableCell>
       <TableCell>{stateText(x, t)}</TableCell>
       <TableCell className="text-right">
         <LocalTakeOver door={door} x={x} t={t} />
@@ -38,19 +38,25 @@ function LocalRow({ door, x, t }: { door: LocalStation; x: DoorSession; t: Sessi
   );
 }
 
-/** The sessions of this machine's stations: a driven one opens on its local page, read over the station's door; any other can continue in
- * Spanwire (#366). Each row has an id the side bar's Needs you links to. */
-function LocalSessions({ stations, t }: { stations: LocalStation[]; t: SessionsCopy }) {
-  const rows = stations.flatMap(door => door.sessions.map(x => ({ door, x })));
+/** The sessions of this machine's stations in the order the person needs them: those that need the person first, the door's order else. */
+export function orderedSessions(stations: LocalStation[]): { door: LocalStation; x: DoorSession }[] {
+  return stations.flatMap(door => door.sessions.map(x => ({ door, x }))).sort((a, b) => Number(needsYou(b.x)) - Number(needsYou(a.x)));
+}
+
+/**
+ * The sessions of this machine's station on its page (#130): a driven one opens on its local page, any other can continue in Spanwire
+ * (#366). Each row has an id the side bar's Needs you links to.
+ */
+export function LocalSessions({ stations, t }: { stations: LocalStation[]; t: SessionsCopy }) {
+  const rows = orderedSessions(stations);
   if (!rows.length) {
     return null;
   }
   return (
-    <Table aria-label={t.thisMacSessions}>
+    <Table aria-label={t.localSessions}>
       <TableHeader>
         <TableRow>
           <TableHead>{t.colSession}</TableHead>
-          <TableHead>{t.station}</TableHead>
           <TableHead>{t.colState}</TableHead>
           <TableHead>
             <span className="sr-only">{t.colActions}</span>
@@ -63,23 +69,5 @@ function LocalSessions({ stations, t }: { stations: LocalStation[]; t: SessionsC
         ))}
       </TableBody>
     </Table>
-  );
-}
-
-/**
- * The sessions on this machine's stations in Spanwire's app (#320, ADR 0065), straight from their doors; the stations themselves are rows
- * of the stations' table (#364). In a browser there is no way to them, and it doesn't show.
- */
-export function ThisMac({ stations, t }: { stations: LocalStation[] | null; t: SessionsCopy }) {
-  if (!stations?.some(s => s.sessions.length)) {
-    return null;
-  }
-  return (
-    <section aria-labelledby="this-mac" className="grid gap-2" data-testid="this-mac">
-      <h2 id="this-mac" className="text-[15px] font-semibold">
-        {t.thisMac[localPlatform() ?? "macos"]}
-      </h2>
-      <LocalSessions stations={stations} t={t} />
-    </section>
   );
 }
