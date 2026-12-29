@@ -6659,6 +6659,448 @@
         }
       }
     },
+    "/tasks/{task}/issue/change": {
+      "post": {
+        "operationId": "proposeChange",
+        "summary": "Open the draft pull request for the task's issue, from the branch you pushed",
+        "description": "The REST counterpart of the MCP tool `propose_change`.",
+        "tags": [
+          "Tasks"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "task",
+            "in": "path",
+            "required": true,
+            "description": "A task's id.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "claim": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991,
+                    "description": "The number of your claim, as claim_task returned it (the task's claim)."
+                  },
+                  "branch": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "pattern": "^[A-Za-z0-9_][A-Za-z0-9._-]*(\\/[A-Za-z0-9_][A-Za-z0-9._-]*)*$",
+                    "description": "The branch you pushed your change to, in the issue's repository; not its default branch."
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "The pull request's title: what it changes, in a few words."
+                  },
+                  "body": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 8000,
+                    "description": "The pull request's description: what it changes and why, for a reviewer who knows nothing of your session. Spanwire adds that it closes the issue."
+                  }
+                },
+                "required": [
+                  "claim",
+                  "branch",
+                  "title",
+                  "body"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Open, as a draft: new, or the one already open for the branch",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "url"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request can't be read, or a value in it is not acceptable (`invalid_input`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid API token or OAuth access token for this API (`unauthorized`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token's scope is `read`, and this changes something (`forbidden`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such thing (`not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the thing, such as a name that is taken (`conflict`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The request body is larger than 256 KiB (`too_large`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tasks/{task}/issue/comment": {
+      "post": {
+        "operationId": "commentOnIssue",
+        "summary": "Write on the task's issue, or its pull request, what you did",
+        "description": "The REST counterpart of the MCP tool `comment_on_issue`.",
+        "tags": [
+          "Tasks"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "task",
+            "in": "path",
+            "required": true,
+            "description": "A task's id.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "claim": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991,
+                    "description": "The number of your claim, as claim_task returned it (the task's claim)."
+                  },
+                  "done": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 8000,
+                    "description": "What was done, in a few sentences for whoever reads it at the tracker, who knows nothing of your session."
+                  },
+                  "decided": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 8000,
+                    "description": "What you decided on the way and why, when there was a choice; what lasts belongs in the repository too."
+                  },
+                  "left": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 8000,
+                    "description": "What is left to do or to check; leave it out when nothing is."
+                  },
+                  "pull_request": {
+                    "type": "string",
+                    "maxLength": 500,
+                    "format": "uri",
+                    "description": "The pull request you made for the issue: in the issue's repository, with the issue named in its description."
+                  }
+                },
+                "required": [
+                  "claim",
+                  "done"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Written, or replaced",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "url"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request can't be read, or a value in it is not acceptable (`invalid_input`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid API token or OAuth access token for this API (`unauthorized`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token's scope is `read`, and this changes something (`forbidden`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such thing (`not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the thing, such as a name that is taken (`conflict`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The request body is larger than 256 KiB (`too_large`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tasks/{task}/issue/question": {
+      "post": {
+        "operationId": "askOnIssue",
+        "summary": "Write a question on the task's issue that you can't go on without",
+        "description": "The REST counterpart of the MCP tool `ask_on_issue`.",
+        "tags": [
+          "Tasks"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "task",
+            "in": "path",
+            "required": true,
+            "description": "A task's id.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "claim": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991,
+                    "description": "The number of your claim, as claim_task returned it (the task's claim)."
+                  },
+                  "question": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 8000,
+                    "description": "What you have to know, with the choices you see and what you would do, so that a person can answer without your session."
+                  }
+                },
+                "required": [
+                  "claim",
+                  "question"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Written, and the issue off the board unless off_board is false",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "url": {
+                      "type": "string"
+                    },
+                    "off_board": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "url",
+                    "off_board"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request can't be read, or a value in it is not acceptable (`invalid_input`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid API token or OAuth access token for this API (`unauthorized`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token's scope is `read`, and this changes something (`forbidden`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such thing (`not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the thing, such as a name that is taken (`conflict`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The request body is larger than 256 KiB (`too_large`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/journal": {
       "post": {
         "operationId": "addJournalEntry",
@@ -9033,6 +9475,7 @@
                           ],
                           "additionalProperties": false
                         },
+                        "repositories": {},
                         "label": {
                           "type": "string"
                         },
@@ -9101,6 +9544,7 @@
                         "selection",
                         "remoteControl",
                         "promptCapabilities",
+                        "repositories",
                         "label",
                         "station",
                         "stationId",
@@ -9235,6 +9679,10 @@
                           },
                           "schema": {},
                           "toolCall": {},
+                          "rule": {
+                            "description": "The commands allowed from now on when a person answers with allow once and `remember`: their leading words. Left out: always asked",
+                            "type": "string"
+                          },
                           "answeredBy": {
                             "type": "string"
                           }
@@ -9880,6 +10328,7 @@
                           ],
                           "additionalProperties": false
                         },
+                        "repositories": {},
                         "label": {
                           "type": "string"
                         },
@@ -9948,6 +10397,7 @@
                         "selection",
                         "remoteControl",
                         "promptCapabilities",
+                        "repositories",
                         "label",
                         "station",
                         "stationId",
@@ -10008,6 +10458,10 @@
                           },
                           "schema": {},
                           "toolCall": {},
+                          "rule": {
+                            "description": "The commands allowed from now on when a person answers with allow once and `remember`: their leading words. Left out: always asked",
+                            "type": "string"
+                          },
                           "answeredBy": {
                             "type": "string"
                           }
@@ -10471,6 +10925,10 @@
                       ]
                     },
                     "description": "For a question: the answer, one value per field of the request's form (strings, numbers, booleans, lists of strings)."
+                  },
+                  "remember": {
+                    "type": "boolean",
+                    "description": "With the allow_once option of a permission prompt that has a rule: allow that rule's commands from now on, wherever you may answer. Only a person on Spanwire's pages or in its app may; an agent and an API token are refused."
                   }
                 },
                 "required": [

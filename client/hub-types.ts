@@ -1057,6 +1057,7 @@ export type ListStationsOk = {
             why?: "tasks" | "starting" | "unmeasured" | "cpu" | "memory" | "model_server" | "claude_limit";
             at: string;
           } | null;
+          repositoryTokens: boolean;
         },
         ...{
           id: string;
@@ -1086,6 +1087,7 @@ export type ListStationsOk = {
             why?: "tasks" | "starting" | "unmeasured" | "cpu" | "memory" | "model_server" | "claude_limit";
             at: string;
           } | null;
+          repositoryTokens: boolean;
         }[],
       ];
     } | null;
@@ -1329,6 +1331,7 @@ export type AddStationOk = {
             why?: "tasks" | "starting" | "unmeasured" | "cpu" | "memory" | "model_server" | "claude_limit";
             at: string;
           } | null;
+          repositoryTokens: boolean;
         },
         ...{
           id: string;
@@ -1358,6 +1361,7 @@ export type AddStationOk = {
             why?: "tasks" | "starting" | "unmeasured" | "cpu" | "memory" | "model_server" | "claude_limit";
             at: string;
           } | null;
+          repositoryTokens: boolean;
         }[],
       ];
     } | null;
@@ -1659,6 +1663,7 @@ export type ApprovePairingOk = {
             why?: "tasks" | "starting" | "unmeasured" | "cpu" | "memory" | "model_server" | "claude_limit";
             at: string;
           } | null;
+          repositoryTokens: boolean;
         },
         ...{
           id: string;
@@ -1688,6 +1693,7 @@ export type ApprovePairingOk = {
             why?: "tasks" | "starting" | "unmeasured" | "cpu" | "memory" | "model_server" | "claude_limit";
             at: string;
           } | null;
+          repositoryTokens: boolean;
         }[],
       ];
     } | null;
@@ -2014,6 +2020,7 @@ export type ReissueStationOk = {
             why?: "tasks" | "starting" | "unmeasured" | "cpu" | "memory" | "model_server" | "claude_limit";
             at: string;
           } | null;
+          repositoryTokens: boolean;
         },
         ...{
           id: string;
@@ -2043,6 +2050,7 @@ export type ReissueStationOk = {
             why?: "tasks" | "starting" | "unmeasured" | "cpu" | "memory" | "model_server" | "claude_limit";
             at: string;
           } | null;
+          repositoryTokens: boolean;
         }[],
       ];
     } | null;
@@ -2423,6 +2431,7 @@ export type ListSessionsOk = {
             why?: "tasks" | "starting" | "unmeasured" | "cpu" | "memory" | "model_server" | "claude_limit";
             at: string;
           } | null;
+          repositoryTokens: boolean;
         },
         ...{
           id: string;
@@ -2452,6 +2461,7 @@ export type ListSessionsOk = {
             why?: "tasks" | "starting" | "unmeasured" | "cpu" | "memory" | "model_server" | "claude_limit";
             at: string;
           } | null;
+          repositoryTokens: boolean;
         }[],
       ];
     } | null;
@@ -2657,6 +2667,7 @@ export type ListSessionsOk = {
     promptCapabilities: {
       image: boolean;
     };
+    repositories: unknown;
     label: string;
     state: "needs_you" | "working" | "unsaved" | "pr_open" | "done" | "unknown" | "stopped";
     stopped: boolean;
@@ -2932,6 +2943,7 @@ export type ReadSessionOk = {
     promptCapabilities: {
       image: boolean;
     };
+    repositories: unknown;
     label: string;
     station: string;
     stationId: string;
@@ -2973,6 +2985,10 @@ export type ReadSessionOk = {
     }[];
     schema?: unknown;
     toolCall?: unknown;
+    /**
+     * The commands allowed from now on when a person answers with allow once and `remember`: their leading words. Left out: always asked
+     */
+    rule?: string;
     answeredBy?: string;
   }[];
   seq: number;
@@ -3082,6 +3098,7 @@ export type GetSessionStateOk = {
     promptCapabilities: {
       image: boolean;
     };
+    repositories: unknown;
     label: string;
     station: string;
     stationId: string;
@@ -3106,6 +3123,10 @@ export type GetSessionStateOk = {
     }[];
     schema?: unknown;
     toolCall?: unknown;
+    /**
+     * The commands allowed from now on when a person answers with allow once and `remember`: their leading words. Left out: always asked
+     */
+    rule?: string;
     answeredBy?: string;
   }[];
 };
@@ -3199,6 +3220,10 @@ export type AnswerSessionBody = {
   values?: {
     [k: string]: string | number | boolean | string[];
   };
+  /**
+   * With the allow_once option of a permission prompt that has a rule: allow that rule's commands from now on, wherever you may answer. Only a person on Spanwire's pages or in its app may; an agent and an API token are refused.
+   */
+  remember?: boolean;
 };
 /** Switch a driven session's permission mode */
 export type SetSessionModeOk = {
@@ -4768,6 +4793,24 @@ export type ChangeConnectorGroupBody = {
 export type DeleteConnectorGroupOk = {
   deleted: true;
 };
+/** The commands you allow from now on: Spanwire answers their permission prompts with allow once */
+export type ListPermissionRulesOk = {
+  rules: {
+    id: string;
+    /**
+     * The leading words of the commands it allows, such as `npx eslint`
+     */
+    words: string;
+    /**
+     * An ISO 8601 time
+     */
+    createdAt: string;
+  }[];
+};
+/** Delete a rule: its commands are asked about again, from the next prompt on */
+export type DeletePermissionRuleOk = {
+  deleted: true;
+};
 /** Set what an agent may do with sessions for you; what is left out stays, and it holds from the agent's next call (not with an API token) */
 export type SetAgentGrantsOk = {
   agentId: string;
@@ -5461,6 +5504,24 @@ export type ListPluginPlacesOk = {
    */
   installUrl: string | null;
 };
+/** Whether the default branch of each place you chose has rules */
+export type ListPluginPlaceRulesOk = {
+  places: {
+    place: string;
+    /**
+     * Its default branch; null when the tracker couldn't tell
+     */
+    branch: string | null;
+    /**
+     * Whether branch protection or a ruleset holds that branch; null when the tracker couldn't tell
+     */
+    rules: boolean | null;
+  }[];
+  /**
+   * The places whose default branch no rule holds: warn of them
+   */
+  unguarded: string[];
+};
 /** Choose the places your connection covers, and its workspaces */
 export type ChoosePluginPlacesOk = {
   plugin: string;
@@ -5697,6 +5758,66 @@ export type PickPluginIssueBody = {
    */
   issue: string;
 };
+/** Which label puts the open issues of which of your places on the boards */
+export type ListPluginLabelsOk = {
+  labels: {
+    place: string;
+    /**
+     * The label, in any case
+     */
+    label: string;
+    /**
+     * The workspaces the place feeds now, whose boards its labelled issues go on
+     */
+    workspaces: string[];
+  }[];
+};
+/** Set up the label that puts a place's open issues, as your tasks, on the boards of the workspaces it feeds */
+export type SetPluginLabelOk = {
+  labels: {
+    place: string;
+    /**
+     * The label, in any case
+     */
+    label: string;
+    /**
+     * The workspaces the place feeds now, whose boards its labelled issues go on
+     */
+    workspaces: string[];
+  }[];
+};
+/** What setPluginLabel takes in its body. */
+export type SetPluginLabelBody = {
+  /**
+   * One of the places you chose, by its name (for GitHub, owner/repository).
+   */
+  place: string;
+  /**
+   * The label that puts an open issue of the place on the board, in any case; left out, "ready-for-agent".
+   */
+  label?: string;
+};
+/** End a place's label; the tasks it put on the board stay */
+export type RemovePluginLabelOk = {
+  labels: {
+    place: string;
+    /**
+     * The label, in any case
+     */
+    label: string;
+    /**
+     * The workspaces the place feeds now, whose boards its labelled issues go on
+     */
+    workspaces: string[];
+  }[];
+};
+/** What removePluginLabel takes in its query. */
+export type RemovePluginLabelQuery = {
+  /**
+   * One of the places you chose, by its name (for GitHub, owner/repository).
+   */
+  place?: string;
+};
 
 /** Every operation of /api/v1 by its operationId. */
 export type Operations = {
@@ -5923,6 +6044,8 @@ export type Operations = {
     ok: ChangeConnectorGroupOk;
   };
   deleteConnectorGroup: { method: "DELETE"; path: "/connector-groups/{group}"; params: "group"; query: never; body: never; ok: DeleteConnectorGroupOk };
+  listPermissionRules: { method: "GET"; path: "/permission-rules"; params: never; query: never; body: never; ok: ListPermissionRulesOk };
+  deletePermissionRule: { method: "DELETE"; path: "/permission-rules/{rule}"; params: "rule"; query: never; body: never; ok: DeletePermissionRuleOk };
   setAgentGrants: { method: "PATCH"; path: "/agents/{agentId}/grants"; params: "agentId"; query: never; body: SetAgentGrantsBody; ok: SetAgentGrantsOk };
   listAgentCalls: { method: "GET"; path: "/agent-calls"; params: never; query: ListAgentCallsQuery; body: never; ok: ListAgentCallsOk };
   addJournalEntry: { method: "POST"; path: "/journal"; params: never; query: never; body: AddJournalEntryBody; ok: AddJournalEntryOk };
@@ -5976,6 +6099,7 @@ export type Operations = {
   };
   listPluginConnections: { method: "GET"; path: "/plugin-connections"; params: never; query: never; body: never; ok: ListPluginConnectionsOk };
   listPluginPlaces: { method: "GET"; path: "/plugins/{plugin}/places"; params: "plugin"; query: never; body: never; ok: ListPluginPlacesOk };
+  listPluginPlaceRules: { method: "GET"; path: "/plugins/{plugin}/places/rules"; params: "plugin"; query: never; body: never; ok: ListPluginPlaceRulesOk };
   choosePluginPlaces: {
     method: "PUT";
     path: "/plugins/{plugin}/connection";
@@ -6003,6 +6127,16 @@ export type Operations = {
   };
   listPluginIssues: { method: "GET"; path: "/plugins/{plugin}/issues"; params: "plugin"; query: ListPluginIssuesQuery; body: never; ok: ListPluginIssuesOk };
   pickPluginIssue: { method: "POST"; path: "/plugins/{plugin}/issues/pick"; params: "plugin"; query: never; body: PickPluginIssueBody; ok: PickPluginIssueOk };
+  listPluginLabels: { method: "GET"; path: "/plugins/{plugin}/labels"; params: "plugin"; query: never; body: never; ok: ListPluginLabelsOk };
+  setPluginLabel: { method: "PUT"; path: "/plugins/{plugin}/labels"; params: "plugin"; query: never; body: SetPluginLabelBody; ok: SetPluginLabelOk };
+  removePluginLabel: {
+    method: "DELETE";
+    path: "/plugins/{plugin}/labels";
+    params: "plugin";
+    query: RemovePluginLabelQuery;
+    body: never;
+    ok: RemovePluginLabelOk;
+  };
 };
 
 /** Where each operation is, for the hub client. */
@@ -6111,6 +6245,8 @@ export const OPERATIONS = {
   createConnectorGroup: { method: "POST", path: "/connector-groups" },
   changeConnectorGroup: { method: "PATCH", path: "/connector-groups/{group}" },
   deleteConnectorGroup: { method: "DELETE", path: "/connector-groups/{group}" },
+  listPermissionRules: { method: "GET", path: "/permission-rules" },
+  deletePermissionRule: { method: "DELETE", path: "/permission-rules/{rule}" },
   setAgentGrants: { method: "PATCH", path: "/agents/{agentId}/grants" },
   listAgentCalls: { method: "GET", path: "/agent-calls" },
   addJournalEntry: { method: "POST", path: "/journal" },
@@ -6129,12 +6265,16 @@ export const OPERATIONS = {
   startPluginConnection: { method: "POST", path: "/plugins/{plugin}/connect" },
   listPluginConnections: { method: "GET", path: "/plugin-connections" },
   listPluginPlaces: { method: "GET", path: "/plugins/{plugin}/places" },
+  listPluginPlaceRules: { method: "GET", path: "/plugins/{plugin}/places/rules" },
   choosePluginPlaces: { method: "PUT", path: "/plugins/{plugin}/connection" },
   disconnectPlugin: { method: "DELETE", path: "/plugins/{plugin}/connection" },
   listWorkspacePluginPlaces: { method: "GET", path: "/workspaces/{workspace}/plugins/{plugin}/places" },
   chooseWorkspacePluginPlaces: { method: "PUT", path: "/workspaces/{workspace}/plugins/{plugin}/places" },
   listPluginIssues: { method: "GET", path: "/plugins/{plugin}/issues" },
   pickPluginIssue: { method: "POST", path: "/plugins/{plugin}/issues/pick" },
+  listPluginLabels: { method: "GET", path: "/plugins/{plugin}/labels" },
+  setPluginLabel: { method: "PUT", path: "/plugins/{plugin}/labels" },
+  removePluginLabel: { method: "DELETE", path: "/plugins/{plugin}/labels" },
 } as const;
 
 /** The sessions event of /api/live/sessions. */
@@ -6261,6 +6401,7 @@ export type LiveSessionsSessions = {
             why?: "tasks" | "starting" | "unmeasured" | "cpu" | "memory" | "model_server" | "claude_limit";
             at: string;
           } | null;
+          repositoryTokens: boolean;
         },
         ...{
           id: string;
@@ -6290,6 +6431,7 @@ export type LiveSessionsSessions = {
             why?: "tasks" | "starting" | "unmeasured" | "cpu" | "memory" | "model_server" | "claude_limit";
             at: string;
           } | null;
+          repositoryTokens: boolean;
         }[],
       ];
     } | null;
@@ -6495,6 +6637,7 @@ export type LiveSessionsSessions = {
     promptCapabilities: {
       image: boolean;
     };
+    repositories: unknown;
     label: string;
     state: "needs_you" | "working" | "unsaved" | "pr_open" | "done" | "unknown" | "stopped";
     stopped: boolean;
@@ -6926,6 +7069,7 @@ export type LiveSessionSession = {
     promptCapabilities: {
       image: boolean;
     };
+    repositories: unknown;
     label: string;
     station: string;
     stationId: string;
@@ -6950,6 +7094,10 @@ export type LiveSessionSession = {
     }[];
     schema?: unknown;
     toolCall?: unknown;
+    /**
+     * The commands allowed from now on when a person answers with allow once and `remember`: their leading words. Left out: always asked
+     */
+    rule?: string;
     answeredBy?: string;
   }[];
 };

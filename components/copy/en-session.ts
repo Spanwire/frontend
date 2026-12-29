@@ -64,6 +64,8 @@ export const EN_SESSION = {
   needsYou: "Needs you",
   permissionTitle: "Permission: {title}",
   questionTitle: "Question: {title}",
+  allowFromNow: "Allow {rule} from now on",
+  allowFromNowHint: "From now on, commands that begin with {rule} are allowed without asking, in every folder of every station you direct.",
   answeredBy: "Answered by {name}.",
   answer: "Answer",
   decline: "Decline",

@@ -66,6 +66,8 @@ export const DE_SESSION: Copy["session"] = {
   needsYou: "Braucht dich",
   permissionTitle: "Erlaubnis: {title}",
   questionTitle: "Frage: {title}",
+  allowFromNow: "{rule} ab jetzt erlauben",
+  allowFromNowHint: "Ab jetzt sind Befehle, die mit {rule} beginnen, ohne Nachfrage erlaubt, in jedem Ordner jeder Station, die du lenkst.",
   answeredBy: "Beantwortet von {name}.",
   answer: "Antworten",
   decline: "Ablehnen",

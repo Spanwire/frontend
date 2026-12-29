@@ -48,6 +48,7 @@ const HOST = {
       wait: null,
       speed: null,
       room: null,
+      repositoryTokens: false,
     },
   ],
 } satisfies NonNullable<StationView["host"]>;
