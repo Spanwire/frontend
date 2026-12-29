@@ -4,6 +4,7 @@
 @import "../brand/theme.css";
 /* The app's look is Conversation (brand design-system.md, ADR 0059): the Claude and ChatGPT apps' greys over Grid's tokens. */
 @import "../brand/conversation.css";
+@import "tw-shimmer";
 
 /* Tailwind's dark: follows the theme the person pinned (data-theme on <html>, set by next-app-kit's display settings), else the system (brand README). */
 @custom-variant dark {
@@ -38,6 +39,22 @@
   --color-bubble-foreground: var(--bubble-foreground);
   /* The UI font is the system's, as in the Claude and ChatGPT apps; ids and code stay Geist Mono. */
   --font-sans: system-ui, -apple-system, "Segoe UI", Ubuntu, "Helvetica Neue", sans-serif;
+  @keyframes collapsible-down {
+    from {
+      height: 0;
+    }
+    to {
+      height: var(--radix-collapsible-content-height, var(--collapsible-panel-height, auto));
+    }
+  }
+  @keyframes collapsible-up {
+    from {
+      height: var(--radix-collapsible-content-height, var(--collapsible-panel-height, auto));
+    }
+    to {
+      height: 0;
+    }
+  }
 }
 
 /* Where the page may put its controls (#56). On a phone the page reaches under the clock and the home indicator (viewport-fit=cover in
@@ -290,3 +307,7 @@ html.spanwire-native.ios {
   -webkit-text-size-adjust: var(--spanwire-text-size, 100%);
   text-size-adjust: var(--spanwire-text-size, 100%);
 }
+
+@custom-variant data-open (&:where([data-state="open"], [data-open]:not([data-open="false"])));
+
+@custom-variant data-closed (&:where([data-state="closed"], [data-closed]:not([data-closed="false"])));

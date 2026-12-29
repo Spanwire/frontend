@@ -11,7 +11,6 @@ import { fill } from "@/components/fill";
 import { Button } from "@/components/ui/button";
 import { resume } from "../../actions";
 import { useToast } from "@/components/shell/Toasts";
-import { Composer } from "./Composer";
 import type { SessionCopy } from "./copy";
 import { NeedsYou } from "./NeedsYou";
 import { ContextRing, SessionMenu, SessionSettings, type AgentWorkspaces, type StopWords } from "./SessionControls";
@@ -246,6 +245,20 @@ function useAgentRef(name: string | null, at: DrivenView): AgentRef | undefined 
   return name === null ? undefined : { name, href: agentId && agentHref(agentId) };
 }
 
+/** What the conversation says when something happened, or went wrong. */
+const saidOf = (t: SessionCopy) => ({
+  failed: t.failed,
+  answeredText: t.answered,
+  sent: t.sent,
+  cancelled: t.cancelled,
+  modeChanged: t.modeChanged,
+  refusedText: t.refused,
+  unconfirmedText: t.unconfirmed,
+  offlineText: t.offline,
+  hubRefusedText: t.hubRefused,
+  hubRefusedPlainText: t.hubRefusedPlain,
+});
+
 /** The page's client part: its header, and under it the conversation with what waits on the person and the composer. */
 export function SessionPage({
   initial,
@@ -266,6 +279,8 @@ export function SessionPage({
   const say = useToast();
   const { hear, region } = useHeard();
   const at = initial.session;
+  // While the draft can't be sent (the composer's notes say why), nothing sends it.
+  const [blocked, setBlocked] = useState(false);
   const hub = useMemo(() => hubSession({ station: at.stationId, session: at.sessionId }), [at.stationId, at.sessionId]);
   const source = local ?? hub;
   const c = useSessionThread({
@@ -274,16 +289,8 @@ export function SessionPage({
     initial,
     say,
     hear,
-    failed: t.failed,
-    answeredText: t.answered,
-    sent: t.sent,
-    cancelled: t.cancelled,
-    modeChanged: t.modeChanged,
-    refusedText: t.refused,
-    unconfirmedText: t.unconfirmed,
-    offlineText: t.offline,
-    hubRefusedText: t.hubRefused,
-    hubRefusedPlainText: t.hubRefusedPlain,
+    blocked,
+    ...saidOf(t),
   });
   const s = c.state.session;
   const agent = useAgentRef(workspaces.agent, at);
@@ -297,29 +304,29 @@ export function SessionPage({
   return (
     <Around source={source} runtime={c.runtime} readOnly={readOnly !== undefined}>
       <SessionThread
-        loaded={c.loaded}
         header={header}
-        intro={<Intro intro={intro} agent={agent} startedBy={startedBy} task={task} t={t} />}
-        above={<Above session={s} continues={continues} timeline={c.timeline} live={c.live} t={t} />}
+        above={
+          <>
+            <Intro intro={intro} agent={agent} startedBy={startedBy} task={task} t={t} />
+            <Above session={s} continues={continues} timeline={c.timeline} live={c.live} t={t} />
+          </>
+        }
         panels={<SessionPanels session={s} timeline={c.timeline} t={t} />}
+        footer={
+          <>
+            {region}
+            <NeedsYou asking={c.asking} questions={c.state.requests} taken={c.taken} onAnswered={() => hear(t.answered)} t={t} />
+          </>
+        }
+        instead={readOnly && <ArchivedBanner session={s} words={readOnly} />}
+        session={s}
+        maxText={maxText}
+        settings={<SessionSettings session={s} current={mode} entry={codingAgent} onMode={c.setMode} t={t} />}
+        onStop={c.stop}
+        onBlocked={setBlocked}
         live={c.live}
         t={t}
-      >
-        {region}
-        <NeedsYou asking={c.asking} questions={c.state.requests} taken={c.taken} onAnswered={() => hear(t.answered)} t={t} />
-        {readOnly ? (
-          <ArchivedBanner session={s} words={readOnly} />
-        ) : (
-          <Composer
-            session={s}
-            maxText={maxText}
-            settings={<SessionSettings session={s} current={mode} entry={codingAgent} onMode={c.setMode} t={t} />}
-            onSend={c.send}
-            onStop={c.cancel}
-            t={t}
-          />
-        )}
-      </SessionThread>
+      />
     </Around>
   );
 }

@@ -69,7 +69,7 @@ export function SessionPanels({ session, timeline, t }: { session: DrivenView; t
     return null;
   }
   return (
-    <aside className="grid min-w-0 content-start gap-4 max-lg:order-first" data-testid="session-panels">
+    <aside className="grid min-w-0 content-start gap-4 max-lg:order-first lg:w-[300px] lg:shrink-0" data-testid="session-panels">
       <PlanCard timeline={timeline} t={t} />
       <SubagentsCard timeline={timeline} session={session} t={t} />
     </aside>

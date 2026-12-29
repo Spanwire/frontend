@@ -53,7 +53,7 @@ for (const theme of ["light", "dark"] as const) {
       const shot = (name: string) => page.screenshot({ path: `${DIR}/${theme}-${name}.png` });
       // A browser with speech recognition, so the microphone shows as on a phone.
       await page.addInitScript(() => {
-        (window as unknown as Record<string, unknown>).SpeechRecognition = class {
+        (window as unknown as Record<string, unknown>).SpeechRecognition = class extends EventTarget {
           start() {}
           stop() {}
         };
@@ -77,7 +77,7 @@ for (const theme of ["light", "dark"] as const) {
       await page.waitForTimeout(500);
       await shot("1-finished");
 
-      const steps = page.getByTestId("tool-steps").last().locator("summary").first();
+      const steps = page.getByTestId("tool-steps").last().getByRole("button").first();
       if ((await steps.count()) > 0) {
         await steps.click();
         await page.waitForTimeout(300);

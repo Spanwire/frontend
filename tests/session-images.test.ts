@@ -4,10 +4,11 @@ import { AssistantRuntimeProvider, useExternalStoreRuntime, type PendingAttachme
 import { createElement, type ComponentProps, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { Composer } from "@/app/sessions/[station]/[session]/Composer";
 import { IMAGE_ATTACHMENTS, imagesOf, scaleOf, shrunk } from "@/app/sessions/[station]/[session]/image-attachments";
 import { imageUrlOf, isTooLarge, promptOf } from "@/app/sessions/[station]/[session]/prompt";
 import { threadOf } from "@/app/sessions/[station]/[session]/session-thread";
+import { SessionThread } from "@/app/sessions/[station]/[session]/SessionThread";
+import { dictationOf } from "@/app/sessions/[station]/[session]/use-session-thread";
 import { fold } from "@/app/sessions/[station]/[session]/timeline";
 import type { DrivenView } from "@/client/types";
 import { copyFor } from "@/components/copy";
@@ -42,8 +43,14 @@ describe("the conversation", () => {
     const t = fold([said(text("look")), said(BLOCK), said(BLOCK), { update: { sessionUpdate: "agent_message_chunk", content: text("A cat.") } }, said(BLOCK)]);
     expect(t.items.map(x => (x.kind === "user" ? [x.text, x.images] : x.kind))).toEqual([["look", [IMAGE, IMAGE]], "agent", ["", [IMAGE]]]);
     const thread = threadOf(t.items, false);
-    expect(thread[0]!.content).toEqual([{ type: "image", image: IMAGE }, { type: "image", image: IMAGE }, text("look")]);
-    expect(thread[2]!.content).toEqual([{ type: "image", image: IMAGE }]);
+    const images = (i: number) => (thread[i] as unknown as { attachments: { content: unknown[] }[] }).attachments.flatMap(a => a.content);
+    expect(thread[0]!.content).toEqual([text("look")]);
+    expect(images(0)).toEqual([
+      { type: "image", image: IMAGE },
+      { type: "image", image: IMAGE },
+    ]);
+    expect(thread[2]!.content).toEqual([]);
+    expect(images(2)).toEqual([{ type: "image", image: IMAGE }]);
   });
 
   it("names an older image the station left out on a line of its own", () => {
@@ -112,22 +119,40 @@ describe("an image added", () => {
   });
 });
 
-/** The composer of a session whose agent takes images or doesn't, as HTML. */
-function composer(image: boolean, lang: "en" | "de" = "en") {
+/** The conversation of a session whose agent takes images or doesn't, with its composer, as HTML. */
+function page(image: boolean, lang: "en" | "de" = "en") {
   const session = { stationOnline: true, status: "idle", station: "devbox", allowSlashCommands: true, promptCapabilities: { image } } as unknown as DrivenView;
-  const props = { session, maxText: 100, settings: null, onSend: async () => true, onStop: async () => {}, t: copyFor(lang).session };
+  const t = copyFor(lang).session;
+  const empty = { header: null, above: null, panels: null, footer: null, instead: undefined, settings: null, onStop: undefined, onBlocked: () => {} };
+  const props = { ...empty, session, maxText: 100, live: "live", t };
   function Page({ children }: { children?: ReactNode }) {
     const adapters = image ? { attachments: IMAGE_ATTACHMENTS } : undefined;
     const runtime = useExternalStoreRuntime<ThreadMessageLike>({ messages: [], convertMessage: m => m, onNew: async () => {}, adapters });
     return createElement(AssistantRuntimeProvider, { runtime } as ComponentProps<typeof AssistantRuntimeProvider>, children);
   }
-  return renderToStaticMarkup(createElement(Page, null, createElement(Composer, props)));
+  return renderToStaticMarkup(createElement(Page, null, createElement(SessionThread, props)));
 }
 
 describe("the composer", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
   it("offers images only where the session's agent takes them", () => {
-    expect(composer(true)).toContain('aria-label="Add images"');
-    expect(composer(true, "de")).toContain('aria-label="Bilder hinzufügen"');
-    expect(composer(false)).not.toContain("Add images");
+    expect(page(true)).toContain('aria-label="Add images"');
+    expect(page(true, "de")).toContain('aria-label="Bilder hinzufügen"');
+    expect(page(false)).not.toContain("Add images");
+  });
+
+  it("says assistant-ui's words in the page's language", () => {
+    const html = page(true, "de");
+    expect(html).toContain('aria-label="Senden"');
+    expect(html).toContain('aria-label="Unterhaltung"');
+    expect(html).toContain(copyFor("de").session.empty);
+  });
+
+  it("offers dictation only where the browser takes it", () => {
+    vi.stubGlobal("window", {});
+    expect(dictationOf("en")).toBeUndefined();
+    vi.stubGlobal("window", { SpeechRecognition: class {} });
+    expect(dictationOf("de")).toBeDefined();
   });
 });

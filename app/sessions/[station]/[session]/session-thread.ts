@@ -43,14 +43,22 @@ function partOf(x: Exclude<Item, Prompt>): Part {
   return x.kind === "thought" ? { type: "reasoning", text: x.text } : { type: "text", text: x.text };
 }
 
-/** A message the person or Spanwire put into the session: their prompt as its images and its text, a message from another agent as Spanwire's own part. */
+/**
+ * A message the person or Spanwire put into the session: their prompt as its text, with its images as attachments, which assistant-ui
+ * draws as thumbnails that open; a message from another agent as Spanwire's own part.
+ */
 function userMessage(x: Prompt): ThreadMessageLike {
   if (x.kind === "message") {
     return { id: x.key, role: "user", content: [{ type: "data-message", data: x }] };
   }
-  const images: Part[] = (x.images ?? []).map(image => ({ type: "image", image }));
-  const content: Part[] = x.text ? [...images, { type: "text", text: x.text }] : images;
-  return { id: x.key, role: "user", content };
+  const attachments = (x.images ?? []).map((image, i) => ({
+    id: `${x.key}-${i}`,
+    type: "image" as const,
+    name: "",
+    status: { type: "complete" as const },
+    content: [{ type: "image" as const, image }],
+  }));
+  return { id: x.key, role: "user", content: x.text ? [{ type: "text", text: x.text }] : [], attachments };
 }
 
 /**

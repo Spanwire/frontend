@@ -28,10 +28,10 @@ test("images go in by button, paste and drop, one is removed, and the rest reach
   const st = await openSession(page, baseURL!, "images@example.com", "image-box");
   const thumbnails = page.getByTestId("composer-image");
   await pick(page, [await png(page, "wide.png", 3136, 400), await png(page, "second.png", 20, 10)]);
-  await expect(thumbnails.getByRole("img")).toHaveCount(2);
+  await expect(thumbnails.locator("img")).toHaveCount(2);
   await hand(page, "paste", await png(page, "pasted.png", 30, 10));
   await hand(page, "drop", await png(page, "dropped.png", 40, 10));
-  await expect(thumbnails.getByRole("img")).toHaveCount(4);
+  await expect(thumbnails.locator("img")).toHaveCount(4);
   await expect(page.getByText("4 images added")).toBeAttached();
   expect((await new AxeBuilder({ page }).include("form[aria-label=Prompt]").analyze()).violations).toEqual([]);
 
@@ -51,7 +51,8 @@ test("images go in by button, paste and drop, one is removed, and the rest reach
     ["image", "image/png", [40, 10]],
   ]);
   await expect(thumbnails).toHaveCount(0);
-  const sent = page.getByRole("img", { name: "Image you sent" });
+  // What was sent: assistant-ui's thumbnails, each opening the image.
+  const sent = page.getByRole("button", { name: "Image you sent" }).locator("img");
   await expect(sent).toHaveCount(3);
 
   // After a reload the images come from the station's history.
@@ -75,8 +76,8 @@ test("images go in by button, paste and drop, one is removed, and the rest reach
 
 test("an image alone can be sent, a file that is none is refused, and an agent that takes none offers no button", async ({ page, baseURL }) => {
   const st = await openSession(page, baseURL!, "images-alone@example.com", "alone-box");
-  // The session works, so without anything to send the bar has only its stop button.
-  await expect(page.getByRole("button", { name: "Send" })).toHaveCount(0);
+  // Without anything to send, send is off.
+  await expect(page.getByRole("button", { name: "Send" })).toBeDisabled();
   await hand(page, "drop", { name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("notes") });
   await expect(page.getByTestId("toast").filter({ hasText: "Only PNG, JPEG, GIF and WebP" })).toBeVisible();
   await hand(page, "drop", { name: "broken.png", mimeType: "image/png", buffer: Buffer.from("not an image") });
