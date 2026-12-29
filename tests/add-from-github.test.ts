@@ -1,7 +1,7 @@
 // Adding a GitHub issue from the Tasks page (WEB #149): the feeds gate, reading every feeding repository when the dialog opens, and
 // what the dialog shows, filters and puts on the board.
 import { createElement, type ReactNode } from "react";
-import type { useEffect } from "react";
+import type { useEffect, useState } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { copyFor } from "@/components/copy";
@@ -9,8 +9,21 @@ import { narrowIssues, useAddFromGithub, type AddFromGithubState, type IssueList
 import { hub } from "./fake-hub";
 
 const SAY = vi.fn();
+/** What each useState of a mounted hook holds now: a static render never renders again, so this is where later updates are seen. */
+const CELLS: { value: unknown }[] = [];
 
-vi.mock("react", async original => ({ ...(await original<{ useEffect: typeof useEffect }>()), useEffect: (effect: () => unknown) => void effect() }));
+vi.mock("react", async original => ({
+  ...(await original<{ useEffect: typeof useEffect; useState: typeof useState }>()),
+  useEffect: (effect: () => unknown) => void effect(),
+  useState: (initial: unknown) => {
+    const cell = { value: initial };
+    CELLS.push(cell);
+    const set = (next: unknown) => {
+      cell.value = typeof next === "function" ? next(cell.value) : next;
+    };
+    return [initial, set];
+  },
+}));
 vi.mock("@/components/shell/Toasts", () => ({ useToast: () => SAY }));
 vi.mock("@/components/ui/dialog", () => ({
   Dialog: (p: { children: ReactNode }) => p.children,
@@ -26,6 +39,7 @@ beforeEach(() => vi.stubGlobal("window", new EventTarget()));
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.clearAllMocks();
+  CELLS.length = 0;
 });
 
 const APP = "acme/app";
@@ -39,6 +53,7 @@ const CONNECTION = {
 };
 const ISSUE_APP = { key: `${APP}#7`, title: "<img src=x>", url: `https://github.com/${APP}/issues/7`, author: "ana" };
 const ISSUE_WEB = { key: `${WEB}#3`, title: "Broken link", url: `https://github.com/${WEB}/issues/3`, author: null };
+const ISSUE_WEB_LATER = { key: `${WEB}#4`, title: "Slow page", url: `https://github.com/${WEB}/issues/4`, author: null };
 const ISSUES_URL = "/api/v1/plugins/github/issues";
 const REFUSAL = "connect again";
 
@@ -74,35 +89,38 @@ describe("opening", () => {
   });
 });
 
-describe("retrying", () => {
-  /** A hub where the first repository fails once, the other needs two pages, and the second page waits for the test. */
-  function retryHub() {
-    const asked: [string, string, unknown][] = [];
-    let resolveSecondPage!: (response: Response) => void;
-    const secondPage = new Promise<Response>(resolve => {
-      resolveSecondPage = resolve;
-    });
-    let appReads = 0;
-    const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status });
-    vi.stubGlobal("fetch", async (url: string, init: { method: string; body?: string }) => {
-      asked.push([init.method, url, init.body ? JSON.parse(init.body) : undefined]);
-      if (url.includes("/plugin-connections")) {
-        return json(200, { connections: [CONNECTION] });
-      }
-      if (url.includes("/plugins/github/places")) {
-        return json(200, { workspace: "w1", places: [APP, WEB] });
-      }
-      if (url.includes("/plugins/github/issues") && !url.includes("place=")) {
-        return json(400, {});
-      }
-      if (url.includes(`place=${encodeURIComponent(APP)}`)) {
-        return appReads++ === 0 ? json(409, { error: REFUSAL }) : json(200, { issues: [ISSUE_APP], next: null });
-      }
-      return url.includes("after=2") ? secondPage : json(200, { issues: [ISSUE_WEB], next: "2" });
-    });
-    return { asked, resolveSecondPage: (body: unknown) => resolveSecondPage(json(200, body)) };
-  }
+/** A hub where the first repository fails once, the other needs two pages, and the second page waits for the test. */
+function retryHub() {
+  const asked: [string, string, unknown][] = [];
+  let resolveSecondPage!: (response: Response) => void;
+  const secondPage = new Promise<Response>(resolve => {
+    resolveSecondPage = resolve;
+  });
+  let appReads = 0;
+  const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status });
+  vi.stubGlobal("fetch", async (url: string, init: { method: string; body?: string }) => {
+    asked.push([init.method, url, init.body ? JSON.parse(init.body) : undefined]);
+    if (url.includes("/plugin-connections")) {
+      return json(200, { connections: [CONNECTION] });
+    }
+    if (url.includes("/plugins/github/places")) {
+      return json(200, { workspace: "w1", places: [APP, WEB] });
+    }
+    if (url.includes("/plugins/github/issues") && !url.includes("place=")) {
+      return json(400, {});
+    }
+    if (url.includes(`place=${encodeURIComponent(APP)}`)) {
+      return appReads++ === 0 ? json(409, { error: REFUSAL }) : json(200, { issues: [ISSUE_APP], next: null });
+    }
+    if (url.includes("after=3")) {
+      return json(200, { issues: [ISSUE_WEB_LATER], next: null });
+    }
+    return url.includes("after=2") ? secondPage : json(200, { issues: [ISSUE_WEB], next: "2" });
+  });
+  return { asked, resolveSecondPage: (body: unknown) => resolveSecondPage(json(200, body)) };
+}
 
+describe("retrying", () => {
   it("retrying one repository does not cancel another still reading", async () => {
     const { asked, resolveSecondPage } = retryHub();
     const state = mount();
@@ -113,8 +131,11 @@ describe("retrying", () => {
     state.retry(APP);
     await vi.waitFor(() => expect(asked).toHaveLength(10));
     expect(asked[9][1]).toContain(`place=${encodeURIComponent(APP)}`);
-    resolveSecondPage({ issues: [ISSUE_WEB], next: null });
-    await vi.waitFor(() => expect(asked).toHaveLength(10));
+    resolveSecondPage({ issues: [], next: "3" });
+    await vi.waitFor(() => expect(asked).toHaveLength(11));
+    expect(asked[10][1]).toContain(`place=${encodeURIComponent(WEB)}&workspace=w1&after=3`);
+    const listed = () => CELLS.flatMap(cell => (Array.isArray(cell.value) ? (cell.value as IssueListing[]) : [])).find(l => l.place === WEB);
+    await vi.waitFor(() => expect(listed()).toEqual({ place: WEB, issues: [ISSUE_WEB, ISSUE_WEB_LATER], reading: false, refusal: null }));
   });
 });
 
