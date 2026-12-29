@@ -45,6 +45,20 @@ export const boundKey = (stationId: string, sessionId: string) => `${stationId} 
 export const boundAgents = (agents: MyAgent[]) =>
   new Map(agents.flatMap(a => (a.session ? [[boundKey(a.session.stationId, a.session.sessionId), a.id] as const] : [])));
 
+type Bindable = { stationId: string; sessionId: string; shortId?: string | null };
+
+/** The ids a binding may name the session by: the hub stores the full one or the short one (#157). */
+const idsOf = (x: Bindable) => (x.shortId ? [x.sessionId, x.shortId] : [x.sessionId]);
+
+/** The id in `bound` of the agent bound to the session. */
+export const agentOfSession = (bound: Map<string, string>, x: Bindable) =>
+  idsOf(x)
+    .map(id => bound.get(boundKey(x.stationId, id)))
+    .find(Boolean);
+
+/** Whether a binding names this session. */
+export const isBoundTo = (at: { stationId: string; sessionId: string }, x: Bindable) => x.stationId === at.stationId && idsOf(x).includes(at.sessionId);
+
 /** `boundAgents` as the hub has them; empty while reading, and when not `wanted`. */
 export function useBoundAgents(wanted = true): Map<string, string> {
   const [bound, setBound] = useState(() => new Map<string, string>());

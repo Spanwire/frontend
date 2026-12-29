@@ -22,7 +22,7 @@ import { useTakeOver } from "./TakeOver";
 import { AgentLine, useRowWorkspaces, type Picker } from "./Workspaces";
 import { agentText, entryOf } from "./coding-agents";
 import { SessionName } from "./SessionName";
-import { agentHref, boundKey, useBoundAgents } from "@/app/agents/agents";
+import { agentHref, agentOfSession, useBoundAgents } from "@/app/agents/agents";
 
 /** The selected sessions, by key, with their setter. */
 type Selection = { selected: Set<string>; setSelected: (s: Set<string>) => void };
@@ -267,7 +267,7 @@ function SessionsRows({ shown, view, ...rest }: TableProps) {
       <SessionsHead shown={shown} view={view} selected={rest.selected} setSelected={rest.setSelected} t={rest.t} />
       <TableBody>
         {shown.map(x => (
-          <SessionRow key={sessionKey(x)} x={x} agentId={bound.get(boundKey(x.stationId, x.sessionId))} {...rest} />
+          <SessionRow key={sessionKey(x)} x={x} agentId={agentOfSession(bound, x)} {...rest} />
         ))}
       </TableBody>
     </Table>
