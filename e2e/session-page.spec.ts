@@ -103,7 +103,8 @@ async function cancelAndStop(page: Page, st: FakeStation) {
 
   await page.getByRole("button", { name: "Cancel turn" }).click();
   await expect(page.getByTestId("toast").filter({ hasText: "Cancelled the turn." })).toBeVisible();
-  expect(acps(st)).toContainEqual(fixture("acp-session-cancel.json"));
+  // A notification, answered by nobody: the hub took it, and the station has it a moment later.
+  await expect.poll(() => acps(st)).toContainEqual(fixture("acp-session-cancel.json"));
 
   await moreMenu(page).click();
   await page.getByRole("menuitem", { name: "Stop" }).click();
@@ -197,7 +198,10 @@ test("a driven session's page: history, live updates, an answer and a prompt", a
   await page.getByRole("textbox", { name: "Prompt" }).fill("Also run the linter.");
   await page.getByRole("button", { name: "Send" }).click();
   await expect(page.getByTestId("heard")).toHaveText("Sent.");
-  expect(acps(st).at(-1)).toMatchObject({ method: "session/prompt", params: { sessionId: SESSION, prompt: [{ type: "text", text: "Also run the linter." }] } });
+  // Sent once handed to the connection; the station has it a moment later (the agent's answer comes at the turn's end), so it is waited for.
+  await expect
+    .poll(() => acps(st).at(-1))
+    .toMatchObject({ method: "session/prompt", params: { sessionId: SESSION, prompt: [{ type: "text", text: "Also run the linter." }] } });
 
   await cancelAndStop(page, st);
 

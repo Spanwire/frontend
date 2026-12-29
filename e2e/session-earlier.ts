@@ -49,8 +49,14 @@ export async function earlierKeepsPlace(p: Page, baseURL: string, email: string)
   await expect(p.getByTestId("load-earlier")).toBeVisible();
 
   // The first turn of the newest page at the top, the button just above it; then the person scrolls up, a little at a time, to the button.
+  // The thread opens at its foot a frame after the turns are drawn, and follows its foot while they still grow until it has seen a scroll up:
+  // a jump made before either undoes it, and the wheel then starts 11,000 px below the button (#164). So the jump is checked, and made again.
   const thread = p.getByTestId("session-thread");
-  await thread.evaluate((el, at) => el.scrollBy(0, at), (await offsetOf(p, FIRST_READ)) - 10);
+  await expect(async () => {
+    await thread.evaluate((el, at) => el.scrollBy(0, at), (await offsetOf(p, FIRST_READ)) - 10);
+    await p.waitForTimeout(100);
+    expect(Math.abs((await offsetOf(p, FIRST_READ)) - 10)).toBeLessThan(5);
+  }).toPass();
   await thread.hover();
   let before = 0;
   for (let i = 0; i < 20 && (await prompts(p).count()) === NEWEST; i += 1) {
