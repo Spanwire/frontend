@@ -149,6 +149,7 @@ describe("the Stations pages' reads", () => {
       archived: true,
       task: null,
       startedBy: null,
+      continues: null,
     });
     hub([404, { error: "no such session", code: "not_found" }]);
     expect(await readDrivenPage("box", "gone")).toBeNull();
