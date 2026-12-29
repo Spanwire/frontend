@@ -139,6 +139,7 @@ export const DE_SESSION: Copy["session"] = {
   open: "Öffnen",
   openLabel: "{name} öffnen",
   agentPart: " · arbeitet als Agent {agent}",
+  openAgent: "Zu seinem Agenten",
   source: "Von Station {station} · {how}",
   sourceOffline: "offline",
   keptOnSpanwire: "auf Spanwire gespeichert",

@@ -7,11 +7,13 @@ import type { Copy } from "@/components/copy";
 import { fill } from "@/components/fill";
 import { Icon, kindIcon } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
+import Link from "@/components/Link";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { AgentCalls } from "./AgentCalls";
 import { AgentGrants } from "./AgentGrants";
 import { BindSession } from "./BindSession";
-import type { AgentForms } from "./agents";
+import { useSessions, type AgentForms } from "./agents";
+import { sessionHref } from "../sessions/session-text";
 
 /** How an agent stands by its last call. */
 export type Status = "live" | "idle" | "offline";
@@ -52,10 +54,27 @@ function AgentHead({ a, status, t }: { a: MyAgent; status: Status; t: Copy }) {
   );
 }
 
+type BoundProps = { at: NonNullable<MyAgent["session"]>; sessions: ReturnType<typeof useSessions>; t: Copy };
+
+/** The session the agent is bound to, by its name and linking to it; its short id while the sessions are read or when it isn't among them. */
+export function BoundSession({ at, sessions, t }: BoundProps) {
+  const words = (session: string) => fill(t.agentsPage.boundTo, { session, station: at.station });
+  const x = sessions?.find(s => s.stationId === at.stationId && s.sessionId === at.sessionId);
+  if (!x) {
+    return words(at.sessionId.slice(0, 8));
+  }
+  return (
+    <Link href={sessionHref(x)} className="underline" data-testid="bound-session">
+      {words(x.label)}
+    </Link>
+  );
+}
+
 /** The agent's token prefix, last call and session; binding or unbinding a session, and why waking it was refused, if it was. */
 function SessionFacts({ a, t, stamp, f }: { a: MyAgent; t: Copy; stamp: Stamp; f: Fields }) {
   const p = t.agentsPage;
   const trouble = a.wakeTrouble ?? null;
+  const sessions = useSessions();
   return (
     <>
       <dl className="grid grid-cols-[96px_minmax(0,1fr)] gap-x-2.5 gap-y-1.5 text-label leading-[1.9]">
@@ -64,7 +83,7 @@ function SessionFacts({ a, t, stamp, f }: { a: MyAgent; t: Copy; stamp: Stamp; f
         <dt className="text-faint">{p.colLastCall}</dt>
         <dd>{a.lastSeenAt ? stamp(a.lastSeenAt) : t.never}</dd>
         <dt className="text-faint">{p.session}</dt>
-        <dd>{a.session ? fill(p.boundTo, { session: a.session.sessionId.slice(0, 8), station: a.session.station }) : p.notBound}</dd>
+        <dd>{a.session ? <BoundSession at={a.session} sessions={sessions} t={t} /> : p.notBound}</dd>
       </dl>
       {!a.session && (
         <BindSession key={a.id} action={f.forms.bind} t={t}>

@@ -1,7 +1,7 @@
 // The Agents page (#287, #316): the view its address asks for, the filter, how an agent stands, and the forms over one agent, each going
 // to the hub and reading the page again.
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { agentForms, agentsHref, filtered, makeAgent, rememberSort, viewOf } from "@/app/agents/agents";
+import { agentForms, agentHref, agentsHref, boundAgents, boundKey, filtered, makeAgent, rememberSort, viewOf } from "@/app/agents/agents";
 import { shows, statusOf } from "@/client/agent-order";
 import type { MyAgent } from "@/client/types";
 import { copyFor } from "@/components/copy";
@@ -90,5 +90,16 @@ describe("the Agents page's forms", () => {
       ["POST", "/api/v1/agents", { name: "new" }],
       ["PUT", "/api/v1/agents/sort", { sort: "name" }],
     ]);
+  });
+});
+
+describe("the agents bound to sessions", () => {
+  const placed: MyAgent = { ...FIXER, session: { stationId: "st1", station: "vega", sessionId: "s1" } };
+
+  it("are found by their session, so a session links to its agent's page", () => {
+    const bound = boundAgents([placed, IDLE]);
+    expect(bound.get(boundKey("st1", "s1"))).toBe("a1");
+    expect(bound.size).toBe(1);
+    expect(agentHref("a1")).toBe("/agents?id=a1");
   });
 });
