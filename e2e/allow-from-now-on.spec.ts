@@ -2,13 +2,14 @@
 // button with the rule's words; it answers the hub with remember, which relays the prompt's allow_once option to the station; the rule is listed
 // on the Account page and deleted there. A prompt whose command has no rule (a push) stays as it was.
 import { expect, test, type Page } from "./fixtures";
-import { acpDefault, FakeStation, fixture, FIXTURE_SESSION } from "../tests/fake-station";
+import { acpDefault, fixture, FIXTURE_SESSION } from "../tests/fake-station";
+import { connectDrivenStation } from "./seed";
 
 const REQUEST = `${FIXTURE_SESSION}:2:1`;
 const COMMAND = "npx eslint app";
 const RULE = "npx eslint";
 const PUSH = "git push -u origin fix-login";
-const SESSION_PAGE = `/sessions/driven-box/${FIXTURE_SESSION}`;
+const SESSION_PAGE = `/sessions/rule-box/${FIXTURE_SESSION}`;
 
 type Snapshot = { sessions: { sessionId: string; requests: { id: string; kind: string; title: string; at: string }[] | null }[] };
 
@@ -33,32 +34,26 @@ const PROMPT = {
   },
 };
 
-/** Signs Bea in, adds a station and connects it with a snapshot that lists the prompt as open. */
-async function stationAsking(page: Page, baseURL: string, prompt = PROMPT) {
-  await page.goto("/api/test/sign-in?email=bea@example.com&next=/sessions");
-  await page.getByRole("button", { name: "Add station" }).first().click();
-  await page.getByLabel("Station name").fill("driven-box");
-  await page.getByRole("dialog").getByRole("button", { name: "Add station" }).click();
-  const install = (await page.getByTestId("install-command").textContent())!;
-  await page.getByRole("dialog").getByRole("button", { name: "Close" }).click();
-  const st = new FakeStation(req => fetch(req), baseURL, install.match(/STATION_TOKEN=(\S+)/)![1]!);
+/** Signs `email` in, adds a station and connects it with a snapshot that lists the prompt as open; the prompt comes when the page loads the session. */
+async function stationAsking(page: Page, baseURL: string, email: string, prompt = PROMPT) {
+  await page.goto(`/api/test/sign-in?email=${encodeURIComponent(email)}&next=/sessions`);
+  const st = await connectDrivenStation(page, baseURL, "rule-box");
   st.respond = async m => {
     if (m.method === "session/load") {
-      await st.postACP(prompt);
+      await st.postACP([prompt]);
     }
     return acpDefault(m);
   };
-  expect((await st.connect()).status).toBe(200);
   const snapshot = fixture<Snapshot>("snapshot-driven.json");
   snapshot.sessions.find(x => x.sessionId === FIXTURE_SESSION)!.requests = [
-    { id: REQUEST, kind: "permission", title: COMMAND, at: "2026-12-29T09:21:13.004Z" },
+    { id: REQUEST, kind: "permission", title: prompt.params.toolCall.title, at: "2026-12-29T09:21:13.004Z" },
   ];
   expect((await st.sendSnapshot(snapshot)).status).toBe(204);
   return st;
 }
 
 test("allow a command from now on from its prompt, see the rule on the Account page, delete it", async ({ page, baseURL }) => {
-  const st = await stationAsking(page, baseURL!);
+  const st = await stationAsking(page, baseURL!, "allowing@example.com");
   await page.goto(SESSION_PAGE);
 
   const needsYou = page.getByTestId("needs-you");
@@ -91,7 +86,7 @@ test("a prompt whose command has no rule offers no allow from now on", async ({ 
   const push = structuredClone(PROMPT);
   push.params.toolCall.title = PUSH;
   push.params.toolCall.rawInput.command = PUSH;
-  await stationAsking(page, baseURL!, push);
+  await stationAsking(page, baseURL!, "pushing@example.com", push);
   await page.goto(SESSION_PAGE);
   const needsYou = page.getByTestId("needs-you");
   await expect(needsYou).toContainText(PUSH);
