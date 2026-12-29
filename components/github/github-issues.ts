@@ -5,8 +5,13 @@ import { GITHUB, type GithubDone } from "./github";
 
 /** An open issue of a repository; its title and author are a stranger's words. */
 export type OpenIssue = ListPluginIssuesOk["issues"][number];
-/** An issue on a board: whether this put it there, else who did (null once they left), and the task's page. */
-export type PickedIssue = { posted: boolean; by: string | null; path: string };
+/**
+ * An issue on a board: whether this put it there, else who did (null once they left), the task's page, and whether Claude Code was asked
+ * for and the task that is already there is still open or claimed (so it could be moved to Claude Code).
+ */
+export type PickedIssue = { posted: boolean; by: string | null; path: string; moveToClaude: boolean };
+/** Which coding agent the person asked for: "claude-code", or nothing for the hub's automatic choice (a local agent first). */
+export type PickAgent = "claude-code" | undefined;
 
 /** A refusal for no network, or a proxy's error page instead of the hub's answer. */
 const UNREACHABLE = { ok: false, status: 0, error: "" } as const;
@@ -48,12 +53,17 @@ export async function readIssues(workspace: string, place: string, found: (issue
   return { ok: true };
 }
 
-/** Puts an issue on a workspace's board as the person's own task, or finds the one already there. */
-export async function pickIssue(workspace: string, place: string, issue: string): Promise<GithubDone<PickedIssue>> {
+/** Puts an issue on a workspace's board as the person's own task, or finds the one already there. Automatic leaves coding_agent out. */
+export async function pickIssue(workspace: string, place: string, issue: string, agent: PickAgent = undefined): Promise<GithubDone<PickedIssue>> {
   try {
-    const body: PickPluginIssueBody = { workspace, place, issue };
+    const body: PickPluginIssueBody = { workspace, place, issue, ...(agent ? { coding_agent: agent } : {}) };
     const r = await call("pickPluginIssue", { params: { plugin: GITHUB }, body });
-    return r.ok ? { ok: true, posted: r.value.posted, by: r.value.by, path: r.value.task.path } : { ok: false, status: r.status, error: r.error };
+    if (!r.ok) {
+      return { ok: false, status: r.status, error: r.error };
+    }
+    const { posted, by, task } = r.value;
+    const live = task.state === "open" || task.state === "claimed";
+    return { ok: true, posted, by, path: task.path, moveToClaude: agent === "claude-code" && !posted && live };
   } catch {
     return UNREACHABLE;
   }

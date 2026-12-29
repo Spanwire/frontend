@@ -19,6 +19,9 @@ export type IssueListing = {
 /** One open issue together with the repository it came from. */
 export type BoardIssue = { place: string; issue: OpenIssue };
 
+/** Who does a task put from an issue: the hub's automatic choice (a local agent first), or Claude Code. */
+export type AgentChoice = "automatic" | "claude-code";
+
 /** What adding an issue from GitHub shows and does. */
 export type AddFromGithubState = {
   /** The plugin offers issues, the person is connected, and at least one repository feeds the workspace. */
@@ -29,6 +32,8 @@ export type AddFromGithubState = {
   query: string;
   /** The repository to show, or "" for all of them. */
   repo: string;
+  /** Who does the tasks put from here. */
+  agent: AgentChoice;
   /** The issues put on this workspace's board, by their key. */
   picked: Record<string, PickedIssue>;
   busy: boolean;
@@ -38,6 +43,7 @@ export type AddFromGithubState = {
   pick: (place: string, issue: string) => void;
   setQuery: (query: string) => void;
   setRepo: (repo: string) => void;
+  setAgent: (agent: AgentChoice) => void;
 };
 
 /** The issues narrowed by the text filter, in listing order. */
@@ -129,15 +135,15 @@ function useListings(workspace: string) {
   return { listings, load };
 }
 
-/** Putting an issue on the board, saying what went wrong as a toast. */
-function usePicking(t: Copy, workspace: string) {
+/** Putting an issue on the board, saying what went wrong as a toast. Automatic asks the hub without a coding agent. */
+function usePicking(t: Copy, workspace: string, agent: AgentChoice) {
   const [picked, setPicked] = useState<Record<string, PickedIssue>>({});
   const [busy, setBusy] = useState(false);
   const say = useToast();
   const pick = useCallback(
     (place: string, issue: string) => {
       setBusy(true);
-      void pickIssue(workspace, place, issue).then(r => {
+      void pickIssue(workspace, place, issue, agent === "claude-code" ? "claude-code" : undefined).then(r => {
         setBusy(false);
         if (r.ok) {
           setPicked(p => ({ ...p, [issue]: r }));
@@ -146,7 +152,7 @@ function usePicking(t: Copy, workspace: string) {
         }
       });
     },
-    [workspace, say, t],
+    [workspace, agent, say, t],
   );
   return { picked, busy, pick };
 }
@@ -155,7 +161,8 @@ function usePicking(t: Copy, workspace: string) {
 export function useAddFromGithub(t: Copy, workspace: string): AddFromGithubState {
   const { visible, feeds, refresh } = useGate(workspace);
   const { listings, load } = useListings(workspace);
-  const { picked, busy, pick } = usePicking(t, workspace);
+  const [agent, setAgent] = useState<AgentChoice>("automatic");
+  const { picked, busy, pick } = usePicking(t, workspace, agent);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [repo, setRepo] = useState("");
@@ -165,5 +172,5 @@ export function useAddFromGithub(t: Copy, workspace: string): AddFromGithubState
   }, [refresh, load]);
   const closeDialog = useCallback(() => setOpen(false), []);
   const retry = useCallback((place: string) => load([place], false), [load]);
-  return { visible, feeds, open, listings, query, repo, picked, busy, openDialog, closeDialog, retry, pick, setQuery, setRepo };
+  return { visible, feeds, open, listings, query, repo, agent, picked, busy, openDialog, closeDialog, retry, pick, setQuery, setRepo, setAgent };
 }

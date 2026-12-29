@@ -13,6 +13,7 @@ const ISSUES = "/api/v1/plugins/github/issues";
 const REPO = "acme/app";
 const AGAIN = "connect again";
 const PICK = "/api/v1/plugins/github/issues/pick";
+const CLAUDE = "claude-code";
 
 describe("whether the hub offers picking", () => {
   it("does when it asks for the place, and doesn't when it has no such operation", async () => {
@@ -53,8 +54,31 @@ describe("the open issues of a repository", () => {
 describe("picking an issue", () => {
   it("asks for it on the board, and says who put it there and where the task is", async () => {
     const asked = hub([200, { posted: false, by: "ben", task: { path: "/tasks/t1" } }]);
-    expect(await pickIssue("w1", REPO, ISSUE.key)).toEqual({ ok: true, posted: false, by: "ben", path: "/tasks/t1" });
+    expect(await pickIssue("w1", REPO, ISSUE.key)).toEqual({ ok: true, posted: false, by: "ben", path: "/tasks/t1", moveToClaude: false });
     expect(asked).toEqual([["POST", PICK, { workspace: "w1", place: REPO, issue: ISSUE.key }]]);
+  });
+
+  it("asks without a coding agent for automatic, and with claude-code for Claude Code", async () => {
+    const asked = hub(
+      [200, { posted: true, by: "me", task: { path: "/tasks/t1", state: "open" } }],
+      [200, { posted: true, by: "me", task: { path: "/tasks/t1", state: "open" } }],
+    );
+    await pickIssue("w1", REPO, ISSUE.key);
+    await pickIssue("w1", REPO, ISSUE.key, CLAUDE);
+    expect(asked.map(a => a[2])).toEqual([
+      { workspace: "w1", place: REPO, issue: ISSUE.key },
+      { workspace: "w1", place: REPO, issue: ISSUE.key, coding_agent: CLAUDE },
+    ]);
+  });
+
+  it("says a task already there can move to Claude Code only when Claude Code was asked for and the task is open or claimed", async () => {
+    const answer = (state: string, posted = false): [number, unknown] => [200, { posted, by: posted ? "me" : "ben", task: { path: "/tasks/t1", state } }];
+    hub(answer("open"), answer("claimed"), answer("done"), answer("open"), answer("open", true));
+    const moves = [];
+    for (const agent of [CLAUDE, CLAUDE, CLAUDE, undefined, CLAUDE] as const) {
+      moves.push(await pickIssue("w1", REPO, ISSUE.key, agent));
+    }
+    expect(moves.map(m => (m.ok ? m.moveToClaude : null))).toEqual([true, true, false, false, false]);
   });
 
   it("gives the hub's refusal, or says there was no answer", async () => {

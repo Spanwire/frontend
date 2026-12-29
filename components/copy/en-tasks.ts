@@ -38,7 +38,7 @@ export const EN_TASKS = {
   station: "Station",
   anyStation: "Any that fits",
   agent: "Agent",
-  anyAgent: "Claude Code (default)",
+  anyAgent: "Automatic (local model first)",
   board: "Task board",
   groups: { waiting: "Waiting", working: "In progress", finished: "Finished" },
   emptyGroup: { waiting: "Nothing waits.", working: "Nothing in progress.", finished: "Nothing finished yet." },
@@ -109,6 +109,8 @@ export const EN_TASKS = {
   handBackBody: "It is open again, and Spanwire starts it anew on a station that fits. {name} stops working on it; its session stays.",
   handBackKeep: "Leave it with {name}",
   handedBack: "Task handed back.",
+  runAgent: "Run with Claude Code instead",
+  runAgentBody: "The task goes back to the board and Claude Code takes it. Stop its session first if it still runs.",
   notFound: "This task doesn't exist, or you can't see it.",
   events: {
     "task.posted": "{by} posted it",

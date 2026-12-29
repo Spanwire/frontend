@@ -191,13 +191,24 @@ export const cancelAsk = (t: TasksCopy, run: Ask["run"]): Ask => ({
   run,
 });
 
-type ActionProps = { task: TaskWhole; stalled: boolean; cancel: Ask["run"]; handBack: Ask["run"]; finish?: Finish; t: TasksCopy };
+/** Giving the task to Claude Code asks first: the task goes back to the board, and its session must stop first if it still runs. */
+export const runAgentAsk = (t: TasksCopy, run: Ask["run"]): Ask => ({
+  title: t.runAgent,
+  body: t.runAgentBody,
+  keep: t.cancelKeep,
+  confirm: t.runAgent,
+  done: t.runAgent,
+  run,
+});
+
+type ActionProps = { task: TaskWhole; stalled: boolean; cancel: Ask["run"]; handBack: Ask["run"]; runAgent: Ask["run"]; finish?: Finish; t: TasksCopy };
 
 /**
  * Cancel and Hand back while the task is open or claimed, each asking first what it puts at stake; on a task in progress, Mark as done and
- * Mark as failed too, for whoever may finish it (#466): first when its session stopped without a result, last while it works.
+ * Mark as failed too, for whoever may finish it (#466): first when its session stopped without a result, last while it works. Run with
+ * Claude Code instead beside Cancel, for a task that doesn't already need Claude Code (#657).
  */
-export function Actions({ task, stalled, cancel, handBack, finish, t }: ActionProps) {
+export function Actions({ task, stalled, cancel, handBack, runAgent, finish, t }: ActionProps) {
   const [asking, setAsking] = useState<Ask | null>(null);
   if (task.state !== "open" && task.state !== "claimed") {
     return null;
@@ -216,6 +227,11 @@ export function Actions({ task, stalled, cancel, handBack, finish, t }: ActionPr
         <Icon icon={ACTION_ICONS.revoke} />
         {t.cancel}
       </Button>
+      {task.needs.coding_agent !== "claude-code" && (
+        <Button variant="outline" onClick={() => setAsking(runAgentAsk(t, runAgent))}>
+          {t.runAgent}
+        </Button>
+      )}
       {!stalled && finishing}
       <AskDialog asking={asking} setAsking={setAsking} />
     </div>
@@ -251,10 +267,18 @@ export function Stalled({ session, t }: { session: HolderSession | null; t: Task
   );
 }
 
-type MainProps = { task: TaskWhole; session: HolderSession | null; cancel: Ask["run"]; handBack: Ask["run"]; finish?: Finish; t: TasksCopy };
+type MainProps = {
+  task: TaskWhole;
+  session: HolderSession | null;
+  cancel: Ask["run"];
+  handBack: Ask["run"];
+  runAgent: Ask["run"];
+  finish?: Finish;
+  t: TasksCopy;
+};
 
 /** The state, the actions, why it waits or that it stopped, the whole text and the result. */
-function Main({ task, session, cancel, handBack, finish, t }: MainProps) {
+function Main({ task, session, cancel, handBack, runAgent, finish, t }: MainProps) {
   const stalled = holderLook(task, session) === "stalled";
   return (
     <div className="grid min-w-0 gap-4">
@@ -262,7 +286,7 @@ function Main({ task, session, cancel, handBack, finish, t }: MainProps) {
         <Badge variant={STATE_LOOK[task.state]} dot data-testid="task-state">
           {t.states[task.state]}
         </Badge>
-        <Actions task={task} stalled={stalled} cancel={cancel} handBack={handBack} finish={finish} t={t} />
+        <Actions task={task} stalled={stalled} cancel={cancel} handBack={handBack} runAgent={runAgent} finish={finish} t={t} />
       </div>
       {task.state === "open" && <Waiting task={task} t={t} />}
       {stalled && <Stalled session={session} t={t} />}
@@ -279,7 +303,7 @@ function Main({ task, session, cancel, handBack, finish, t }: MainProps) {
 
 /** The task's page under the shell, where the toasts are. */
 function TaskBody({ id, t }: { id: string; t: TasksCopy }) {
-  const { task, history, sessions, cancel, handBack, finish } = useTask(id, t);
+  const { task, history, sessions, cancel, handBack, runAgent, finish } = useTask(id, t);
   const when = useDates("short");
   const session = task ? holderSession(task, sessions) : null;
   if (task === undefined) {
@@ -290,7 +314,7 @@ function TaskBody({ id, t }: { id: string; t: TasksCopy }) {
   }
   return (
     <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
-      <Main task={task} session={session} cancel={cancel} handBack={handBack} finish={finish} t={t} />
+      <Main task={task} session={session} cancel={cancel} handBack={handBack} runAgent={runAgent} finish={finish} t={t} />
       <div className="grid min-w-0 gap-4">
         <Facts task={task} session={session} t={t} when={when} />
         <History events={history} t={t} when={when} />

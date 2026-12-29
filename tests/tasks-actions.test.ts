@@ -1,14 +1,20 @@
 // The task pages' calls (#453): adding a task with only what was chosen, cancelling, handing back with the claim the page saw, a task's
 // page and what happened to it, a station's setting for tasks, and whether the hub has tasks at all (a hub without them answers 404).
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cancelTask, eventText, handBack, historyOf, postTask, readTask, saveTaskSetting } from "@/app/tasks/actions";
+import type { TaskWhole } from "@/client/types";
+import { Actions, runAgentAsk } from "@/app/tasks/TaskView";
+import { cancelTask, eventText, handBack, historyOf, postTask, readTask, runWithAgent, saveTaskSetting } from "@/app/tasks/actions";
 import { ASK_AGAIN_MS, askUntilKnown, forgetTasks, hasTasks } from "@/components/shell/has-tasks";
 import { readWorkspaces } from "@/components/shell/person-workspaces";
 import { copyFor } from "@/components/copy";
 import { hub } from "./fake-hub";
+import { task } from "./task-fixture";
 
 const EN = copyFor("en").tasks;
 const DE = copyFor("de").tasks;
+const CLAUDE = "claude-code";
 
 beforeEach(() => forgetTasks());
 afterEach(() => vi.unstubAllGlobals());
@@ -38,12 +44,27 @@ describe("the task pages' calls", () => {
     hub([409, { error: "the task is done", code: "conflict" }]);
     expect(await handBack("t1", 1)).toEqual({ ok: false, error: expect.stringContaining("the task is done") });
   });
+
+  it("gives a task to Claude Code, with the claim only for a claimed task", async () => {
+    const asked = hub([200, { id: "t657" }], [200, { id: "t657" }]);
+    await runWithAgent("t657", CLAUDE, undefined);
+    await runWithAgent("t657", CLAUDE, 3);
+    expect(asked).toEqual([
+      ["POST", "/api/v1/tasks/t657/agent", { coding_agent: CLAUDE }],
+      ["POST", "/api/v1/tasks/t657/agent", { coding_agent: CLAUDE, claim: 3 }],
+    ]);
+  });
+
+  it("says a refusal of giving a task to Claude Code in the page's language, e.g. while its session still runs", async () => {
+    hub([409, { error: "the session still runs", code: "conflict" }]);
+    expect(await runWithAgent("t657", CLAUDE, undefined)).toEqual({ ok: false, error: expect.stringContaining("the session still runs") });
+  });
 });
 
 describe("reading a task", () => {
   it("reads it whole, and nothing for one that doesn't exist", async () => {
-    hub([200, { id: "t1", text: "whole" }], [404, { error: "no such task", code: "not_found" }]);
-    expect(await readTask("t1")).toEqual({ id: "t1", text: "whole" });
+    hub([200, { id: "t657", text: "whole" }], [404, { error: "no such task", code: "not_found" }]);
+    expect(await readTask("t657")).toEqual({ id: "t657", text: "whole" });
     expect(await readTask("t2")).toBeNull();
   });
 
@@ -52,13 +73,13 @@ describe("reading a task", () => {
       200,
       {
         events: [
-          { id: 3, type: "task.done", category: "tasks", data: { task: "t1", holder: "mac-1" }, created_at: "c" },
+          { id: 3, type: "task.done", category: "tasks", data: { task: "t657", holder: "mac-1" }, created_at: "c" },
           { id: 2, type: "task.claimed", category: "tasks", data: { task: "t2", holder: "x" }, created_at: "b" },
-          { id: 1, type: "task.posted", category: "tasks", data: { task: "t1", by: "marcel" }, created_at: "a" },
+          { id: 1, type: "task.posted", category: "tasks", data: { task: "t657", by: "marcel" }, created_at: "a" },
         ],
       },
     ]);
-    expect((await historyOf("w 1", "t1")).map(e => e.id)).toEqual([1, 3]);
+    expect((await historyOf("w 1", "t657")).map(e => e.id)).toEqual([1, 3]);
     expect(asked[0]![1]).toBe("/api/v1/workspaces/w%201/events?category=tasks&limit=200");
   });
 });
@@ -135,5 +156,48 @@ describe("asking again after an answer that said nothing", () => {
     stop();
     await vi.advanceTimersByTimeAsync(ASK_AGAIN_MS * 3);
     expect(asked).toHaveLength(1);
+  });
+});
+
+describe("Run with Claude Code instead (Spanwire #657)", () => {
+  const run = async () => ({ ok: true as const, value: undefined });
+  /** The task's actions for a task in this state and needing this agent (null: any). */
+  const actions = (state: "open" | "claimed" | "done", agent: string | null, lang: "en" | "de" = "en") =>
+    renderToStaticMarkup(
+      createElement(Actions, {
+        task: task({ state, needs: { coding_agent: agent, model: null, os: null, station: null } }) as unknown as TaskWhole,
+        stalled: false,
+        cancel: run,
+        handBack: run,
+        runAgent: run,
+        t: copyFor(lang).tasks,
+      }),
+    );
+
+  it("shows beside Cancel for an open or claimed task that doesn't need Claude Code", () => {
+    for (const state of ["open", "claimed"] as const) {
+      for (const agent of [null, "opencode"]) {
+        const html = actions(state, agent);
+        expect(html).toContain(EN.runAgent);
+        expect(html).toContain(EN.cancel);
+      }
+    }
+  });
+
+  it("does not show for a task that needs Claude Code, nor for a task that has ended", () => {
+    expect(actions("open", CLAUDE)).not.toContain(EN.runAgent);
+    expect(actions("claimed", CLAUDE)).not.toContain(EN.runAgent);
+    expect(actions("done", null)).toBe("");
+  });
+
+  it("shows its German label for a German page", () => {
+    expect(actions("open", null, "de")).toContain("Stattdessen mit Claude Code ausführen");
+  });
+
+  it("asks first, with the task going back to the board, in either language", () => {
+    const en = runAgentAsk(EN, run);
+    expect(en).toMatchObject({ title: EN.runAgent, body: EN.runAgentBody, keep: EN.cancelKeep, confirm: EN.runAgent });
+    expect(en.body).toContain("The task goes back to the board and Claude Code takes it.");
+    expect(runAgentAsk(DE, run).body).toContain("Die Aufgabe geht zurück aufs Board");
   });
 });

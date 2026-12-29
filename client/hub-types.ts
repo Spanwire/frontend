@@ -4716,6 +4716,117 @@ export type FinishTaskBody = {
    */
   result?: string;
 };
+/** Move a task to another coding agent: open again, with no holder, for the poster's person or an admin of its workspace */
+export type ChangeTaskAgentOk = {
+  id: string;
+  workspace: {
+    id: string;
+    name: string;
+  };
+  text: string;
+  text_cut: boolean;
+  needs: {
+    coding_agent: string | null;
+    model: string | null;
+    os: ("linux" | "macos" | "windows") | null;
+    station: {
+      id: string | null;
+      name: string | null;
+    } | null;
+  };
+  state: "open" | "claimed" | "done" | "failed" | "cancelled";
+  poster: {
+    name: string;
+    person: string;
+  } | null;
+  holder: {
+    name: string;
+    person: string;
+    station: {
+      id: string;
+      name: string;
+    } | null;
+    session: string | null;
+  } | null;
+  claim: number;
+  lost_claims: number;
+  finished_by: {
+    name: string;
+    person: string;
+  } | null;
+  result: string | null;
+  result_cut: boolean;
+  waiting: {
+    reason: "not_yours" | "offline" | "tasks_off" | "no_fit" | "busy" | "refused" | "agent_tasks_off" | "agent_limit" | "not_allowed" | "chained" | "stopped";
+    stations: {
+      id: string;
+      name: string;
+      running: number;
+      atOnce: number | null;
+      why: ("tasks" | "starting" | "unmeasured" | "cpu" | "memory" | "model_server" | "claude_limit") | null;
+    }[];
+    detail: string | null;
+  } | null;
+  tries: number;
+  /**
+   * An ISO 8601 time
+   */
+  created_at: string;
+  claimed_at: string | null;
+  finished_at: string | null;
+  stalled_at: string | null;
+  issue: {
+    /**
+     * The plugin it came through; null for one of a GitHub repository entry
+     */
+    plugin: string | null;
+    url: string;
+    /**
+     * Names it at its tracker (for GitHub, owner/repository#number); tasks with the same plugin and key are one issue's
+     */
+    key: string;
+    /**
+     * Where it lives there (for GitHub, the repository)
+     */
+    place: string;
+    /**
+     * Its author's words
+     */
+    title: string;
+    /**
+     * Only for a GitHub repository entry's, as are number and labelled_by; use place and key
+     */
+    repository: string | null;
+    number: number | null;
+    labelled_by: string | null;
+  } | null;
+  origin: {
+    task: {
+      id: string;
+      path: string;
+    } | null;
+    message: string | null;
+    link: string | null;
+  } | null;
+  pull_requests: string[] | null;
+  ran: {
+    coding_agent: string;
+    model: string | null;
+  } | null;
+  path: string;
+  url: string;
+};
+/** What changeTaskAgent takes in its body. */
+export type ChangeTaskAgentBody = {
+  /**
+   * The coding agent the task needs, as stations offer them (claude-code, qwen-code, opencode); left out: a local agent first (OpenCode, then Qwen Code), and the task waits for one rather than fall back to Claude Code.
+   */
+  coding_agent: string;
+  /**
+   * The number of your claim, as claim_task returned it (the task's claim).
+   */
+  claim?: number;
+};
 /** Your connector groups, by name */
 export type ListConnectorGroupsOk = {
   groups: {
@@ -5757,6 +5868,10 @@ export type PickPluginIssueBody = {
    * The issue's key, from list_plugin_issues (for GitHub, owner/repository#number).
    */
   issue: string;
+  /**
+   * The coding agent the task needs, as stations offer them (claude-code, qwen-code, opencode); left out: a local agent first (OpenCode, then Qwen Code), and the task waits for one rather than fall back to Claude Code.
+   */
+  coding_agent?: string;
 };
 /** Which label puts the open issues of which of your places on the boards */
 export type ListPluginLabelsOk = {
@@ -6033,6 +6148,7 @@ export type Operations = {
   releaseTask: { method: "POST"; path: "/tasks/{task}/release"; params: "task"; query: never; body: ReleaseTaskBody; ok: ReleaseTaskOk };
   cancelTask: { method: "POST"; path: "/tasks/{task}/cancel"; params: "task"; query: never; body: never; ok: CancelTaskOk };
   finishTask: { method: "POST"; path: "/tasks/{task}/finish"; params: "task"; query: never; body: FinishTaskBody; ok: FinishTaskOk };
+  changeTaskAgent: { method: "POST"; path: "/tasks/{task}/agent"; params: "task"; query: never; body: ChangeTaskAgentBody; ok: ChangeTaskAgentOk };
   listConnectorGroups: { method: "GET"; path: "/connector-groups"; params: never; query: never; body: never; ok: ListConnectorGroupsOk };
   createConnectorGroup: { method: "POST"; path: "/connector-groups"; params: never; query: never; body: CreateConnectorGroupBody; ok: CreateConnectorGroupOk };
   changeConnectorGroup: {
@@ -6241,6 +6357,7 @@ export const OPERATIONS = {
   releaseTask: { method: "POST", path: "/tasks/{task}/release" },
   cancelTask: { method: "POST", path: "/tasks/{task}/cancel" },
   finishTask: { method: "POST", path: "/tasks/{task}/finish" },
+  changeTaskAgent: { method: "POST", path: "/tasks/{task}/agent" },
   listConnectorGroups: { method: "GET", path: "/connector-groups" },
   createConnectorGroup: { method: "POST", path: "/connector-groups" },
   changeConnectorGroup: { method: "PATCH", path: "/connector-groups/{group}" },
