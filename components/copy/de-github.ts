@@ -48,6 +48,9 @@ export const DE_GITHUB: typeof EN_GITHUB = {
     visibility: "Die Personen im gewählten Arbeitsbereich sehen Titel und Text des Issues.",
     repository: "Repository",
     allRepositories: "Alle Repositorys",
+    agent: "Wer es macht",
+    agentAutomatic: "Automatisch (lokales Modell zuerst)",
+    agentClaude: "Claude Code",
     filter: "Filtern",
     filterPlaceholder: "Titel oder Issue-Schlüssel …",
     close: "Schließen",
@@ -62,6 +65,7 @@ export const DE_GITHUB: typeof EN_GITHUB = {
     added: "Es ist auf dem Board.",
     alreadyBy: "{name} hat es schon auf das Board gesetzt.",
     already: "Es ist schon auf dem Board.",
+    alreadyThere: "Dieses Issue hat schon eine Aufgabe. Öffne sie, um sie an Claude Code zu geben.",
     openTask: "Aufgabe öffnen",
   },
   workspace: {

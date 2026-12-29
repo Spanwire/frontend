@@ -58,7 +58,9 @@ describe("finishing a task at the hub", () => {
 
 describe("finishing a task on the page and the board", () => {
   const actions = (stalled: boolean) =>
-    renderToStaticMarkup(createElement(Actions, { task: STALLED as TaskWhole, stalled, cancel: vi.fn(), handBack: vi.fn(), finish: vi.fn(), t: T }));
+    renderToStaticMarkup(
+      createElement(Actions, { task: STALLED as TaskWhole, stalled, cancel: vi.fn(), handBack: vi.fn(), runAgent: vi.fn(), finish: vi.fn(), t: T }),
+    );
 
   it("offers Mark as done first on a stalled task, Mark as failed, Hand back and Cancel next to it", () => {
     const html = actions(true);
@@ -122,7 +124,9 @@ describe("who may finish a task", () => {
   });
 
   it("hides the buttons on the page from whoever may not", () => {
-    const html = renderToStaticMarkup(createElement(Actions, { task: STALLED as TaskWhole, stalled: true, cancel: vi.fn(), handBack: vi.fn(), t: T }));
+    const html = renderToStaticMarkup(
+      createElement(Actions, { task: STALLED as TaskWhole, stalled: true, cancel: vi.fn(), handBack: vi.fn(), runAgent: vi.fn(), t: T }),
+    );
     expect(html).not.toContain(DONE);
     expect(html).toContain(T.cancel);
   });

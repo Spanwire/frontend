@@ -14,16 +14,11 @@ import { postTask } from "./actions";
 export const taskStations = (stations: StationView[]): StationView[] =>
   stations.filter(s => s.boundary === "connected").sort((a, b) => a.name.localeCompare(b.name));
 
-/** The agent a task gets when none is chosen: the hub's default, offered as the empty choice. */
-export const DEFAULT_AGENT = "claude-code";
-
-/** The other agents those stations offer, each once, by name; the default is the empty choice, so it isn't listed twice. */
+/** The agents those stations offer, each once, by name. The empty choice stays automatic (a local agent first), so Claude Code is listed too. */
 export function taskAgents(stations: StationView[]): { id: string; name: string }[] {
   const seen = new Map<string, string>();
   for (const a of stations.flatMap(s => s.host?.agents ?? [])) {
-    if (a.id !== DEFAULT_AGENT) {
-      seen.set(a.id, a.name);
-    }
+    seen.set(a.id, a.name);
   }
   return [...seen].map(([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name));
 }

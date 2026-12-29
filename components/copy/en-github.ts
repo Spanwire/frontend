@@ -44,6 +44,9 @@ export const EN_GITHUB = {
     visibility: "The people of the chosen workspace see the issue's title and text.",
     repository: "Repository",
     allRepositories: "All repositories",
+    agent: "Who does it",
+    agentAutomatic: "Automatic (local model first)",
+    agentClaude: "Claude Code",
     filter: "Filter",
     filterPlaceholder: "Title or issue key…",
     close: "Close",
@@ -58,6 +61,7 @@ export const EN_GITHUB = {
     added: "It is on the board.",
     alreadyBy: "{name} put it on the board already.",
     already: "It is on the board already.",
+    alreadyThere: "This issue already has a task. Open it to move it to Claude Code.",
     openTask: "Open the task",
   },
   workspace: {

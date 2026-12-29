@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { follow } from "@/client/hub";
 import type { Event, SessionsList, SessionView, TaskWhole } from "@/client/types";
-import { cancelTask, finishTask, handBack, historyOf, readTask, type Outcome } from "./actions";
+import { cancelTask, finishTask, handBack, historyOf, readTask, runWithAgent, type Outcome } from "./actions";
 import type { TasksCopy } from "./board";
 import { mayFinish, useWho } from "./who";
 
@@ -63,8 +63,11 @@ export function useTask(id: string, t: TasksCopy) {
   const claim = task?.claim ?? 0;
   const cancel = useCallback(() => cancelTask(id).finally(again), [id, again]);
   const back = useCallback(() => handBack(id, claim).finally(again), [id, claim, again]);
+  // Only a claimed task has a claim to send; an open one goes back to the board without it.
+  const claimed = task?.state === "claimed" ? task.claim : undefined;
+  const runAgent = useCallback(() => runWithAgent(id, "claude-code", claimed).finally(again), [id, claimed, again]);
   // Finished or refused, the page reads the task again: a 409 shows it as it is now.
   const finish = useCallback((outcome: Outcome, result: string) => finishTask({ id, claim, outcome, result }, t).finally(again), [id, claim, t, again]);
   const finishes = !!task && mayFinish(task, who);
-  return { task, history: task ? (read?.history ?? []) : [], sessions, cancel, handBack: back, finish: finishes ? finish : undefined };
+  return { task, history: task ? (read?.history ?? []) : [], sessions, cancel, handBack: back, runAgent, finish: finishes ? finish : undefined };
 }
