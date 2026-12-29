@@ -9,6 +9,7 @@ import { fill } from "@/components/fill";
 import { NAV_ICONS } from "@/components/icons";
 import Link from "@/components/Link";
 import { Page } from "@/components/shell/AppShell";
+import { useToasted } from "@/components/toasted";
 import { AppShell } from "@/components/shell/Shell";
 import { WorkspaceGithub } from "@/components/github/WorkspaceGithub";
 import { workspaceOfPath } from "@/components/github/workspace-github";
@@ -157,6 +158,8 @@ function AddAgent({ id, myAgents, t, join }: { id: string; myAgents: MyAgent[]; 
 /** The agents in the workspace, each with its owner; the person's own with a way out, and below them the way to put another in. */
 function Agents({ id, read, t, join, leave }: { id: string; read: SettingsRead; t: Copy; join: FormAction; leave: FormAction }) {
   const p = t.workspacesPage;
+  const joining = useToasted(join);
+  const leaving = useToasted(leave);
   return (
     <Card>
       <CardHeader>
@@ -166,13 +169,13 @@ function Agents({ id, read, t, join, leave }: { id: string; read: SettingsRead; 
         {read.agents.length ? (
           <ul className="grid gap-1.5">
             {read.agents.map(ag => (
-              <AgentRow key={ag.id} a={ag} mine={read.myAgents.find(x => x.id === ag.id)} id={id} t={t} leave={leave} />
+              <AgentRow key={ag.id} a={ag} mine={read.myAgents.find(x => x.id === ag.id)} id={id} t={t} leave={leaving} />
             ))}
           </ul>
         ) : (
           <p className="text-sm text-muted-foreground">{p.noAgents}</p>
         )}
-        <AddAgent id={id} myAgents={read.myAgents} t={t} join={join} />
+        <AddAgent id={id} myAgents={read.myAgents} t={t} join={joining} />
       </CardContent>
     </Card>
   );

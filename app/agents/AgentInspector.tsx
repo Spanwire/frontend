@@ -2,7 +2,8 @@
 import type { Stamp } from "next-app-kit/display";
 import { useState, type ReactNode } from "react";
 import type { MyAgent } from "@/client/types";
-import { ActionForm } from "@/components/ActionForm";
+import { ActionForm, type FormAction } from "@/components/ActionForm";
+import { useToasted } from "@/components/toasted";
 import type { Copy } from "@/components/copy";
 import { fill } from "@/components/fill";
 import { Icon, kindIcon } from "@/components/icons";
@@ -116,6 +117,8 @@ function SessionFacts({ a, t, stamp, f, sessions }: { a: MyAgent; t: Copy; stamp
 function Memberships({ a, workspaces, t, f }: { a: MyAgent; workspaces: { id: string; name: string }[]; t: Copy; f: Fields }) {
   const p = t.agentsPage;
   const others = workspaces.filter(w => !a.workspaces.some(m => m.workspaceId === w.id));
+  const joining = useToasted(f.forms.join);
+  const leaving = useToasted(f.forms.leave);
   return (
     <div className="grid gap-2 text-sm">
       <span className={LABEL}>{p.inWorkspaces}</span>
@@ -124,7 +127,7 @@ function Memberships({ a, workspaces, t, f }: { a: MyAgent; workspaces: { id: st
           {a.workspaces.map(m => (
             <li key={m.workspaceId} className="flex items-center justify-between gap-2 rounded-md border border-border bg-background py-1 pl-2.5 text-data">
               {m.workspace}
-              <ActionForm action={f.forms.leave} submit={p.remove} failed={t.failed} danger className="flex">
+              <ActionForm action={leaving} submit={p.remove} failed={t.failed} danger className="flex">
                 {f.id}
                 <input type="hidden" name="workspaceId" value={m.workspaceId} />
                 {f.done(p.removed)}
@@ -135,15 +138,15 @@ function Memberships({ a, workspaces, t, f }: { a: MyAgent; workspaces: { id: st
       ) : (
         <span className="text-muted-foreground">{p.noWorkspaces}</span>
       )}
-      {others.length > 0 && <JoinWorkspace others={others} t={t} f={f} />}
+      {others.length > 0 && <JoinWorkspace others={others} t={t} f={f} join={joining} />}
     </div>
   );
 }
 
-function JoinWorkspace({ others, t, f }: { others: { id: string; name: string }[]; t: Copy; f: Fields }) {
+function JoinWorkspace({ others, t, f, join }: { others: { id: string; name: string }[]; t: Copy; f: Fields; join: FormAction }) {
   const p = t.agentsPage;
   return (
-    <ActionForm action={f.forms.join} submit={p.add} icon="add" failed={t.failed} className="flex flex-wrap items-end gap-2">
+    <ActionForm action={join} submit={p.add} icon="add" failed={t.failed} className="flex flex-wrap items-end gap-2">
       {f.id}
       {f.done(p.added)}
       <label className="grid gap-1.5 text-[0.8125rem] font-medium">
