@@ -28,13 +28,13 @@ describe("reading and deleting rules", () => {
 
   it("deletes one by its id", async () => {
     const asked = hub([200, { deleted: true }]);
-    expect(await deleteRule("r1")).toEqual({ ok: true, value: undefined });
+    expect(await deleteRule("r1")).toEqual({ ok: true, value: { deleted: true } });
     expect(asked).toEqual([["DELETE", "/api/v1/permission-rules/r1", undefined]]);
   });
 
   it("says what the hub refused", async () => {
     hub([404, { error: "no such rule", code: "not_found" }]);
-    expect(await deleteRule("gone")).toMatchObject({ ok: false });
+    expect(await deleteRule("gone")).toEqual({ ok: false, error: "Not found. (no such rule)" });
   });
 });
 

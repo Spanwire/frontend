@@ -11,7 +11,7 @@ export const EN_RULES = {
   delete: "Delete",
   deleteRule: "Delete the rule {rule}",
   deleteTitle: "Delete the rule “{rule}”?",
-  deleteBody: "Commands that begin with {rule} are asked about again, from the next prompt on. A prompt already allowed stays allowed.",
+  deleteBody: "Plain commands that begin with {rule} are asked about again, from the next prompt on. A prompt already allowed stays allowed.",
   keep: "Keep it",
   deleted: "Deleted the rule “{rule}”.",
 };

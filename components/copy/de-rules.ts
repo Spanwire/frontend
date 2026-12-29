@@ -14,7 +14,8 @@ export const DE_RULES: typeof EN_RULES = {
   delete: "Löschen",
   deleteRule: "Die Regel {rule} löschen",
   deleteTitle: "Die Regel „{rule}“ löschen?",
-  deleteBody: "Befehle, die mit {rule} beginnen, werden ab der nächsten Nachfrage wieder erfragt. Was schon erlaubt wurde, bleibt erlaubt.",
+  deleteBody:
+    "Befehle ohne Zusätze wie Pipes oder Verkettungen, die mit {rule} beginnen, werden ab der nächsten Nachfrage wieder erfragt. Was schon erlaubt wurde, bleibt erlaubt.",
   keep: "Behalten",
   deleted: "Die Regel „{rule}“ wurde gelöscht.",
 };
