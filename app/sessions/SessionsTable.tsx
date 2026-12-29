@@ -3,7 +3,7 @@
 import Link from "@/components/Link";
 import type { SessionView, StationView, WorkspaceChoices } from "@/client/types";
 import { fill } from "@/components/fill";
-import { ACTION_ICONS, Icon, ITEM_ICONS } from "@/components/icons";
+import { ACTION_ICONS, Icon } from "@/components/icons";
 import { RowMenu } from "@/components/RowMenu";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -21,6 +21,8 @@ import { useRemoteControl } from "./useRemoteControl";
 import { useTakeOver } from "./TakeOver";
 import { AgentLine, useRowWorkspaces, type Picker } from "./Workspaces";
 import { agentText, entryOf } from "./coding-agents";
+import { SessionName } from "./SessionName";
+import { agentHref, boundKey, useBoundAgents } from "@/app/agents/agents";
 
 /** The selected sessions, by key, with their setter. */
 type Selection = { selected: Set<string>; setSelected: (s: Set<string>) => void };
@@ -193,32 +195,19 @@ function ActionsCell({
   );
 }
 
-/** A session's name: a driven session's links to its page (#222). */
-function SessionName({ x, t }: { x: SessionView; t: SessionsCopy }) {
-  const name = x.label;
-  if (x.kind !== "driven") {
-    return (
-      <span className="flex min-w-0 items-center gap-1.5 font-medium" title={t.inTerminal}>
-        <Icon icon={ITEM_ICONS.session} className="self-center! transform-none! text-faint" />
-        <span className="truncate">{name}</span>
-        <span className="sr-only">{t.inTerminal}</span>
-      </span>
-    );
-  }
-  return (
-    <Link
-      href={`/sessions/${encodeURIComponent(x.stationId)}/${encodeURIComponent(x.sessionId)}`}
-      className="block truncate font-medium hover:underline"
-      aria-label={fill(t.openSession, { name })}
-      data-testid="session-link"
-    >
-      {name}
-    </Link>
-  );
-}
-
 /** One session's row: selection, state, name and station, its work, its timer and its buttons. */
-function SessionRow({ x, now, t, choices, stations, onStop, onWake, onRemove, ...selection }: { x: SessionView } & Omit<TableProps, "shown" | "view">) {
+function SessionRow({
+  x,
+  agentId,
+  now,
+  t,
+  choices,
+  stations,
+  onStop,
+  onWake,
+  onRemove,
+  ...selection
+}: { x: SessionView; agentId?: string } & Omit<TableProps, "shown" | "view">) {
   const { places, picker } = useRowWorkspaces(x, choices, t);
   const task = x.task && taskLineOf(x.task, t);
   return (
@@ -236,7 +225,7 @@ function SessionRow({ x, now, t, choices, stations, onStop, onWake, onRemove, ..
         <small className="block truncate text-label text-muted-foreground">
           {x.name && x.label !== x.name ? `${x.name} · ` : ""}
           {x.station}
-          {x.agent && <AgentLine agent={x.agent} places={places} t={t} />}
+          {x.agent && <AgentLine agent={x.agent} href={agentId && agentHref(agentId)} places={places} t={t} />}
         </small>
         <small className="block truncate text-label text-muted-foreground" title={agentText(x.codingAgent, x.model, t)} data-testid="session-agent">
           {agentText(x.codingAgent, x.model, t)}
@@ -263,6 +252,7 @@ function SessionRow({ x, now, t, choices, stations, onStop, onWake, onRemove, ..
 
 /** The table of the sessions the filter leaves. */
 function SessionsRows({ shown, view, ...rest }: TableProps) {
+  const bound = useBoundAgents(shown.some(x => x.agent));
   return (
     <Table className="md:table-fixed">
       {/* One set of widths for every sessions table (the station's tab and the area's page): the work takes what is left. */}
@@ -277,7 +267,7 @@ function SessionsRows({ shown, view, ...rest }: TableProps) {
       <SessionsHead shown={shown} view={view} selected={rest.selected} setSelected={rest.setSelected} t={rest.t} />
       <TableBody>
         {shown.map(x => (
-          <SessionRow key={sessionKey(x)} x={x} {...rest} />
+          <SessionRow key={sessionKey(x)} x={x} agentId={bound.get(boundKey(x.stationId, x.sessionId))} {...rest} />
         ))}
       </TableBody>
     </Table>

@@ -34,6 +34,35 @@ export function agentsHref(view: View, agentId?: string): string {
   return `/agents?${new URLSearchParams({ ...(q ? { q } : {}), ...(sort ? { sort } : {}), ...(show !== "all" ? { show } : {}), ...(agentId ? { id: agentId } : {}) })}`;
 }
 
+/** An agent's page. */
+export const agentHref = (agentId: string) => agentsHref({ q: "", show: "all" }, agentId);
+
+/** The key of a session in `boundAgents`. */
+export const boundKey = (stationId: string, sessionId: string) => `${stationId} ${sessionId}`;
+
+/** The person's agents that are bound to a session, by that session: a session names its agent, the agent's page needs its id. */
+export const boundAgents = (agents: MyAgent[]) =>
+  new Map(agents.flatMap(a => (a.session ? [[boundKey(a.session.stationId, a.session.sessionId), a.id] as const] : [])));
+
+/** `boundAgents` as the hub has them; empty while reading, and when not `wanted`. */
+export function useBoundAgents(wanted = true): Map<string, string> {
+  const [bound, setBound] = useState(() => new Map<string, string>());
+  useEffect(() => {
+    let live = true;
+    if (wanted) {
+      void call("listMyAgents").then(r => {
+        if (live && r.ok) {
+          setBound(boundAgents(r.value.agents));
+        }
+      });
+    }
+    return () => {
+      live = false;
+    };
+  }, [wanted]);
+  return bound;
+}
+
 /** The view the address asks for: a sort or a filter it doesn't know is left out. */
 export function viewOf(params: URLSearchParams): View {
   return {

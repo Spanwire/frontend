@@ -5,7 +5,7 @@ import { useRouter } from "@/client/navigation";
 import { useState } from "react";
 import type { CodingAgent, DrivenView, WorkspaceChoices } from "@/client/types";
 import { fill } from "@/components/fill";
-import { ACTION_ICONS } from "@/components/icons";
+import { ACTION_ICONS, NAV_ICONS } from "@/components/icons";
 import { RowMenu } from "@/components/RowMenu";
 import { useToast } from "@/components/shell/Toasts";
 import { Button } from "@/components/ui/button";
@@ -109,11 +109,13 @@ type MenuProps = {
   reload: ReloadChoice;
   /** The agent running it as its station offers it (#443); Remote Control only where it takes it. */
   codingAgent?: CodingAgent | null;
+  /** The page of the agent the session works as, when it is one of the person's own. */
+  agentPage?: string;
   t: SessionCopy;
 };
 
 /** The session's ⋯ menu in the header: where the conversation comes from, open it on claude.ai, Reload, On claude.ai (#293), Workspaces… (#286), and Stop behind a confirmation (the conversation stays on the station). */
-export function SessionMenu({ session, words, source, workspaces, reload, codingAgent, t }: MenuProps) {
+export function SessionMenu({ session, words, source, workspaces, reload, codingAgent, agentPage, t }: MenuProps) {
   const { open, setOpen, busy, confirm } = useStop(words);
   const reloading = useReloadAction(session, reload, t);
   const via = useSessionSource().remoteControl;
@@ -135,6 +137,7 @@ export function SessionMenu({ session, words, source, workspaces, reload, coding
           Boolean(remote) && { label: t.openRemote, icon: ACTION_ICONS.external, onSelect: () => window.open(remote!, "_blank", "noreferrer") },
           { ...reloading.action, icon: ACTION_ICONS.refresh },
           remoteControl,
+          Boolean(agentPage) && { label: t.openAgent, icon: NAV_ICONS.agents, onSelect: () => router.push(agentPage!) },
           picker.action,
           {
             label: words.label,

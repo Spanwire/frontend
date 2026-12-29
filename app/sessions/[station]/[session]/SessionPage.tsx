@@ -1,6 +1,7 @@
 // A driven session's page (#222, #319, Spanwire/web #15, #16): the page is an ACP client of its session (session-connection.ts) over its
 // SessionSource, and assistant-ui draws the conversation (useExternalStoreRuntime). Around it: what keeps it from being live, what it waits
 // on, its panels and the composer. After a reconnect the page reads the history anew: no update lost or doubled (Review Focus 3).
+import { agentHref, boundKey, useBoundAgents } from "@/app/agents/agents";
 import { AssistantRuntimeProvider, ComposerPrimitive, type AssistantRuntime } from "@assistant-ui/react";
 import Link from "@/components/Link";
 import { useRouter } from "@/client/navigation";
@@ -76,11 +77,12 @@ type HeaderProps = {
   workspaces: AgentWorkspaces;
   reload: ReloadChoice;
   codingAgent: CodingAgent | null;
+  agentPage?: string;
   t: SessionCopy;
 };
 
 /** The header, as the Claude app's: back to the side bar (on a phone), the title, the context used as a ring, and the ⋯ menu. */
-function SessionHeader({ title, session: s, timeline, live, stopWords, workspaces, reload, codingAgent, t }: HeaderProps) {
+function SessionHeader({ title, session: s, timeline, live, stopWords, workspaces, reload, codingAgent, agentPage, t }: HeaderProps) {
   const usage = timeline.usage ?? s.usage;
   const actions = (
     <>
@@ -90,7 +92,16 @@ function SessionHeader({ title, session: s, timeline, live, stopWords, workspace
           {live === "live" ? t.live : t.connecting}
         </span>
       )}
-      <SessionMenu session={s} words={stopWords} source={sourceOf(s, live, t)} workspaces={workspaces} reload={reload} codingAgent={codingAgent} t={t} />
+      <SessionMenu
+        session={s}
+        words={stopWords}
+        source={sourceOf(s, live, t)}
+        workspaces={workspaces}
+        reload={reload}
+        codingAgent={codingAgent}
+        agentPage={agentPage}
+        t={t}
+      />
     </>
   );
   return <PageHeader title={title} back actions={actions} />;
@@ -176,11 +187,26 @@ function TaskLine({ task, t }: { task: NonNullable<PageProps["task"]>; t: Sessio
   );
 }
 
+/** The agent the session works as: its name, and its page when it is one of the person's own. */
+type AgentRef = { name: string; href?: string };
+
 /** What the header says under the title: the station and the agent, who started the session, and the task it was started for. */
-export function Intro({ intro, startedBy, task, t }: Pick<PageProps, "intro" | "startedBy" | "task" | "t">) {
+export function Intro({ intro, agent, startedBy, task, t }: Pick<PageProps, "intro" | "startedBy" | "task" | "t"> & { agent?: AgentRef }) {
+  // The intro keeps `{agent}` where the agent's name goes, so that the name can be a link.
+  const [before, after] = intro.split("{agent}");
   return (
     <p className="text-[12px] text-muted-foreground max-nav:hidden">
-      {intro}
+      {before}
+      {after !== undefined &&
+        agent &&
+        (agent.href ? (
+          <Link href={agent.href} className="underline">
+            {agent.name}
+          </Link>
+        ) : (
+          agent.name
+        ))}
+      {after}
       {startedBy && ` · ${fill(t.startedByAgent, { name: startedBy.name })}`}
       {task && <TaskLine task={task} t={t} />}
     </p>
@@ -241,17 +267,21 @@ export function SessionPage({
     hubRefusedPlainText: t.hubRefusedPlain,
   });
   const s = c.state.session;
+  const agentId = useBoundAgents(workspaces.agent !== null).get(boundKey(at.stationId, at.sessionId));
+  const agent = workspaces.agent === null ? undefined : { name: workspaces.agent, href: agentId && agentHref(agentId) };
   useFollow(source, s, initial.session.continuedAs);
   const mode = c.timeline.mode ?? s.mode ?? "default";
   // Archived until it runs again: a resume ends the archive in the hub, and the page goes on as for any session.
   const readOnly = archived && s.status === "stopped" ? archived : undefined;
-  const header = <SessionHeader {...{ title, stopWords, workspaces, reload, codingAgent, t }} session={s} timeline={c.timeline} live={c.live} />;
+  const header = (
+    <SessionHeader {...{ title, stopWords, workspaces, reload, codingAgent, t }} session={s} timeline={c.timeline} live={c.live} agentPage={agent?.href} />
+  );
   return (
     <Around source={source} runtime={c.runtime} readOnly={readOnly !== undefined}>
       <SessionThread
         loaded={c.loaded}
         header={header}
-        intro={<Intro intro={intro} startedBy={startedBy} task={task} t={t} />}
+        intro={<Intro intro={intro} agent={agent} startedBy={startedBy} task={task} t={t} />}
         above={<Above session={s} timeline={c.timeline} live={c.live} t={t} />}
         panels={<SessionPanels session={s} timeline={c.timeline} t={t} />}
         live={c.live}

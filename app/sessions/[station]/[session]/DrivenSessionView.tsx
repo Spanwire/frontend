@@ -31,7 +31,7 @@ export function archivedWordsOf(ts: Copy["sessions"], name: string): ArchivedWor
 function introOf(read: DrivenRead, t: Copy): string {
   const at = read.state.session;
   const where = read.places.length ? fill(t.sessions.inWorkspaces, { workspaces: read.places.map(p => p.name).join(", ") }) : t.sessions.noWorkspace;
-  const agent = read.agent ? `${fill(t.session.agentPart, { agent: read.agent })} · ${where}` : "";
+  const agent = read.agent ? `${t.session.agentPart} · ${where}` : "";
   return fill(t.session.intro, { station: `${at.station} · ${agentText(at.codingAgent, at.model, t.session)}`, agent });
 }
 

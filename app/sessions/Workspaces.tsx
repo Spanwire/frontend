@@ -4,6 +4,7 @@
 import { useId, useState, type ReactNode } from "react";
 import type { SessionView, WorkspaceChoices } from "@/client/types";
 import { fill } from "@/components/fill";
+import Link from "@/components/Link";
 import { NAV_ICONS } from "@/components/icons";
 import type { RowAction } from "@/components/RowMenu";
 import { useToast } from "@/components/shell/Toasts";
@@ -166,10 +167,19 @@ export function useRowWorkspaces(x: SessionView, choices: WorkspaceChoices["work
 }
 
 /** The row's agent line: " · agent X · in A, B", or "· no workspace". */
-export function AgentLine({ agent, places, t }: { agent: string; places: Place[]; t: SessionsCopy }) {
+export function AgentLine({ agent, href, places, t }: { agent: string; href?: string; places: Place[]; t: SessionsCopy }) {
+  const name = fill(t.agentBadge, { name: agent });
   return (
     <>
-      {` · ${fill(t.agentBadge, { name: agent })} · `}
+      {" · "}
+      {href ? (
+        <Link href={href} className="underline" data-testid="agent-link">
+          {name}
+        </Link>
+      ) : (
+        name
+      )}
+      {" · "}
       <AgentPlaces places={places} w={workspacesWords(t)} />
     </>
   );

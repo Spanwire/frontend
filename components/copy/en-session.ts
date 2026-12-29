@@ -136,6 +136,7 @@ export const EN_SESSION = {
   open: "Open",
   openLabel: "Open {name}",
   agentPart: " · works as agent {agent}",
+  openAgent: "Open its agent",
   source: "From station {station} · {how}",
   sourceOffline: "offline",
   keptOnSpanwire: "kept on Spanwire",

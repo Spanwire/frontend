@@ -7,11 +7,13 @@ import type { Copy } from "@/components/copy";
 import { fill } from "@/components/fill";
 import { Icon, kindIcon } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
+import Link from "@/components/Link";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { AgentCalls } from "./AgentCalls";
 import { AgentGrants } from "./AgentGrants";
 import { BindSession } from "./BindSession";
-import type { AgentForms } from "./agents";
+import { useSessions, type AgentForms } from "./agents";
+import { sessionHref } from "../sessions/session-text";
 
 /** How an agent stands by its last call. */
 export type Status = "live" | "idle" | "offline";
@@ -52,6 +54,19 @@ function AgentHead({ a, status, t }: { a: MyAgent; status: Status; t: Copy }) {
   );
 }
 
+/** The session the agent is bound to, by its name and linking to it; its short id while the sessions are read or when it isn't among them. */
+function BoundSession({ at, t }: { at: NonNullable<MyAgent["session"]>; t: Copy }) {
+  const x = useSessions()?.find(s => s.stationId === at.stationId && s.sessionId === at.sessionId);
+  const words = fill(t.agentsPage.boundTo, { session: x?.label ?? at.sessionId.slice(0, 8), station: at.station });
+  return x ? (
+    <Link href={sessionHref(x)} className="underline" data-testid="bound-session">
+      {words}
+    </Link>
+  ) : (
+    words
+  );
+}
+
 /** The agent's token prefix, last call and session; binding or unbinding a session, and why waking it was refused, if it was. */
 function SessionFacts({ a, t, stamp, f }: { a: MyAgent; t: Copy; stamp: Stamp; f: Fields }) {
   const p = t.agentsPage;
@@ -64,7 +79,7 @@ function SessionFacts({ a, t, stamp, f }: { a: MyAgent; t: Copy; stamp: Stamp; f
         <dt className="text-faint">{p.colLastCall}</dt>
         <dd>{a.lastSeenAt ? stamp(a.lastSeenAt) : t.never}</dd>
         <dt className="text-faint">{p.session}</dt>
-        <dd>{a.session ? fill(p.boundTo, { session: a.session.sessionId.slice(0, 8), station: a.session.station }) : p.notBound}</dd>
+        <dd>{a.session ? <BoundSession at={a.session} t={t} /> : p.notBound}</dd>
       </dl>
       {!a.session && (
         <BindSession key={a.id} action={f.forms.bind} t={t}>
