@@ -625,6 +625,10 @@
                                     "type": "null"
                                   }
                                 ]
+                              },
+                              "repositoryTokens": {
+                                "default": false,
+                                "type": "boolean"
                               }
                             },
                             "required": [
@@ -637,7 +641,8 @@
                               "connectors",
                               "wait",
                               "speed",
-                              "room"
+                              "room",
+                              "repositoryTokens"
                             ],
                             "additionalProperties": false
                           }
@@ -1613,6 +1618,7 @@
                   ],
                   "additionalProperties": false
                 },
+                "repositories": {},
                 "label": {
                   "type": "string"
                 },
@@ -1803,6 +1809,7 @@
                 "selection",
                 "remoteControl",
                 "promptCapabilities",
+                "repositories",
                 "label",
                 "state",
                 "stopped",
@@ -3710,6 +3717,7 @@
                 ],
                 "additionalProperties": false
               },
+              "repositories": {},
               "label": {
                 "type": "string"
               },
@@ -3778,6 +3786,7 @@
               "selection",
               "remoteControl",
               "promptCapabilities",
+              "repositories",
               "label",
               "station",
               "stationId",
@@ -3838,6 +3847,10 @@
                 },
                 "schema": {},
                 "toolCall": {},
+                "rule": {
+                  "description": "The commands allowed from now on when a person answers with allow once and `remember`: their leading words. Left out: always asked",
+                  "type": "string"
+                },
                 "answeredBy": {
                   "type": "string"
                 }

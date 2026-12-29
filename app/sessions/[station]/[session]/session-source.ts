@@ -9,8 +9,8 @@ import { done, type Done } from "../../run-as";
 import { connectSession } from "./acp-connection";
 import type { SessionClient, SessionConnection } from "./session-connection";
 
-/** An answer to a request the session waits on: a permission option, or a question's values (or "decline"). */
-export type Answering = { request: string; option?: string; values?: Record<string, unknown> };
+/** An answer to a request the session waits on: a permission option (with `remember`: and allow its rule from now on, #622), or a question's values (or "decline"). */
+export type Answering = { request: string; option?: string; values?: Record<string, unknown>; remember?: boolean };
 
 /** One session: its connection, and the control actions on it. */
 export type SessionSource = {

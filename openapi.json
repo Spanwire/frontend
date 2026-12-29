@@ -7624,6 +7624,10 @@
                                               "type": "null"
                                             }
                                           ]
+                                        },
+                                        "repositoryTokens": {
+                                          "default": false,
+                                          "type": "boolean"
                                         }
                                       },
                                       "required": [
@@ -7636,7 +7640,8 @@
                                         "connectors",
                                         "wait",
                                         "speed",
-                                        "room"
+                                        "room",
+                                        "repositoryTokens"
                                       ],
                                       "additionalProperties": false
                                     }
@@ -8849,6 +8854,10 @@
                                             "type": "null"
                                           }
                                         ]
+                                      },
+                                      "repositoryTokens": {
+                                        "default": false,
+                                        "type": "boolean"
                                       }
                                     },
                                     "required": [
@@ -8861,7 +8870,8 @@
                                       "connectors",
                                       "wait",
                                       "speed",
-                                      "room"
+                                      "room",
+                                      "repositoryTokens"
                                     ],
                                     "additionalProperties": false
                                   }
@@ -10226,6 +10236,10 @@
                                             "type": "null"
                                           }
                                         ]
+                                      },
+                                      "repositoryTokens": {
+                                        "default": false,
+                                        "type": "boolean"
                                       }
                                     },
                                     "required": [
@@ -10238,7 +10252,8 @@
                                       "connectors",
                                       "wait",
                                       "speed",
-                                      "room"
+                                      "room",
+                                      "repositoryTokens"
                                     ],
                                     "additionalProperties": false
                                   }
@@ -12030,6 +12045,10 @@
                                             "type": "null"
                                           }
                                         ]
+                                      },
+                                      "repositoryTokens": {
+                                        "default": false,
+                                        "type": "boolean"
                                       }
                                     },
                                     "required": [
@@ -12042,7 +12061,8 @@
                                       "connectors",
                                       "wait",
                                       "speed",
-                                      "room"
+                                      "room",
+                                      "repositoryTokens"
                                     ],
                                     "additionalProperties": false
                                   }
@@ -14204,6 +14224,10 @@
                                               "type": "null"
                                             }
                                           ]
+                                        },
+                                        "repositoryTokens": {
+                                          "default": false,
+                                          "type": "boolean"
                                         }
                                       },
                                       "required": [
@@ -14216,7 +14240,8 @@
                                         "connectors",
                                         "wait",
                                         "speed",
-                                        "room"
+                                        "room",
+                                        "repositoryTokens"
                                       ],
                                       "additionalProperties": false
                                     }
@@ -15192,6 +15217,7 @@
                             ],
                             "additionalProperties": false
                           },
+                          "repositories": {},
                           "label": {
                             "type": "string"
                           },
@@ -15382,6 +15408,7 @@
                           "selection",
                           "remoteControl",
                           "promptCapabilities",
+                          "repositories",
                           "label",
                           "state",
                           "stopped",
@@ -16727,6 +16754,7 @@
                           ],
                           "additionalProperties": false
                         },
+                        "repositories": {},
                         "label": {
                           "type": "string"
                         },
@@ -16795,6 +16823,7 @@
                         "selection",
                         "remoteControl",
                         "promptCapabilities",
+                        "repositories",
                         "label",
                         "station",
                         "stationId",
@@ -16929,6 +16958,10 @@
                           },
                           "schema": {},
                           "toolCall": {},
+                          "rule": {
+                            "description": "The commands allowed from now on when a person answers with allow once and `remember`: their leading words. Left out: always asked",
+                            "type": "string"
+                          },
                           "answeredBy": {
                             "type": "string"
                           }
@@ -17574,6 +17607,7 @@
                           ],
                           "additionalProperties": false
                         },
+                        "repositories": {},
                         "label": {
                           "type": "string"
                         },
@@ -17642,6 +17676,7 @@
                         "selection",
                         "remoteControl",
                         "promptCapabilities",
+                        "repositories",
                         "label",
                         "station",
                         "stationId",
@@ -17702,6 +17737,10 @@
                           },
                           "schema": {},
                           "toolCall": {},
+                          "rule": {
+                            "description": "The commands allowed from now on when a person answers with allow once and `remember`: their leading words. Left out: always asked",
+                            "type": "string"
+                          },
                           "answeredBy": {
                             "type": "string"
                           }
@@ -18291,6 +18330,10 @@
                       ]
                     },
                     "description": "For a question: the answer, one value per field of the request's form (strings, numbers, booleans, lists of strings)."
+                  },
+                  "remember": {
+                    "type": "boolean",
+                    "description": "With the allow_once option of a permission prompt that has a rule: allow that rule's commands from now on, wherever you may answer. Only a person on Spanwire's pages or in its app may; an agent and an API token are refused."
                   }
                 },
                 "required": [
@@ -27952,6 +27995,150 @@
         }
       }
     },
+    "/permission-rules": {
+      "get": {
+        "operationId": "listPermissionRules",
+        "summary": "The commands you allow from now on: Spanwire answers their permission prompts with allow once",
+        "tags": [
+          "Permission rules"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Your rules, by their words",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "rules": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "words": {
+                            "type": "string",
+                            "description": "The leading words of the commands it allows, such as `npx eslint`"
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "description": "An ISO 8601 time"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "words",
+                          "createdAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "rules"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid API token or OAuth access token for this API (`unauthorized`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/permission-rules/{rule}": {
+      "delete": {
+        "operationId": "deletePermissionRule",
+        "summary": "Delete a rule: its commands are asked about again, from the next prompt on",
+        "tags": [
+          "Permission rules"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "rule",
+            "in": "path",
+            "required": true,
+            "description": "The rule's id",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deleted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "deleted": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "deleted"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid API token or OAuth access token for this API (`unauthorized`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token's scope is `read`, and this changes something (`forbidden`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such thing (`not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/agents/{agentId}/grants": {
       "patch": {
         "operationId": "setAgentGrants",
@@ -31518,6 +31705,119 @@
         }
       }
     },
+    "/plugins/{plugin}/places/rules": {
+      "get": {
+        "operationId": "listPluginPlaceRules",
+        "summary": "Whether the default branch of each place you chose has rules",
+        "description": "The REST counterpart of the MCP tool `list_plugin_place_rules`.",
+        "tags": [
+          "Plugins"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "plugin",
+            "in": "path",
+            "required": true,
+            "description": "The plugin's name",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The chosen places with their default branch's rules, and the ones without",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "places": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "place": {
+                            "type": "string"
+                          },
+                          "branch": {
+                            "description": "Its default branch; null when the tracker couldn't tell",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "rules": {
+                            "description": "Whether branch protection or a ruleset holds that branch; null when the tracker couldn't tell",
+                            "type": [
+                              "boolean",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "place",
+                          "branch",
+                          "rules"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "unguarded": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "The places whose default branch no rule holds: warn of them"
+                    }
+                  },
+                  "required": [
+                    "places",
+                    "unguarded"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid API token or OAuth access token for this API (`unauthorized`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such thing (`not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the thing, such as a name that is taken (`conflict`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/plugins/{plugin}/connection": {
       "put": {
         "operationId": "choosePluginPlaces",
@@ -32878,6 +33178,398 @@
           },
           "413": {
             "description": "The request body is larger than 256 KiB (`too_large`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/plugins/{plugin}/labels": {
+      "get": {
+        "operationId": "listPluginLabels",
+        "summary": "Which label puts the open issues of which of your places on the boards",
+        "description": "The REST counterpart of the MCP tool `list_plugin_labels`.",
+        "tags": [
+          "Plugins"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "plugin",
+            "in": "path",
+            "required": true,
+            "description": "The plugin's name",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The labels",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "labels": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "place": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string",
+                            "description": "The label, in any case"
+                          },
+                          "workspaces": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The workspaces the place feeds now, whose boards its labelled issues go on"
+                          }
+                        },
+                        "required": [
+                          "place",
+                          "label",
+                          "workspaces"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "labels"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid API token or OAuth access token for this API (`unauthorized`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such thing (`not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the thing, such as a name that is taken (`conflict`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "setPluginLabel",
+        "summary": "Set up the label that puts a place's open issues, as your tasks, on the boards of the workspaces it feeds",
+        "description": "The REST counterpart of the MCP tool `set_plugin_label`.",
+        "tags": [
+          "Plugins"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "plugin",
+            "in": "path",
+            "required": true,
+            "description": "The plugin's name",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "place": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 300,
+                    "description": "One of the places you chose, by its name (for GitHub, owner/repository)."
+                  },
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 50,
+                    "pattern": "^[^\\p{Cc},]+$",
+                    "description": "The label that puts an open issue of the place on the board, in any case; left out, \"ready-for-agent\"."
+                  }
+                },
+                "required": [
+                  "place"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The labels now",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "labels": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "place": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string",
+                            "description": "The label, in any case"
+                          },
+                          "workspaces": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The workspaces the place feeds now, whose boards its labelled issues go on"
+                          }
+                        },
+                        "required": [
+                          "place",
+                          "label",
+                          "workspaces"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "labels"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request can't be read, or a value in it is not acceptable (`invalid_input`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid API token or OAuth access token for this API (`unauthorized`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token's scope is `read`, and this changes something (`forbidden`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such thing (`not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the thing, such as a name that is taken (`conflict`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The request body is larger than 256 KiB (`too_large`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "removePluginLabel",
+        "summary": "End a place's label; the tasks it put on the board stay",
+        "description": "The REST counterpart of the MCP tool `remove_plugin_label`.",
+        "tags": [
+          "Plugins"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "plugin",
+            "in": "path",
+            "required": true,
+            "description": "The plugin's name",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "place",
+            "in": "query",
+            "required": false,
+            "description": "One of the places you chose, by its name (for GitHub, owner/repository).",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300,
+              "description": "One of the places you chose, by its name (for GitHub, owner/repository)."
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The labels now",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "labels": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "place": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string",
+                            "description": "The label, in any case"
+                          },
+                          "workspaces": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The workspaces the place feeds now, whose boards its labelled issues go on"
+                          }
+                        },
+                        "required": [
+                          "place",
+                          "label",
+                          "workspaces"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "labels"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request can't be read, or a value in it is not acceptable (`invalid_input`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid API token or OAuth access token for this API (`unauthorized`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token's scope is `read`, and this changes something (`forbidden`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such thing (`not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the thing, such as a name that is taken (`conflict`)",
             "content": {
               "application/json": {
                 "schema": {

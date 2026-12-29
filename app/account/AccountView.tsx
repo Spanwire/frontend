@@ -13,6 +13,7 @@ import { DeleteAccount } from "./DeleteAccount";
 import { GithubCard } from "./GithubCard";
 import { OldTokenLinks } from "./OldTokenLinks";
 import { PushCard } from "./PushCard";
+import { RulesCard } from "./RulesCard";
 import { pushCopy, useAccountPage } from "./useAccountPage";
 
 type CardsProps = { account: AccountData; actions: AccountActions; t: Copy; handle: string };
@@ -35,7 +36,7 @@ function AccountCards({ account, actions, t, handle }: CardsProps) {
 
 /**
  * A person's own page (Account in the account menu): notifications on this device (ADR 0064), the setting for sessions an agent's task
- * starts (Spanwire #477), GitHub where the installation has its plugin (#94), the kit's cards (name and time zone, passkeys, sign-ins),
+ * starts (Spanwire #477), the commands they allow from now on (#622), GitHub where the installation has its plugin (#94), the kit's cards (name and time zone, passkeys, sign-ins),
  * and deleting the account. The tokens have their own page; an old link to them here goes on there.
  */
 export function AccountView({ lang }: { lang: Language }) {
@@ -52,6 +53,7 @@ export function AccountView({ lang }: { lang: Language }) {
             t={{ title: t.agentTasksAtOnce, hint: t.agentTasksAtOnceHint, unlimited: t.agentTasksUnlimited, save: t.agentTasksSave }}
             agentTasks={agentTasks}
           />
+          <RulesCard lang={lang} />
           <GithubCard lang={lang} />
           {account && (
             <AccountLook lang={lang} look={LOOK}>

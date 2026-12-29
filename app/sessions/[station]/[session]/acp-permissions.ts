@@ -8,7 +8,7 @@ import { isOpenPermission, type SessionClient } from "./session-connection";
 type Ask = { stop: AbortController; sent: boolean };
 
 /** The tool call a request of the session's state is about, as the hub's ACP request names it. */
-const toolCallOf = (q: OpenRequest) => {
+export const toolCallOf = (q: OpenRequest) => {
   const id = (q.toolCall as { toolCallId?: unknown } | undefined)?.toolCallId;
   return typeof id === "string" ? id : String(q.id);
 };

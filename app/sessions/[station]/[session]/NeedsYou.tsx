@@ -2,7 +2,7 @@
 // Permission prompts come as ACP's session/request_permission (acp-connection.ts) and go when answered here or elsewhere: the first answer
 // wins (ADR 0055). Questions (ACP's elicitation, still unstable there) come from the session's state and are answered over /api/v1.
 import { LoaderCircle } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useContext, useState, type FormEvent } from "react";
 import type { OpenRequest } from "@/client/types";
 import type { Asking, Taken } from "./use-session-thread";
 import { fill } from "@/components/fill";
@@ -10,7 +10,8 @@ import { useToast } from "@/components/shell/Toasts";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
-import { useSessionSource } from "./session-source";
+import { SESSION_SOURCE, useSessionSource, type SessionSource } from "./session-source";
+import { rememberOf, type Remembering } from "./remember";
 import type { SessionCopy } from "./copy";
 
 type Property = { type?: string; title?: string; description?: string; enum?: string[]; oneOf?: { const: string; title?: string }[] };
@@ -36,25 +37,92 @@ function useAnswer(q: OpenRequest, onAnswered: () => void, t: SessionCopy) {
   };
 }
 
-/** A permission prompt: one button per option, all disabled while the one picked is sent; the page says how sending the answer went. */
-function Permission({ a }: { a: Asking }) {
+/** A text with `{rule}` in it, the rule's words set in code so the person sees exactly what they allow. */
+function WithRule({ text, rule }: { text: string; rule: string }) {
+  const [before = "", after = ""] = text.split("{rule}");
   return (
-    <div className="flex flex-wrap gap-2" aria-busy={a.sending !== null}>
-      {a.request.options.map(o => (
-        <Button
-          key={o.optionId}
-          type="button"
-          size="sm"
-          variant={o.kind.startsWith("reject") ? "secondary" : "default"}
-          disabled={a.sending !== null}
-          data-sending={a.sending === o.optionId || undefined}
-          onClick={() => a.answer(o.optionId)}
-        >
-          {a.sending === o.optionId && <LoaderCircle aria-hidden="true" className="animate-spin" />}
-          {o.name}
-        </Button>
-      ))}
-    </div>
+    <>
+      {before}
+      <code className="font-mono break-all">{rule}</code>
+      {after}
+    </>
+  );
+}
+
+/** Sends the prompt's allow_once option with `remember` to the hub; `onAnswered` once it took it, a toast when it didn't. */
+function useRememberAnswer(source: SessionSource | null, r: Remembering, onAnswered: () => void, t: SessionCopy) {
+  const say = useToast();
+  const [busy, setBusy] = useState(false);
+  const send = async () => {
+    setBusy(true);
+    const done = await source?.answer({ request: r.request, option: r.option, remember: true });
+    setBusy(false);
+    if (done?.ok) {
+      onAnswered();
+    } else if (done) {
+      say(false, `${t.failed} ${done.error}`);
+    }
+  };
+  return { busy, send };
+}
+
+/**
+ * The button that allows a prompt once and remembers (#622, ADR 0131). The prompt on screen comes over ACP, which can't send `remember`:
+ * the answer goes to the hub as the prompt's allow_once option with `remember`. The hub claims the request as for any answer, so the first
+ * answer still wins; the prompt leaves when the hub withdraws it, and shows as answered like any other.
+ */
+function Remember({ a, r, onAnswered, t }: { a: Asking; r: Remembering; onAnswered: () => void; t: SessionCopy }) {
+  const source = useContext(SESSION_SOURCE);
+  const { busy, send } = useRememberAnswer(source, r, onAnswered, t);
+  if (!source) {
+    return null;
+  }
+  return (
+    <Button
+      type="button"
+      size="sm"
+      className="h-auto min-h-8 py-1 text-left whitespace-normal"
+      disabled={busy || a.sending !== null}
+      data-testid="allow-from-now-on"
+      onClick={send}
+    >
+      {busy && <LoaderCircle aria-hidden="true" className="animate-spin" />}
+      <span>
+        <WithRule text={t.allowFromNow} rule={r.rule} />
+      </span>
+    </Button>
+  );
+}
+
+type PermissionProps = { a: Asking; remember: Remembering | null; onAnswered: () => void; t: SessionCopy };
+
+/** A permission prompt: one button per option, all disabled while the one picked is sent; the page says how sending the answer went. With a rule, one more button and the rule's words in full. */
+function Permission({ a, remember, onAnswered, t }: PermissionProps) {
+  return (
+    <>
+      <div className="flex flex-wrap gap-2" aria-busy={a.sending !== null}>
+        {a.request.options.map(o => (
+          <Button
+            key={o.optionId}
+            type="button"
+            size="sm"
+            variant={o.kind.startsWith("reject") ? "secondary" : "default"}
+            disabled={a.sending !== null}
+            data-sending={a.sending === o.optionId || undefined}
+            onClick={() => a.answer(o.optionId)}
+          >
+            {a.sending === o.optionId && <LoaderCircle aria-hidden="true" className="animate-spin" />}
+            {o.name}
+          </Button>
+        ))}
+        {remember && <Remember a={a} r={remember} onAnswered={onAnswered} t={t} />}
+      </div>
+      {remember && (
+        <p className="text-label text-muted-foreground" data-testid="rule-hint">
+          <WithRule text={t.allowFromNowHint} rule={remember.rule} />
+        </p>
+      )}
+    </>
   );
 }
 
@@ -143,10 +211,10 @@ function Answered({ x, t }: { x: Taken; t: SessionCopy }) {
   );
 }
 
-type WaitingProps = { asking: Asking[]; open: OpenRequest[]; onAnswered: () => void; t: SessionCopy };
+type WaitingProps = { asking: Asking[]; open: OpenRequest[]; questions: OpenRequest[]; onAnswered: () => void; t: SessionCopy };
 
 /** The permission prompts and questions still to be answered, newest last, in the frame that says they need the person. */
-function Waiting({ asking, open, onAnswered, t }: WaitingProps) {
+function Waiting({ asking, open, questions, onAnswered, t }: WaitingProps) {
   return (
     <section aria-labelledby="needs-h" className="grid gap-3 rounded-lg border border-warning bg-card px-5 py-4" data-testid="needs-you">
       <h2 id="needs-h" className="text-data font-semibold">
@@ -155,7 +223,7 @@ function Waiting({ asking, open, onAnswered, t }: WaitingProps) {
       {asking.map(a => (
         <div key={a.request.toolCall.toolCallId} className="grid gap-2" data-testid="request" data-kind="permission">
           <p className="text-sm font-medium break-words">{titleOf("permission", a.request.toolCall.title ?? "", t)}</p>
-          <Permission a={a} />
+          <Permission a={a} remember={rememberOf(a.request, questions)} onAnswered={onAnswered} t={t} />
         </div>
       ))}
       {open.map(q => (
@@ -182,7 +250,7 @@ export function NeedsYou({ asking, questions, taken, onAnswered, t }: Props) {
       {taken.map(x => (
         <Answered key={x.id} x={x} t={t} />
       ))}
-      {(asking.length > 0 || open.length > 0) && <Waiting asking={asking} open={open} onAnswered={onAnswered} t={t} />}
+      {(asking.length > 0 || open.length > 0) && <Waiting asking={asking} open={open} questions={questions} onAnswered={onAnswered} t={t} />}
     </>
   );
 }
