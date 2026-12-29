@@ -4,7 +4,6 @@ import type { useEffect } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { copyFor } from "@/components/copy";
-import type { GithubIssuesState } from "@/components/github/useGithubIssues";
 import type { WorkspaceGithubState } from "@/components/github/useWorkspaceGithub";
 import { readPlaces } from "@/components/github/places";
 import { readWorkspace, saveFeeds, workspaceOfPath } from "@/components/github/workspace-github";
@@ -122,7 +121,6 @@ describe("the hook", () => {
   });
 });
 
-const ISSUES: GithubIssuesState = { offered: false, listing: null, picked: {}, busy: false, show: () => {}, pick: () => {} };
 const STATE: WorkspaceGithubState = {
   read: { connected: true, feeds: ["acme/app"] },
   known: true,
@@ -135,7 +133,7 @@ const STATE: WorkspaceGithubState = {
 const FALLBACK = "nothing-here";
 
 function show(state: Partial<WorkspaceGithubState>, lang: "en" | "de" = "en") {
-  const props = { copy: copyFor(lang), state: { ...STATE, ...state }, issues: ISSUES, fallback: FALLBACK };
+  const props = { copy: copyFor(lang), state: { ...STATE, ...state }, fallback: FALLBACK };
   return renderToStaticMarkup(createElement(WorkspaceGithubView, props));
 }
 
@@ -177,6 +175,13 @@ describe("what it shows", () => {
 
   it("is in German", () => {
     expect(show({}, "de")).toContain("GitHub für diesen Arbeitsbereich");
+  });
+
+  it("says issues are added on the Tasks page, with a link there", () => {
+    const html = show({});
+    expect(html).toContain("added on the Tasks page");
+    expect(html).toContain('href="/tasks"');
+    expect(html).not.toContain("Put an issue on the board");
   });
 
   it("says that it reads, and why it can't, with the ways on", () => {

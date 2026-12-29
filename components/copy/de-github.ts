@@ -5,8 +5,7 @@ import type { EN_GITHUB } from "./en-github";
 export const DE_GITHUB: typeof EN_GITHUB = {
   title: "GitHub",
   intro: "Verbinde dein GitHub-Konto, damit Issues aus den Repositorys, die du wählst, zu Aufgaben werden.",
-  perWorkspace:
-    "Welche Repositorys einen Arbeitsbereich speisen und welche Issues auf sein Board kommen, wählst du in den Einstellungen des Arbeitsbereichs unter Integrationen:",
+  perWorkspace: "Welche Repositorys einen Arbeitsbereich speisen, wählst du in den Einstellungen des Arbeitsbereichs unter Integrationen:",
   perWorkspaceLink: "{name}: Integrationen",
   visibility: "Titel und Text eines Issues erreichen alle in den gewählten Arbeitsbereichen.",
   appTitle: "GitHub-App dieser Installation",
@@ -43,12 +42,16 @@ export const DE_GITHUB: typeof EN_GITHUB = {
   keep: "Verbunden bleiben",
   disconnected: "GitHub ist getrennt.",
   issues: {
-    title: "Ein Issue auf das Board setzen",
+    title: "Von GitHub hinzufügen",
     visibility: "Die Personen im gewählten Arbeitsbereich sehen Titel und Text des Issues.",
     repository: "Repository",
-    chooseRepository: "Wähle ein Repository",
+    allRepositories: "Alle Repositorys",
+    filter: "Filtern",
+    filterPlaceholder: "Titel oder Issue-Schlüssel …",
+    close: "Schließen",
     reading: "Die offenen Issues werden von GitHub gelesen …",
     none: "Hier gibt es kein offenes Issue.",
+    noMatch: "Kein offenes Issue passt zum Filter.",
     by: "von {name}",
     opens: "öffnet das Issue auf GitHub in einem neuen Tab",
     add: "Auf das Board",
@@ -60,7 +63,7 @@ export const DE_GITHUB: typeof EN_GITHUB = {
   },
   workspace: {
     title: "GitHub für diesen Arbeitsbereich",
-    intro: "Wähle, welche deiner Repositorys diesen Arbeitsbereich speisen, und setze eines ihrer offenen Issues auf sein Board.",
+    intro: "Wähle, welche deiner Repositorys diesen Arbeitsbereich speisen.",
     visibility: "Titel und Text eines Issues erreichen alle in diesem Arbeitsbereich.",
     notConnected: "Du hast GitHub noch nicht verbunden. Verbinde es zuerst auf deiner Kontoseite.",
     toAccount: "Kontoseite öffnen",
@@ -69,6 +72,8 @@ export const DE_GITHUB: typeof EN_GITHUB = {
     unreadable: "Die GitHub-Verbindung konnte nicht gelesen werden.",
     save: "Repositorys speichern",
     saved: "Gespeichert.",
+    addOnBoard: "Issues aus diesen Repositorys werden auf der Aufgaben-Seite hinzugefügt.",
+    addOnBoardLink: "Aufgaben-Seite öffnen",
   },
   returned: {
     setup: {

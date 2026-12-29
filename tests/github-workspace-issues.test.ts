@@ -1,21 +1,8 @@
-// Picking an issue in a workspace's Settings (#95): what it reads and asks of the hub, at a hub with and without picking, and what it shows.
-import { createElement } from "react";
-import type { useEffect } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { copyFor } from "@/components/copy";
+// Adding an issue from the Tasks page (#95, WEB #149): what it reads and asks of the hub, at a hub with and without picking.
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { offersIssues, pickIssue, readIssues } from "@/components/github/github-issues";
-import { useGithubIssues, type GithubIssuesState, type Listing } from "@/components/github/useGithubIssues";
 import { hub } from "./fake-hub";
 
-const SAY = vi.fn();
-
-vi.mock("react", async original => ({ ...(await original<{ useEffect: typeof useEffect }>()), useEffect: (effect: () => unknown) => void effect() }));
-vi.mock("@/components/shell/Toasts", () => ({ useToast: () => SAY }));
-
-const { GithubIssuesView } = await import("@/components/github/GithubIssues");
-
-beforeEach(() => vi.stubGlobal("window", new EventTarget()));
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.clearAllMocks();
@@ -75,86 +62,5 @@ describe("picking an issue", () => {
     expect(await pickIssue("w1", REPO, ISSUE.key)).toEqual({ ok: false, status: 403, error: "receive-only" });
     vi.stubGlobal("fetch", async () => Promise.reject(new TypeError("offline")));
     expect(await pickIssue("w1", REPO, ISSUE.key)).toEqual({ ok: false, status: 0, error: "" });
-  });
-});
-
-/** The hook as the card holds it; asks the hub once whether it offers picking. */
-function mount(): GithubIssuesState {
-  let held: GithubIssuesState | undefined;
-  renderToStaticMarkup(
-    createElement(() => {
-      held = useGithubIssues(copyFor("en"), "w1");
-      return null;
-    }),
-  );
-  return held!;
-}
-
-describe("the hook", () => {
-  it("reads the chosen repository, and nothing for no choice", async () => {
-    const asked = hub([400, {}], [200, { issues: [ISSUE], next: null }]);
-    const state = mount();
-    state.show("");
-    state.show(REPO);
-    await vi.waitFor(() => expect(asked).toHaveLength(2));
-  });
-
-  it("picks nothing before a repository is chosen", () => {
-    const asked = hub([400, {}]);
-    mount().pick(ISSUE.key);
-    expect(asked).toHaveLength(1);
-  });
-});
-
-const LISTING: Listing = { place: REPO, issues: [ISSUE], reading: false, refusal: null };
-const noop = () => {};
-
-function show(state: Partial<GithubIssuesState>, places: string[] = [REPO], lang: "en" | "de" = "en") {
-  const all: GithubIssuesState = { offered: true, listing: null, picked: {}, busy: false, show: noop, pick: noop, ...state };
-  return renderToStaticMarkup(createElement(GithubIssuesView, { copy: copyFor(lang), places, state: all }));
-}
-
-describe("picking in the workspace's Settings", () => {
-  const t = copyFor("en").github.issues;
-
-  it("shows nothing at a hub without it, or before a repository feeds the workspace", () => {
-    expect(show({ offered: false })).toBe("");
-    expect(show({}, [])).toBe("");
-  });
-
-  it("says who will see an issue, and offers the repositories of the workspace", () => {
-    const html = show({});
-    expect(html).toContain("see the issue&#x27;s title and text");
-    expect(html).toContain(REPO);
-    expect(show({}, [REPO], "de")).toContain("sehen Titel und Text");
-  });
-
-  it("lists the issues with their titles as plain text, linked, and the button", () => {
-    const html = show({ listing: LISTING });
-    expect(html).toContain("&lt;img src=x&gt;");
-    expect(html).toContain(`href="${ISSUE.url}"`);
-    expect(html).toContain("acme/app#7 · by ana");
-    expect(html).toContain('aria-label="Put acme/app#7 on the board"');
-  });
-
-  it("lists nothing of a repository that no longer feeds the workspace", () => {
-    expect(show({ listing: LISTING }, ["acme/other"])).not.toContain("acme/app#7");
-  });
-
-  it("says who put an issue on the board, and links the task", () => {
-    const on = (posted: boolean, by: string | null) => show({ listing: LISTING, picked: { [ISSUE.key]: { posted, by, path: "/tasks/t1" } } });
-    expect(on(true, "me")).toContain(t.added);
-    expect(on(false, "ben")).toContain("ben put it on the board already.");
-    expect(on(false, null)).toContain(t.already);
-    expect(on(false, null)).toContain('href="/tasks/t1"');
-    expect(on(false, null)).not.toContain(t.add + "<");
-  });
-
-  it("says that it reads, that there is none, and why it stopped", () => {
-    expect(show({ listing: { ...LISTING, issues: [], reading: true } })).toContain(t.reading);
-    expect(show({ listing: { ...LISTING, issues: [] } })).toContain(t.none);
-    const html = show({ listing: { ...LISTING, issues: [], refusal: { status: 409, error: AGAIN } } });
-    expect(html).toContain(AGAIN);
-    expect(html).not.toContain(t.none);
   });
 });

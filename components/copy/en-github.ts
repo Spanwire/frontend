@@ -4,7 +4,7 @@
 export const EN_GITHUB = {
   title: "GitHub",
   intro: "Connect your GitHub account, so that issues from the repositories you choose become tasks.",
-  perWorkspace: "Which repositories feed a workspace, and which issues go on its board, you choose in the workspace's Settings, under Integrations:",
+  perWorkspace: "Which repositories feed a workspace you choose in the workspace's Settings, under Integrations:",
   perWorkspaceLink: "{name}: Integrations",
   visibility: "An issue's title and text reach everybody in the chosen workspaces.",
   appTitle: "GitHub App of this installation",
@@ -40,12 +40,16 @@ export const EN_GITHUB = {
   keep: "Stay connected",
   disconnected: "GitHub is disconnected.",
   issues: {
-    title: "Put an issue on the board",
+    title: "Add from GitHub",
     visibility: "The people of the chosen workspace see the issue's title and text.",
     repository: "Repository",
-    chooseRepository: "Choose a repository",
+    allRepositories: "All repositories",
+    filter: "Filter",
+    filterPlaceholder: "Title or issue key…",
+    close: "Close",
     reading: "Reading the open issues from GitHub…",
     none: "There is no open issue here.",
+    noMatch: "No open issue matches the filter.",
     by: "by {name}",
     opens: "opens the issue on GitHub in a new tab",
     add: "Put on the board",
@@ -57,7 +61,7 @@ export const EN_GITHUB = {
   },
   workspace: {
     title: "GitHub for this workspace",
-    intro: "Choose which of your repositories feed this workspace, and put one of their open issues on its board.",
+    intro: "Choose which of your repositories feed this workspace.",
     visibility: "An issue's title and text reach everybody in this workspace.",
     notConnected: "You have not connected GitHub yet. Connect it on your Account page first.",
     toAccount: "Open your Account page",
@@ -66,6 +70,8 @@ export const EN_GITHUB = {
     unreadable: "The GitHub connection couldn't be read.",
     save: "Save repositories",
     saved: "Saved.",
+    addOnBoard: "Issues from these repositories are added on the Tasks page.",
+    addOnBoardLink: "Open the Tasks page",
   },
   returned: {
     setup: {

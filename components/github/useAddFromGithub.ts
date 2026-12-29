@@ -1,0 +1,164 @@
+// Adding a GitHub issue from the Tasks page (WEB #149): whether the hub offers it and the person feeds the workspace, the open issues of
+// every feeding repository, and putting one on the board.
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { Copy } from "@/components/copy";
+import { useToast } from "@/components/shell/Toasts";
+import { failureText } from "./github";
+import { offersIssues, pickIssue, readIssues, type OpenIssue, type PickedIssue } from "./github-issues";
+import { readWorkspace, type WorkspaceRead } from "./workspace-github";
+
+/** One feeding repository's open issues as far as they are read. */
+export type IssueListing = {
+  place: string;
+  issues: OpenIssue[];
+  reading: boolean;
+  /** Why reading stopped early, or null. */
+  refusal: { status: number; error: string } | null;
+};
+
+/** One open issue together with the repository it came from. */
+export type BoardIssue = { place: string; issue: OpenIssue };
+
+/** What adding an issue from GitHub shows and does. */
+export type AddFromGithubState = {
+  /** The plugin offers issues, the person is connected, and at least one repository feeds the workspace. */
+  visible: boolean;
+  feeds: string[];
+  open: boolean;
+  listings: IssueListing[];
+  query: string;
+  /** The repository to show, or "" for all of them. */
+  repo: string;
+  /** The issues put on this workspace's board, by their key. */
+  picked: Record<string, PickedIssue>;
+  busy: boolean;
+  openDialog: () => void;
+  closeDialog: () => void;
+  retry: (place: string) => void;
+  pick: (place: string, issue: string) => void;
+  setQuery: (query: string) => void;
+  setRepo: (repo: string) => void;
+};
+
+/** The issues narrowed by the text filter and the repository choice, in listing order. */
+export function narrowIssues(listings: IssueListing[], query: string, repo: string): BoardIssue[] {
+  const needle = query.trim().toLowerCase();
+  return listings.flatMap(listing => {
+    if (repo && listing.place !== repo) {
+      return [];
+    }
+    return listing.issues
+      .filter(issue => !needle || issue.title.toLowerCase().includes(needle) || issue.key.toLowerCase().includes(needle))
+      .map(issue => ({ place: listing.place, issue }));
+  });
+}
+
+/** Whether the button may show, from the workspace's read and whether the hub offers issues. */
+function useGate(workspace: string) {
+  const [read, setRead] = useState<WorkspaceRead | null>(null);
+  const [offered, setOffered] = useState(false);
+  const newest = useRef(0);
+  const feedsRef = useRef<string[]>([]);
+  const feedsNow = useCallback(() => feedsRef.current, []);
+  useEffect(() => {
+    let cancelled = false;
+    const asked = ++newest.current;
+    void Promise.all([readWorkspace(workspace), offersIssues()]).then(([found, can]) => {
+      if (!cancelled && asked === newest.current) {
+        feedsRef.current = found !== "unreadable" && found?.connected ? found.feeds : [];
+        setRead(found === "unreadable" ? null : found);
+        setOffered(can);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [workspace]);
+  const feeds = read?.connected ? read.feeds : [];
+  return { visible: offered && read?.connected === true && feeds.length > 0, feeds, feedsNow };
+}
+
+/** The listings with the given repositories reset to reading, keeping the others when not replacing. */
+function resetListings(current: IssueListing[], places: string[], replace: boolean): IssueListing[] {
+  const fresh = (place: string): IssueListing => ({ place, issues: [], reading: true, refusal: null });
+  if (replace) {
+    return places.map(fresh);
+  }
+  const kept = current.map(listing => (places.includes(listing.place) ? fresh(listing.place) : listing));
+  return [...kept, ...places.filter(place => !current.some(listing => listing.place === place)).map(fresh)];
+}
+
+/** Reads one repository's issues into the listings, unless a newer load has taken over. */
+function readPlace(workspace: string, place: string, wanted: () => boolean, setListings: (update: (current: IssueListing[]) => IssueListing[]) => void) {
+  const found = (issues: OpenIssue[]) => {
+    if (wanted()) {
+      setListings(current => current.map(listing => (listing.place === place ? { ...listing, issues: [...listing.issues, ...issues] } : listing)));
+    }
+  };
+  void readIssues(workspace, place, found, wanted).then(r => {
+    if (wanted()) {
+      setListings(current => current.map(listing => (listing.place === place ? { ...listing, reading: false, refusal: r.ok ? null : r } : listing)));
+    }
+  });
+}
+
+/** Reads repositories' issues, replacing the listings when opening and only one when retrying. */
+function useListings(workspace: string) {
+  const [listings, setListings] = useState<IssueListing[]>([]);
+  const generation = useRef(0);
+  const load = useCallback(
+    (places: string[], replace: boolean) => {
+      const token = ++generation.current;
+      const wanted = () => token === generation.current;
+      setListings(current => resetListings(current, places, replace));
+      places.forEach(place => readPlace(workspace, place, wanted, setListings));
+    },
+    [workspace],
+  );
+  useEffect(
+    () => () => {
+      generation.current++;
+    },
+    [],
+  );
+  return { listings, load };
+}
+
+/** Putting an issue on the board, saying what went wrong as a toast. */
+function usePicking(t: Copy, workspace: string) {
+  const [picked, setPicked] = useState<Record<string, PickedIssue>>({});
+  const [busy, setBusy] = useState(false);
+  const say = useToast();
+  const pick = useCallback(
+    (place: string, issue: string) => {
+      setBusy(true);
+      void pickIssue(workspace, place, issue).then(r => {
+        setBusy(false);
+        if (r.ok) {
+          setPicked(p => ({ ...p, [issue]: r }));
+        } else {
+          say(false, `${t.failed} ${failureText(t, r)}`);
+        }
+      });
+    },
+    [workspace, say, t],
+  );
+  return { picked, busy, pick };
+}
+
+/** What adding an issue from GitHub shows and does; the feeds are read on mounting, the issues when the dialog opens. */
+export function useAddFromGithub(t: Copy, workspace: string): AddFromGithubState {
+  const { visible, feeds, feedsNow } = useGate(workspace);
+  const { listings, load } = useListings(workspace);
+  const { picked, busy, pick } = usePicking(t, workspace);
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [repo, setRepo] = useState("");
+  const openDialog = useCallback(() => {
+    setOpen(true);
+    load(feedsNow(), true);
+  }, [feedsNow, load]);
+  const closeDialog = useCallback(() => setOpen(false), []);
+  const retry = useCallback((place: string) => load([place], false), [load]);
+  return { visible, feeds, open, listings, query, repo, picked, busy, openDialog, closeDialog, retry, pick, setQuery, setRepo };
+}

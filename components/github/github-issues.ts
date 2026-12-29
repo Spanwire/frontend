@@ -1,4 +1,4 @@
-// Picking an issue in a workspace's Settings (Spanwire/web #95; Spanwire ADRs 0109 and 0120): what it asks of the hub.
+// Adding an issue from the Tasks page (Spanwire/web #95, WEB #149; Spanwire ADRs 0109 and 0120): what it asks of the hub.
 import { call } from "@/client/hub";
 import type { ListPluginIssuesOk, PickPluginIssueBody } from "@/client/hub-types";
 import { GITHUB, type GithubDone } from "./github";

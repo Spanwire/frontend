@@ -1,6 +1,7 @@
 // The Account page's GitHub card (Spanwire/web #94; Spanwire ADRs 0109 and 0120): an operator sees whether the App is set up and starts
 // making it; a person connects, chooses the workspaces and repositories of the connection, and disconnects. Which repositories feed a
-// workspace, and picking its issues, are in the workspace's Settings (components/github, #94, #95). Without the plugin it shows nothing.
+// workspace is in the workspace's Settings (components/github, #94); its issues are added on the Tasks page (WEB #149). Without the plugin
+// it shows nothing.
 // What it does is useGithub's.
 import { useState } from "react";
 import type { Language } from "@/client/language";
@@ -161,7 +162,7 @@ function Choose(props: ChooseProps) {
   );
 }
 
-/** Where the repositories per workspace and the issues are: each covered workspace's Settings, under Integrations. */
+/** Where the repositories per workspace are: each covered workspace's Settings, under Integrations. */
 function PerWorkspace({ t, read }: { t: Words; read: GithubRead }) {
   const covered = (read.choices ?? []).filter(c => read.workspaces.includes(c.id));
   if (covered.length === 0) {
