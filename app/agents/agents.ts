@@ -48,14 +48,15 @@ export const boundAgents = (agents: MyAgent[]) =>
 export function useBoundAgents(wanted = true): Map<string, string> {
   const [bound, setBound] = useState(() => new Map<string, string>());
   useEffect(() => {
-    let live = true;
-    if (wanted) {
-      void call("listMyAgents").then(r => {
-        if (live && r.ok) {
-          setBound(boundAgents(r.value.agents));
-        }
-      });
+    if (!wanted) {
+      return undefined;
     }
+    let live = true;
+    void call("listMyAgents").then(r => {
+      if (live && r.ok) {
+        setBound(boundAgents(r.value.agents));
+      }
+    });
     return () => {
       live = false;
     };

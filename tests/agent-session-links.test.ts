@@ -1,10 +1,12 @@
-// Getting from a session to the agent it works as (web#128): the Stations list's row and the session page's header name the agent, as a
-// link when it is one of the person's own.
+// Getting from an agent to its session and back (web#128): the agent's page names the session it is bound to as a link; the Stations
+// list's row and the session page's header link the agent, when it is one of the person's own.
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
+import { BoundSession } from "@/app/agents/AgentInspector";
 import { Intro } from "@/app/sessions/[station]/[session]/SessionPage";
 import { AgentLine } from "@/app/sessions/Workspaces";
+import type { SessionView } from "@/client/types";
 import { copyFor } from "@/components/copy";
 
 vi.mock("@/client/navigation", async original => ({ ...(await original()), useRouter: () => ({ push: () => {} }) }));
@@ -35,5 +37,24 @@ describe("a session page's header", () => {
 
   it("only names an agent that isn't the person's own", () => {
     expect(header()).toContain("works as agent fixer · in ops");
+  });
+});
+
+describe("an agent's page", () => {
+  const at = { stationId: "st1", station: "laptop", sessionId: "0123456789" };
+  const found = (kind: string) => [{ ...at, kind, label: "release notes" } as SessionView];
+  const shown = (sessions: SessionView[] | null) => renderToStaticMarkup(createElement(BoundSession, { at, sessions, t: T }));
+
+  it("names the session it is bound to and links to its conversation", () => {
+    expect(shown(found("driven"))).toMatch(/<a href="\/sessions\/st1\/0123456789"[^>]*>release notes on laptop<\/a>/);
+  });
+
+  it("links a session in a terminal to its row on the station's page", () => {
+    expect(shown(found("interactive"))).toContain('href="/sessions/st1#session-0123456789"');
+  });
+
+  it("shows the short id, without a link, while the sessions are read or when it isn't among them", () => {
+    expect(shown(null)).toBe("01234567 on laptop");
+    expect(shown([])).toBe("01234567 on laptop");
   });
 });
