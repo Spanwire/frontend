@@ -206,12 +206,12 @@ test("Settings puts an agent into a second workspace and takes it out again", as
 
   await page.getByLabel("Add an agent").selectOption({ label: ATLAS });
   await page.getByRole("button", { name: "Add", exact: true }).click();
-  await expect(page.getByText("Added.")).toBeVisible();
+  await expect(page.getByTestId("toast").filter({ hasText: "Added." })).toBeVisible();
   await expect(page.getByRole("listitem").filter({ hasText: ATLAS })).toContainText(`also in ${ALPHA}`);
   await accessible(page);
 
   await page.getByRole("listitem").filter({ hasText: ATLAS }).getByRole("button", { name: "Take out", exact: true }).click();
-  await expect(page.getByText("Removed.")).toBeVisible();
+  await expect(page.getByTestId("toast").filter({ hasText: "Removed." })).toBeVisible();
   await expect(page.getByRole("listitem").filter({ hasText: ATLAS })).toHaveCount(0);
   await expect(page.getByRole("listitem").filter({ hasText: BIRCH })).toBeVisible();
   await accessible(page);
