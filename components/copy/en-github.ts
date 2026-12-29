@@ -74,6 +74,20 @@ export const EN_GITHUB = {
     addOnBoard: "Issues from these repositories are added on the Tasks page.",
     addOnBoardLink: "Open the Tasks page",
   },
+  labels: {
+    title: "Labels that start work",
+    warning:
+      "Setting the label starts work on your stations: every open issue that has or gets it becomes your task. Everybody in the workspaces the repository feeds sees its title and text.",
+    input: "Label for {place}",
+    add: "Set up",
+    save: "Save label",
+    remove: "Remove label",
+    removeHint: "Tasks already on the board stay.",
+    saved: "Saved.",
+    removed: "Removed.",
+    reading: "Reading your labels…",
+    noWorkspace: "This repository feeds no workspace yet, so nothing goes on a board.",
+  },
   returned: {
     setup: {
       done: "The GitHub App is set up.",
