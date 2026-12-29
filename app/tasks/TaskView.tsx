@@ -197,7 +197,7 @@ export const runAgentAsk = (t: TasksCopy, run: Ask["run"]): Ask => ({
   body: t.runAgentBody,
   keep: t.cancelKeep,
   confirm: t.runAgent,
-  done: t.runAgent,
+  done: t.runAgentDone,
   run,
 });
 

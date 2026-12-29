@@ -110,6 +110,7 @@ export const EN_TASKS = {
   handBackKeep: "Leave it with {name}",
   handedBack: "Task handed back.",
   runAgent: "Run with Claude Code instead",
+  runAgentDone: "The task goes to Claude Code.",
   runAgentBody: "The task goes back to the board and Claude Code takes it. Stop its session first if it still runs.",
   notFound: "This task doesn't exist, or you can't see it.",
   events: {

@@ -53,16 +53,14 @@ describe("the open issues of a repository", () => {
 
 describe("picking an issue", () => {
   it("asks for it on the board, and says who put it there and where the task is", async () => {
-    const asked = hub([200, { posted: false, by: "ben", task: { path: "/tasks/t1" } }]);
+    const asked = hub([200, { posted: false, by: "ben", task: { path: "/tasks/t1", state: "open", needs: { coding_agent: null } } }]);
     expect(await pickIssue("w1", REPO, ISSUE.key)).toEqual({ ok: true, posted: false, by: "ben", path: "/tasks/t1", moveToClaude: false });
     expect(asked).toEqual([["POST", PICK, { workspace: "w1", place: REPO, issue: ISSUE.key }]]);
   });
 
   it("asks without a coding agent for automatic, and with claude-code for Claude Code", async () => {
-    const asked = hub(
-      [200, { posted: true, by: "me", task: { path: "/tasks/t1", state: "open" } }],
-      [200, { posted: true, by: "me", task: { path: "/tasks/t1", state: "open" } }],
-    );
+    const open = { path: "/tasks/t1", state: "open", needs: { coding_agent: null } };
+    const asked = hub([200, { posted: true, by: "me", task: open }], [200, { posted: true, by: "me", task: open }]);
     await pickIssue("w1", REPO, ISSUE.key);
     await pickIssue("w1", REPO, ISSUE.key, CLAUDE);
     expect(asked.map(a => a[2])).toEqual([
@@ -72,13 +70,16 @@ describe("picking an issue", () => {
   });
 
   it("says a task already there can move to Claude Code only when Claude Code was asked for and the task is open or claimed", async () => {
-    const answer = (state: string, posted = false): [number, unknown] => [200, { posted, by: posted ? "me" : "ben", task: { path: "/tasks/t1", state } }];
-    hub(answer("open"), answer("claimed"), answer("done"), answer("open"), answer("open", true));
+    const answer = (state: string, posted = false, needed: string | null = null): [number, unknown] => [
+      200,
+      { posted, by: posted ? "me" : "ben", task: { path: "/tasks/t1", state, needs: { coding_agent: needed } } },
+    ];
+    hub(answer("open"), answer("claimed"), answer("done"), answer("open"), answer("open", true), answer("open", false, CLAUDE));
     const moves = [];
-    for (const agent of [CLAUDE, CLAUDE, CLAUDE, undefined, CLAUDE] as const) {
+    for (const agent of [CLAUDE, CLAUDE, CLAUDE, undefined, CLAUDE, CLAUDE] as const) {
       moves.push(await pickIssue("w1", REPO, ISSUE.key, agent));
     }
-    expect(moves.map(m => (m.ok ? m.moveToClaude : null))).toEqual([true, true, false, false, false]);
+    expect(moves.map(m => (m.ok ? m.moveToClaude : null))).toEqual([true, true, false, false, false, false]);
   });
 
   it("gives the hub's refusal, or says there was no answer", async () => {

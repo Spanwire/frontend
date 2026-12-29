@@ -63,7 +63,8 @@ export async function pickIssue(workspace: string, place: string, issue: string,
     }
     const { posted, by, task } = r.value;
     const live = task.state === "open" || task.state === "claimed";
-    return { ok: true, posted, by, path: task.path, moveToClaude: agent === "claude-code" && !posted && live };
+    const moveToClaude = agent === "claude-code" && !posted && live && task.needs.coding_agent !== "claude-code";
+    return { ok: true, posted, by, path: task.path, moveToClaude };
   } catch {
     return UNREACHABLE;
   }

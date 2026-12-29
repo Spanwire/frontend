@@ -196,8 +196,9 @@ describe("Run with Claude Code instead (Spanwire #657)", () => {
 
   it("asks first, with the task going back to the board, in either language", () => {
     const en = runAgentAsk(EN, run);
-    expect(en).toMatchObject({ title: EN.runAgent, body: EN.runAgentBody, keep: EN.cancelKeep, confirm: EN.runAgent });
+    expect(en).toMatchObject({ title: EN.runAgent, body: EN.runAgentBody, keep: EN.cancelKeep, confirm: EN.runAgent, done: "The task goes to Claude Code." });
     expect(en.body).toContain("The task goes back to the board and Claude Code takes it.");
     expect(runAgentAsk(DE, run).body).toContain("Die Aufgabe geht zurück aufs Board");
+    expect(runAgentAsk(DE, run).done).toBe("Die Aufgabe geht an Claude Code.");
   });
 });
