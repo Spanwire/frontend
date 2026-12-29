@@ -21,6 +21,8 @@ export type DrivenRead = {
   task: { path: string; poster: { name: string; person: string } | null } | null;
   /** The agent that started the session for its person (Spanwire #289); null for every other session. */
   startedBy: { name: string; person: string } | null;
+  /** The session this one goes on from, after a handover or /clear (web#110); null for every other session. */
+  continues: string | null;
 };
 
 /** The session on the station (names or ids); null when it is not one the person directs. */
@@ -45,6 +47,7 @@ export async function readDrivenPage(station: string, session: string): Promise<
     archived: x?.archived ?? false,
     task: x?.task ?? null,
     startedBy: x?.startedBy ?? null,
+    continues: (fleet.ok && fleet.value.sessions.find(y => y.continuedAs === at.sessionId)?.sessionId) || null,
   };
 }
 

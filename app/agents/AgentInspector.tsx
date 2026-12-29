@@ -1,6 +1,6 @@
 // The Agents page's inspector (AgentsView.tsx): the selected agent's facts, the session it is bound to, its workspaces, and its token and deletion.
 import type { Stamp } from "next-app-kit/display";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import type { MyAgent } from "@/client/types";
 import { ActionForm } from "@/components/ActionForm";
 import type { Copy } from "@/components/copy";
@@ -11,6 +11,7 @@ import Link from "@/components/Link";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { AgentCalls } from "./AgentCalls";
 import { AgentGrants } from "./AgentGrants";
+import { AgentReload } from "./AgentReload";
 import { BindSession } from "./BindSession";
 import { useSessions, type AgentForms } from "./agents";
 import { sessionHref } from "../sessions/session-text";
@@ -54,7 +55,12 @@ function AgentHead({ a, status, t }: { a: MyAgent; status: Status; t: Copy }) {
   );
 }
 
-type BoundProps = { at: NonNullable<MyAgent["session"]>; sessions: ReturnType<typeof useSessions>; t: Copy };
+type Sessions = ReturnType<typeof useSessions>;
+
+/** The session the agent is bound to, as the list of sessions has it. */
+const sessionOf = (a: MyAgent, sessions: Sessions) => sessions?.find(s => s.stationId === a.session?.stationId && s.sessionId === a.session.sessionId);
+
+type BoundProps = { at: NonNullable<MyAgent["session"]>; sessions: Sessions; t: Copy };
 
 /** The session the agent is bound to, by its name and linking to it; its short id while the sessions are read or when it isn't among them. */
 export function BoundSession({ at, sessions, t }: BoundProps) {
@@ -71,10 +77,9 @@ export function BoundSession({ at, sessions, t }: BoundProps) {
 }
 
 /** The agent's token prefix, last call and session; binding or unbinding a session, and why waking it was refused, if it was. */
-function SessionFacts({ a, t, stamp, f }: { a: MyAgent; t: Copy; stamp: Stamp; f: Fields }) {
+function SessionFacts({ a, t, stamp, f, sessions }: { a: MyAgent; t: Copy; stamp: Stamp; f: Fields; sessions: Sessions }) {
   const p = t.agentsPage;
   const trouble = a.wakeTrouble ?? null;
-  const sessions = useSessions();
   return (
     <>
       <dl className="grid grid-cols-[96px_minmax(0,1fr)] gap-x-2.5 gap-y-1.5 text-label leading-[1.9]">
@@ -85,6 +90,7 @@ function SessionFacts({ a, t, stamp, f }: { a: MyAgent; t: Copy; stamp: Stamp; f
         <dt className="text-faint">{p.session}</dt>
         <dd>{a.session ? <BoundSession at={a.session} sessions={sessions} t={t} /> : p.notBound}</dd>
       </dl>
+      <AgentReload x={sessionOf(a, sessions)} action={f.forms.reload} t={t} />
       {!a.session && (
         <BindSession key={a.id} action={f.forms.bind} t={t}>
           {f.id}
@@ -179,13 +185,29 @@ function TokenAndDelete({ a, t, f }: { a: MyAgent; t: Copy; f: Fields }) {
 
 type InspectorProps = { a: MyAgent; status: Status; t: Copy; stamp: Stamp; workspaces: { id: string; name: string }[]; forms: AgentForms; again: () => void };
 
+/** Said next to the switches once one was switched on, with the reload where it can be done from here. */
+export function ReloadNeeded(props: Parameters<typeof AgentReload>[0]) {
+  return (
+    <div className="grid gap-2">
+      <output className="block rounded-md bg-warning-soft px-3 py-2 text-data text-warning">{props.t.agentsPage.reloadNeeded}</output>
+      <AgentReload {...props} />
+    </div>
+  );
+}
+
 /** What the agent may do for its person, and what it did (Spanwire #289); nothing where the hub doesn't have it yet. */
-function ActsForYou({ a, t, stamp, again }: Pick<InspectorProps, "a" | "t" | "stamp" | "again">) {
+function ActsForYou({ a, t, stamp, again, forms, sessions }: Pick<InspectorProps, "a" | "t" | "stamp" | "again" | "forms"> & { sessions: Sessions }) {
+  const [widened, setWidened] = useState(false);
+  const saved = (added: boolean) => {
+    setWidened(w => w || added);
+    again();
+  };
   const grants = a.grants as MyAgent["grants"] | undefined;
   return (
     grants && (
       <>
-        <AgentGrants key={`grants-${a.id}`} agentId={a.id} first={grants} after={again} t={t} />
+        <AgentGrants key={`grants-${a.id}`} agentId={a.id} first={grants} after={saved} t={t} />
+        {widened && a.session && <ReloadNeeded x={sessionOf(a, sessions)} action={forms.reload} t={t} />}
         <AgentCalls key={`calls-${a.id}`} agentId={a.id} t={t} stamp={stamp} />
       </>
     )
@@ -195,12 +217,13 @@ function ActsForYou({ a, t, stamp, again }: Pick<InspectorProps, "a" | "t" | "st
 /** The selected agent: its facts, the session it is bound to, its workspaces, what it may do for its person, and its token and deletion. */
 export function AgentInspector({ a, status, t, stamp, workspaces, forms, again }: InspectorProps) {
   const f = fieldsFor(a.id, forms);
+  const sessions = useSessions();
   return (
     <div className="flex flex-col gap-4" data-testid="inspector">
       <AgentHead a={a} status={status} t={t} />
-      <SessionFacts a={a} t={t} stamp={stamp} f={f} />
+      <SessionFacts a={a} t={t} stamp={stamp} f={f} sessions={sessions} />
       <Memberships a={a} workspaces={workspaces} t={t} f={f} />
-      <ActsForYou a={a} t={t} stamp={stamp} again={again} />
+      <ActsForYou key={a.id} a={a} t={t} stamp={stamp} again={again} forms={forms} sessions={sessions} />
       <TokenAndDelete a={a} t={t} f={f} />
     </div>
   );

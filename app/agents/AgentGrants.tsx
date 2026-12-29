@@ -48,7 +48,7 @@ function Grant({ name, grants, change, t }: { name: GrantName; grants: Grants; c
 }
 
 /** The switches over what the agent `agentId` may do for its person; `after` runs once a change is saved. */
-export function AgentGrants({ agentId, first, after, t }: { agentId: string; first: Grants; after: () => void; t: Copy }) {
+export function AgentGrants({ agentId, first, after, t }: { agentId: string; first: Grants; after: (added: boolean) => void; t: Copy }) {
   const { grants, change } = useGrants(agentId, first, after, t);
   const g = t.agentGrants;
   return (

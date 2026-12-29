@@ -27,10 +27,20 @@ import type { Timeline } from "./timeline";
 import { useSessionThread, type Live } from "./use-session-thread";
 
 /** What keeps the page from being live: the station offline (a banner: nothing new comes or goes until it is back), the stream lost, the session stopped. */
-function Notices({ session: s, live, t }: { session: DrivenView; live: Live; t: SessionCopy }) {
+type NoticeProps = { session: DrivenView; continues?: string | null; live: Live; t: SessionCopy };
+
+function Notices({ session: s, continues, live, t }: NoticeProps) {
   const source = useSessionSource();
   return (
     <>
+      {continues && (
+        <p className="text-sm text-muted-foreground" data-testid="continues">
+          {t.continues}{" "}
+          <Link href={source.href(continues)} className="underline">
+            {t.openContinued}
+          </Link>
+        </p>
+      )}
       {!s.stationOnline && (
         <output className="block rounded-md border border-warning bg-warning-soft px-3 py-2 text-sm">{fill(t.stationOffline, { station: s.station })}</output>
       )}
@@ -152,6 +162,8 @@ type PageProps = {
   task?: { path: string; poster: { name: string; person: string } | null } | null;
   /** The agent that started the session for its person (Spanwire #289), named after the intro; absent for other sessions. */
   startedBy?: { name: string } | null;
+  /** The session this one goes on from (web#110): a line linking back to it. */
+  continues?: string | null;
   t: SessionCopy;
   maxText: number;
   stopWords: StopWords;
@@ -165,11 +177,11 @@ type PageProps = {
 };
 
 /** Over the conversation: the title the agent gave it, when it isn't the session's name, and what keeps it from being live. */
-function Above({ session: s, timeline, live, t }: { session: DrivenView; timeline: Timeline; live: Live; t: SessionCopy }) {
+function Above({ session: s, continues, timeline, live, t }: NoticeProps & { timeline: Timeline }) {
   return (
     <>
       {timeline.title && timeline.title !== nameOf(s) && <p className="text-sm text-muted-foreground">{fill(t.agentTitle, { title: timeline.title })}</p>}
-      <Notices session={s} live={live} t={t} />
+      <Notices session={s} continues={continues} live={live} t={t} />
     </>
   );
 }
@@ -235,6 +247,7 @@ export function SessionPage({
   intro,
   task = null,
   startedBy = null,
+  continues,
   t,
   maxText,
   stopWords,
@@ -282,7 +295,7 @@ export function SessionPage({
         loaded={c.loaded}
         header={header}
         intro={<Intro intro={intro} agent={agent} startedBy={startedBy} task={task} t={t} />}
-        above={<Above session={s} timeline={c.timeline} live={c.live} t={t} />}
+        above={<Above session={s} continues={continues} timeline={c.timeline} live={c.live} t={t} />}
         panels={<SessionPanels session={s} timeline={c.timeline} t={t} />}
         live={c.live}
         t={t}
