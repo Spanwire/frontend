@@ -1,7 +1,7 @@
 // A driven session's page (#222, #319, Spanwire/web #15, #16): the page is an ACP client of its session (session-connection.ts) over its
 // SessionSource, and assistant-ui draws the conversation (useExternalStoreRuntime). Around it: what keeps it from being live, what it waits
 // on, its panels and the composer. After a reconnect the page reads the history anew: no update lost or doubled (Review Focus 3).
-import { agentHref, boundKey, useBoundAgents } from "@/app/agents/agents";
+import { agentHref, agentOfSession, useBoundAgents } from "@/app/agents/agents";
 import { AssistantRuntimeProvider, ComposerPrimitive, type AssistantRuntime } from "@assistant-ui/react";
 import Link from "@/components/Link";
 import { useRouter } from "@/client/navigation";
@@ -242,7 +242,7 @@ function Around({ source, runtime, readOnly, children }: AroundProps) {
 
 /** The agent the session works as, with its page when it is one of the person's own. */
 function useAgentRef(name: string | null, at: DrivenView): AgentRef | undefined {
-  const agentId = useBoundAgents(name !== null).get(boundKey(at.stationId, at.sessionId));
+  const agentId = agentOfSession(useBoundAgents(name !== null), at);
   return name === null ? undefined : { name, href: agentId && agentHref(agentId) };
 }
 

@@ -4,6 +4,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { BoundSession } from "@/app/agents/AgentInspector";
+import { agentOfSession, boundKey } from "@/app/agents/agents";
 import { Intro } from "@/app/sessions/[station]/[session]/SessionPage";
 import { AgentLine } from "@/app/sessions/Workspaces";
 import type { SessionView } from "@/client/types";
@@ -13,6 +14,16 @@ vi.mock("@/client/navigation", async original => ({ ...(await original()), useRo
 
 const T = copyFor("en");
 const HREF = "/agents?id=a1";
+
+describe("the agent bound to a session", () => {
+  const x = { stationId: "st1", sessionId: "0123456789", shortId: "01234567" };
+
+  it("is found by the full or the short id, on the same station only", () => {
+    expect(agentOfSession(new Map([[boundKey("st1", "0123456789"), "a1"]]), x)).toBe("a1");
+    expect(agentOfSession(new Map([[boundKey("st1", "01234567"), "a1"]]), x)).toBe("a1");
+    expect(agentOfSession(new Map([[boundKey("st2", "01234567"), "a1"]]), x)).toBeUndefined();
+  });
+});
 
 describe("a session's row", () => {
   const row = (href?: string) => renderToStaticMarkup(createElement(AgentLine, { agent: "fixer", href, places: [], t: T.sessions }));
@@ -47,6 +58,12 @@ describe("an agent's page", () => {
 
   it("names the session it is bound to and links to its conversation", () => {
     expect(shown(found("driven"))).toMatch(/<a href="\/sessions\/st1\/0123456789"[^>]*>release notes on laptop<\/a>/);
+  });
+
+  it("links the session when the hub stored its short id", () => {
+    const sessions = [{ ...found("driven")[0]!, shortId: "01234567" }];
+    const short = renderToStaticMarkup(createElement(BoundSession, { at: { ...at, sessionId: "01234567" }, sessions, t: T }));
+    expect(short).toContain('href="/sessions/st1/0123456789"');
   });
 
   it("links a session in a terminal to its row on the station's page", () => {

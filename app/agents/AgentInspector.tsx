@@ -14,7 +14,7 @@ import { AgentCalls } from "./AgentCalls";
 import { AgentGrants } from "./AgentGrants";
 import { AgentReload } from "./AgentReload";
 import { BindSession } from "./BindSession";
-import { useSessions, type AgentForms } from "./agents";
+import { isBoundTo, useSessions, type AgentForms } from "./agents";
 import { sessionHref } from "../sessions/session-text";
 
 /** How an agent stands by its last call. */
@@ -59,7 +59,7 @@ function AgentHead({ a, status, t }: { a: MyAgent; status: Status; t: Copy }) {
 type Sessions = ReturnType<typeof useSessions>;
 
 /** The session the agent is bound to, as the list of sessions has it. */
-const sessionOf = (at: MyAgent["session"], sessions: Sessions) => sessions?.find(s => s.stationId === at?.stationId && s.sessionId === at.sessionId);
+const sessionOf = (at: MyAgent["session"], sessions: Sessions) => sessions?.find(s => at && isBoundTo(at, s));
 
 type BoundProps = { at: NonNullable<MyAgent["session"]>; sessions: Sessions; t: Copy };
 
