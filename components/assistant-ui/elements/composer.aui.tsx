@@ -5,7 +5,7 @@ import { ComposerAddAttachment, ComposerAttachments } from "@/components/assista
 import { TooltipIconButton } from "@/components/assistant-ui/elements/tooltip-icon-button";
 import { useWords } from "@/components/assistant-ui/words";
 import { AuiIf, ComposerPrimitive, useAuiState } from "@assistant-ui/react";
-import { ArrowUpIcon, MicIcon, SquareIcon } from "lucide-react";
+import { ACTION_ICONS } from "@/components/icons";
 import { useState, type FC } from "react";
 import { useThread } from "./thread-context";
 
@@ -18,7 +18,7 @@ export const Composer: FC = () => {
       <ComposerPrimitive.Root aria-label={words.composer} className="aui-composer-root relative flex w-full flex-col">
         <div
           data-slot="aui_composer-shell"
-          className="border-foreground/10 focus-within:border-foreground/25 group-data-[dragging=true]/drop:border-ring flex w-full cursor-text flex-col gap-2 rounded-(--composer-radius) border bg-(--composer-bg) p-(--composer-padding) transition-[border-color] group-data-[dragging=true]/drop:border-dashed group-data-[dragging=true]/drop:bg-accent"
+          className="border-foreground/10 focus-within:border-ring group-data-[dragging=true]/drop:border-ring flex w-full cursor-text flex-col gap-2 rounded-(--composer-radius) border bg-(--composer-bg) p-(--composer-padding) transition-[border-color] group-data-[dragging=true]/drop:border-dashed group-data-[dragging=true]/drop:bg-accent"
         >
           <ComposerAttachments />
           <ComposerPrimitive.Input
@@ -54,7 +54,7 @@ const StopButton: FC<{ onStop: () => Promise<void> }> = ({ onStop }) => {
       disabled={stopping}
       onClick={stop}
     >
-      <SquareIcon className="aui-composer-cancel-icon size-3.5 fill-current" />
+      <ACTION_ICONS.stop className="aui-composer-cancel-icon size-3.5 fill-current" />
     </TooltipIconButton>
   );
 };
@@ -73,7 +73,7 @@ const Dictation: FC = () => {
           aria-label={words.stopDictating}
           aria-pressed
         >
-          <SquareIcon className="aui-composer-stop-dictation-icon size-3.5 animate-pulse fill-current motion-reduce:animate-none" />
+          <ACTION_ICONS.stop className="aui-composer-stop-dictation-icon size-3.5 animate-pulse fill-current motion-reduce:animate-none" />
         </TooltipIconButton>
       </ComposerPrimitive.StopDictation>
     );
@@ -88,7 +88,7 @@ const Dictation: FC = () => {
         aria-pressed={false}
         disabled={off}
       >
-        <MicIcon className="aui-composer-dictate-icon size-4" />
+        <ACTION_ICONS.dictate className="aui-composer-dictate-icon size-4" />
       </TooltipIconButton>
     </ComposerPrimitive.Dictate>
   );
@@ -119,7 +119,7 @@ const ComposerAction: FC = () => {
             className="aui-composer-send size-7 rounded-full"
             aria-label={words.send}
           >
-            <ArrowUpIcon className="aui-composer-send-icon size-4" />
+            <ACTION_ICONS.submit className="aui-composer-send-icon size-4" />
           </TooltipIconButton>
         </ComposerPrimitive.Send>
       </div>

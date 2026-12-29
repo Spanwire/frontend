@@ -8,7 +8,7 @@ import { TooltipIconButton } from "@/components/assistant-ui/elements/tooltip-ic
 import { useWords } from "@/components/assistant-ui/words";
 import { cn } from "@/lib/utils";
 import { ActionBarPrimitive, AuiIf, groupPartByType, MessagePrimitive, useAuiState } from "@assistant-ui/react";
-import { CheckIcon, CopyIcon } from "lucide-react";
+import { ACTION_ICONS } from "@/components/icons";
 import type { FC, PropsWithChildren } from "react";
 import { useThread } from "./thread-context";
 
@@ -105,10 +105,10 @@ const AssistantActionBar: FC = () => {
       <ActionBarPrimitive.Copy asChild>
         <TooltipIconButton tooltip={words.copy}>
           <AuiIf condition={s => s.message.isCopied}>
-            <CheckIcon className="animate-in zoom-in-50 fade-in duration-200 ease-out motion-reduce:animate-none" />
+            <ACTION_ICONS.copied className="animate-in zoom-in-50 fade-in duration-200 ease-out motion-reduce:animate-none" />
           </AuiIf>
           <AuiIf condition={s => !s.message.isCopied}>
-            <CopyIcon className="animate-in zoom-in-75 fade-in duration-150 motion-reduce:animate-none" />
+            <ACTION_ICONS.copy className="animate-in zoom-in-75 fade-in duration-150 motion-reduce:animate-none" />
           </AuiIf>
         </TooltipIconButton>
       </ActionBarPrimitive.Copy>

@@ -3,7 +3,8 @@
 // assistant-ui's ready-made attachments (registry: attachment), cut to images: the tiles over the composer and over a sent message, each
 // opening to a preview, and the button that adds one.
 import { AttachmentPrimitive, ComposerPrimitive, MessagePrimitive, useAui, useAuiState } from "@assistant-ui/react";
-import { FileText, ImagePlusIcon, Loader2Icon, XIcon } from "lucide-react";
+import { FileText, Loader2Icon } from "lucide-react";
+import { ACTION_ICONS } from "@/components/icons";
 import type { ReactNode } from "react";
 import { TooltipIconButton } from "@/components/assistant-ui/elements/tooltip-icon-button";
 import { useAttachmentSrc } from "@/components/assistant-ui/use-attachment-src";
@@ -14,7 +15,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { cn } from "@/lib/utils";
 
 const TILE =
-  "bg-muted focus-visible:ring-ring/50 relative flex size-14 items-center justify-center overflow-hidden rounded-[calc(var(--composer-radius,1rem)-var(--composer-padding,8px))] outline-none focus-visible:ring-1";
+  "bg-muted relative flex size-14 items-center justify-center overflow-hidden rounded-[calc(var(--composer-radius,1rem)-var(--composer-padding,8px))]";
 
 /** What is in a tile: the picture, or a file's icon while there is none, under a spinner while it is prepared. */
 function TileContent({ src }: { src: string | undefined }) {
@@ -68,7 +69,7 @@ function Remove() {
         className="absolute end-1 top-1 size-5 rounded-full bg-black/50! text-white after:absolute after:-inset-1.5 after:rounded-full hover:bg-black/70! hover:text-white!"
         side="top"
       >
-        <XIcon className="size-3 stroke-[2.5]" />
+        <ACTION_ICONS.close className="size-3 stroke-[2.5]" />
       </TooltipIconButton>
     </AttachmentPrimitive.Remove>
   );
@@ -139,7 +140,7 @@ export function ComposerAddAttachment() {
         aria-label={words.addImages}
         className="text-muted-foreground hover:text-foreground hover:bg-muted-foreground/15 size-7 rounded-full"
       >
-        <ImagePlusIcon className="size-4" />
+        <ACTION_ICONS.addImage className="size-4" />
       </TooltipIconButton>
     </ComposerPrimitive.AddAttachment>
   );

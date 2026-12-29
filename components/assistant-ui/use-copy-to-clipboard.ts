@@ -2,6 +2,7 @@
 
 // assistant-ui's copy hook (registry: use-copy-to-clipboard).
 import { useEffect, useRef, useState } from "react";
+import { copyText } from "@/components/copy-text";
 
 const COPIED_MS = 3000;
 
@@ -13,15 +14,13 @@ export function useCopyToClipboard() {
   useEffect(() => () => clearTimeout(timer.current), []);
 
   const copyToClipboard = (value: string) => {
-    // A page that isn't served securely has no clipboard.
-    navigator.clipboard?.writeText(value).then(
-      () => {
+    void copyText(value).then(copied => {
+      if (copied) {
         clearTimeout(timer.current);
         setIsCopied(true);
         timer.current = setTimeout(() => setIsCopied(false), COPIED_MS);
-      },
-      () => {},
-    );
+      }
+    });
   };
 
   return { isCopied, copyToClipboard };

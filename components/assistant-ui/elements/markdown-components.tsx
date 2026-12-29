@@ -2,7 +2,8 @@
 
 // How assistant-ui's ready-made markdown draws each element (registry: markdown-text).
 import { memoizeMarkdownComponents, useIsMarkdownCodeBlock, type CodeHeaderProps } from "@assistant-ui/react-markdown";
-import { CheckIcon, CopyIcon, ImageIcon } from "lucide-react";
+import { ImageIcon } from "lucide-react";
+import { ACTION_ICONS } from "@/components/icons";
 import { createElement, useState, type ComponentProps } from "react";
 import { TooltipIconButton } from "@/components/assistant-ui/elements/tooltip-icon-button";
 import { useCopyToClipboard } from "@/components/assistant-ui/use-copy-to-clipboard";
@@ -26,8 +27,8 @@ function CodeHeader({ language, code }: CodeHeaderProps) {
     <div className="border-border/50 bg-muted/50 mt-3 flex items-center justify-between rounded-t-xl border border-b-0 px-3.5 py-1.5 text-xs">
       <span className="text-muted-foreground font-medium lowercase">{language}</span>
       <TooltipIconButton tooltip={words.copy} onClick={() => copyToClipboard(code)}>
-        {!isCopied && <CopyIcon />}
-        {isCopied && <CheckIcon />}
+        {!isCopied && <ACTION_ICONS.copy />}
+        {isCopied && <ACTION_ICONS.copied />}
       </TooltipIconButton>
     </div>
   );

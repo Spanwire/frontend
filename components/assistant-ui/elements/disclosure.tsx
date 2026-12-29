@@ -3,7 +3,7 @@
 // What assistant-ui's ready-made reasoning, tool group and tool call each do (registry: reasoning, tool-group, tool-fallback), in one
 // place: a disclosure that holds the thread's scroll still while it opens and closes, its chevron, and its animated content.
 import { useScrollLock } from "@assistant-ui/react";
-import { ChevronDownIcon } from "lucide-react";
+import { ACTION_ICONS } from "@/components/icons";
 import { Collapsible } from "radix-ui";
 import { createContext, useLayoutEffect, useRef, useState, type ComponentProps, type CSSProperties } from "react";
 import { cn } from "@/lib/utils";
@@ -59,7 +59,7 @@ export function DisclosureTrigger({ className, children, ...props }: ComponentPr
       {...props}
     >
       {children}
-      <ChevronDownIcon
+      <ACTION_ICONS.collapse
         className={cn(
           "size-4 shrink-0 -rotate-90 group-data-open/trigger:rotate-0",
           "transition-transform duration-(--animation-duration) ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none",
