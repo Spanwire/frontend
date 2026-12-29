@@ -1,6 +1,6 @@
 // A driven session's page on a phone, next to the Claude app (#284): the header has back (to the side bar), the title, the context ring and ⋯; a run of
-// tool steps is one line that opens; the composer is one rounded bar (+, the field, the microphone, a round send, and while the session
-// works "Queue message" and a round stop); tables draw only horizontal rules; the person's bubble is brand-design's light blue. The
+// tool steps is one line that opens; the composer is one rounded box (the field over +, the microphone, a round send, and while the session
+// works "Queue message" and a round stop); the person's bubble is brand-design's light blue. The
 // microphone is e2e/dictation.spec.ts (in Chromium, whose coverage counts). Screenshots: session-shots.phone.spec.ts.
 import { expect, test, type Page } from "./fixtures";
 import { connectDrivenStation } from "./seed";
@@ -44,15 +44,13 @@ test("the session page on a phone looks like the Claude app's", async ({ page, b
   // The history's two tool calls are one line, which opens to the steps.
   const steps = page.getByTestId("tool-steps");
   await expect(steps).toHaveCount(1);
-  await expect(steps.locator("summary").first()).toHaveText("1 command, 1 tool");
-  await expect(page.getByTestId("tool-call").first()).toBeHidden();
-  await steps.locator("summary").first().click();
+  await expect(steps.getByRole("button").first()).toHaveText("1 command, 1 tool");
+  await expect(page.getByTestId("tool-call")).toHaveCount(0);
+  await steps.getByRole("button").first().click();
   await expect(page.getByTestId("tool-call").first()).toContainText("npm test -- login.spec.ts");
 
-  // A table has rules between its rows only; the person's bubble is light blue.
-  const cell = main.locator("td").first();
-  await expect(cell).toHaveCSS("border-left-width", "0px");
-  await expect(cell).toHaveCSS("border-bottom-width", "1px");
+  // A table is assistant-ui's, ruled between its cells; the person's bubble is light blue.
+  await expect(main.locator("td").first()).toHaveCSS("border-bottom-width", "1px");
   await expect(page.getByTestId("timeline-user").first()).toHaveCSS("background-color", "rgb(220, 235, 252)");
 
   // The plan and subagents come before the conversation: the composer is the last thing on the page.

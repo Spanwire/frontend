@@ -180,8 +180,10 @@ test("a driven session's page: history, live updates, an answer and a prompt", a
   await expect(page.getByTestId("driven-session")).toHaveAttribute("data-live", "live");
 
   await expect(page.getByTestId("plan")).toBeVisible();
-  await expect(page.getByTestId("timeline-thought")).toHaveCount(1);
-  await expect(page.getByTestId("timeline-thought")).toContainText(/^Thinking\s*The test waits for a redirect; it probably races the session cookie\.$/);
+  const thought = page.getByTestId("timeline-thought");
+  await expect(thought).toHaveCount(1);
+  await thought.getByRole("button", { name: "Thinking" }).click();
+  await expect(thought).toContainText(/^Thinking\s*The test waits for a redirect; it probably races the session cookie\.$/);
   await st.postACP(fixture("acp-batch.json"));
   await expect(page.getByTestId("subagents")).toContainText("Explore");
 

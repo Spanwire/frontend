@@ -3,7 +3,7 @@
 // assistant-ui's messages (session-thread.ts); sending is a prompt, stopping cancels the turn, scrolling up reads the page before. Permission
 // prompts come as ACP requests and wait here until the person answers one, or the session no longer waits on it.
 import type { RequestPermissionRequest, RequestPermissionResponse, SessionNotification } from "@agentclientprotocol/sdk";
-import { useExternalStoreRuntime, type AppendMessage, type ThreadMessageLike } from "@assistant-ui/react";
+import { MessageNotSentError, useExternalStoreRuntime, WebSpeechDictationAdapter, type AppendMessage, type ThreadMessageLike } from "@assistant-ui/react";
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import type { StreamState } from "@/client/hub";
 import type { DrivenView } from "@/client/types";
@@ -233,8 +233,23 @@ function useRun(say: Options["say"], failed: string) {
   );
 }
 
+/**
+ * assistant-ui's dictation where the browser takes it (the Web Speech API), else none, and then no microphone. Each finished phrase goes
+ * into the field, which the person reads before sending.
+ */
+export const dictationOf = (lang: string) =>
+  WebSpeechDictationAdapter.isSupported() ? new WebSpeechDictationAdapter({ language: lang, interimResults: false }) : undefined;
+
+/** The adapters: dictation, and images only where the session's agent takes them (without it nothing can be pasted, dropped or picked). */
+function useAdapters(images: boolean) {
+  const [dictation] = useState(() => dictationOf(document.documentElement.lang || navigator.language));
+  return useMemo(() => ({ attachments: images ? IMAGE_ATTACHMENTS : undefined, dictation }), [images, dictation]);
+}
+
+type ThreadOptions = Options & { sent: string; cancelled: string; modeChanged: string; /** Set while the draft can't be sent. */ blocked: boolean };
+
 /** What the page draws: assistant-ui's runtime over the conversation, and around it the state, the folded timeline and what waits on the person. */
-export function useSessionThread(o: Options & { sent: string; cancelled: string; modeChanged: string }) {
+export function useSessionThread(o: ThreadOptions) {
   const c = useConnection(o);
   const run = useRun(o.say, o.failed);
   const agent = c.agent;
@@ -242,36 +257,35 @@ export function useSessionThread(o: Options & { sent: string; cancelled: string;
   const s = c.state.session;
   const working = isWorking(s);
   const messages = useMemo(() => threadOf(timeline.items, working), [timeline.items, working]);
+  const adapters = useAdapters(s.promptCapabilities.image);
+  const { clearTaken } = c;
+  const { sent, hear, cancelled } = o;
   // assistant-ui isn't told the session runs: it would hold back a prompt sent meanwhile, and the station queues it into the turn. The last
   // message shows as running (threadOf), and the composer's stop button cancels the turn itself.
   const runtime = useExternalStoreRuntime<ThreadMessageLike>({
     messages,
     convertMessage: m => m,
     isDisabled: !s.stationOnline,
+    // Said, or assistant-ui reads it off the last message's status and holds back what is sent meanwhile.
+    isRunning: false,
+    isSendDisabled: o.blocked,
     isLoading: !c.read.loaded,
     hasEarlier: c.read.before !== null,
     onLoadEarlier: c.loadEarlier,
-    // Only where the session's agent takes images: without an adapter nothing can be pasted, dropped or picked.
-    adapters: s.promptCapabilities.image ? { attachments: IMAGE_ATTACHMENTS } : undefined,
+    adapters,
     onNew: async m => {
-      await run(agent() && (() => agent()!.prompt(promptOfAppend(m))), o.sent, o.hear);
+      const took = await run(agent() && (() => agent()!.prompt(promptOfAppend(m))), sent, hear);
+      // The composer takes the draft back, text and images.
+      if (!took) {
+        throw new MessageNotSentError();
+      }
+      clearTaken();
     },
   });
-  const { clearTaken } = c;
-  const { sent: sentText, hear } = o;
-  const send = useCallback(
-    async (prompt: PromptBlock[]) => {
-      const sent = await run(agent() && (() => agent()!.prompt(prompt)), sentText, hear);
-      if (sent) {
-        clearTaken();
-      }
-      return sent;
-    },
-    [run, agent, sentText, hear, clearTaken],
-  );
   const cancel = useCallback(async () => {
-    await run(agent() && (() => agent()!.cancel()), o.cancelled);
-  }, [run, agent, o.cancelled]);
+    await run(agent() && (() => agent()!.cancel()), cancelled);
+  }, [run, agent, cancelled]);
   const setMode = useCallback((mode: string) => run(agent() && (() => agent()!.setMode(mode)), fill(o.modeChanged, { mode })), [run, agent, o.modeChanged]);
-  return { runtime, send, cancel, setMode, state: c.state, live: c.live, timeline, asking: c.asking, taken: c.taken, loaded: c.read.loaded };
+  const stop = working ? cancel : undefined;
+  return { runtime, stop, setMode, state: c.state, live: c.live, timeline, asking: c.asking, taken: c.taken, loaded: c.read.loaded };
 }
