@@ -92,6 +92,72 @@ describe("the side bar's lists", () => {
   });
 });
 
+/** A session another session started, as the hub names its starter: by station and by full or short id. */
+const startedFrom = (stationId: string, sessionId: string) => ({ name: "coordinator", person: "ana", session: { stationId, sessionId } });
+
+/** Leaves out a worker whose starting session is listed, by its full or its short id. */
+function leavesOutWorkers() {
+  const lists = sideLists(
+    [
+      session({ sessionId: "c0ffee00-1111", shortId: "c0ffee00", name: "coordinator", state: "working", statusSince: AT_TEN }),
+      session({ sessionId: "w1", name: "by full id", state: "working", startedBy: startedFrom("box", "c0ffee00-1111") }),
+      session({ sessionId: "w2", name: "by short id", state: "done", startedBy: startedFrom("box", "c0ffee00") }),
+      session({ sessionId: "w3", name: "worker's worker", state: "done", startedBy: startedFrom("box", "w2") }),
+    ],
+    [],
+    [{ id: "box", online: true }],
+    T,
+  );
+  expect(lists.groups.working.map(x => x.name)).toEqual(["coordinator"]);
+  expect(lists.groups.idle).toEqual([]);
+}
+
+/** Keeps a worker that waits on the person under Needs you, so it is never out of reach. */
+function keepsWaitingWorkers() {
+  const lists = sideLists(
+    [
+      session({ sessionId: "c", name: "coordinator", state: "working" }),
+      session({ sessionId: "w1", name: "asks", state: "needs_you", startedBy: startedFrom("box", "c") }),
+      session({ sessionId: "w2", name: "unsaved", state: "unsaved", startedBy: startedFrom("box", "c") }),
+    ],
+    [],
+    [{ id: "box", online: true }],
+    T,
+    null,
+    "w9",
+  );
+  expect(lists.groups.needsYou.map(x => x.name).sort()).toEqual(["asks", "unsaved"]);
+}
+
+/** Lists a session whose starter is no listed session: a person's own, an agent in no session, another station, archived, or a circle. */
+function listsUnstartedSessions() {
+  const lists = sideLists(
+    [
+      session({ sessionId: "own", name: "own", startedBy: null }),
+      session({ sessionId: "unbound", name: "unbound", startedBy: { name: "planner", person: "ana", session: null } }),
+      session({ sessionId: "gone", name: "gone", startedBy: startedFrom("box", "ended") }),
+      session({ sessionId: "elsewhere", name: "elsewhere", startedBy: startedFrom("other", "own") }),
+      session({ sessionId: "old", name: "old", archived: true }),
+      session({ sessionId: "orphan", name: "orphan", startedBy: startedFrom("box", "old") }),
+      session({ sessionId: "a", name: "a", startedBy: startedFrom("box", "b") }),
+      session({ sessionId: "b", name: "b", startedBy: startedFrom("box", "a") }),
+    ],
+    [],
+    [{ id: "box", online: true }],
+    T,
+  );
+  expect(lists.groups.idle.map(x => x.name).sort()).toEqual(["a", "b", "elsewhere", "gone", "orphan", "own", "unbound"]);
+}
+
+describe("the side bar's lists without the workers other sessions started (#151)", () => {
+  it("leaves out a worker whose starting session is listed, by its full or its short id", leavesOutWorkers);
+  it("keeps a worker that waits on the person under Needs you, so it is never out of reach", keepsWaitingWorkers);
+  it(
+    "lists a session whose starter is no listed session: a person's own, an agent in no session, another station, archived, or a circle",
+    listsUnstartedSessions,
+  );
+});
+
 describe("the side bar's lists with a workspace chosen (#122)", () => {
   /** An agent's workspaces as the hub lists them. */
   const inOne = [{ id: "w1", name: "One" }];
