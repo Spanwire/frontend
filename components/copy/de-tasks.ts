@@ -38,7 +38,7 @@ export const DE_TASKS: typeof EN_TASKS = {
   station: "Station",
   anyStation: "Jede, die passt",
   agent: "Agent",
-  anyAgent: "Claude Code (Standard)",
+  anyAgent: "Automatisch (lokales Modell zuerst)",
   board: "Aufgabentafel",
   groups: { waiting: "Wartet", working: "In Arbeit", finished: "Erledigt" },
   emptyGroup: { waiting: "Nichts wartet.", working: "Nichts in Arbeit.", finished: "Noch nichts erledigt." },
@@ -110,6 +110,9 @@ export const DE_TASKS: typeof EN_TASKS = {
   handBackBody: "Sie ist wieder offen, und Spanwire startet sie neu auf einer passenden Station. {name} hört damit auf; die Sitzung bleibt.",
   handBackKeep: "Bei {name} lassen",
   handedBack: "Aufgabe zurückgegeben.",
+  runAgent: "Stattdessen mit Claude Code ausführen",
+  runAgentDone: "Die Aufgabe geht an Claude Code.",
+  runAgentBody: "Die Aufgabe geht zurück aufs Board und Claude Code übernimmt sie. Stoppe zuerst ihre Session, falls sie noch läuft.",
   notFound: "Diese Aufgabe gibt es nicht, oder du siehst sie nicht.",
   events: {
     "task.posted": "{by} hat sie hinzugefügt",

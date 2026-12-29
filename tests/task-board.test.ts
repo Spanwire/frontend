@@ -17,7 +17,7 @@ import {
   waitingLinks,
   waitingText,
 } from "@/app/tasks/board";
-import { followId, shownWorkspace, taskStations } from "@/app/tasks/tasks";
+import { followId, shownWorkspace, taskAgents, taskStations } from "@/app/tasks/tasks";
 import { copyFor } from "@/components/copy";
 import { EIGHT, task } from "./task-fixture";
 
@@ -194,6 +194,15 @@ describe("the stations a task may name", () => {
   it("offers the person's connected stations by name, not those that only show presence", () => {
     const st = (name: string, boundary: StationView["boundary"]) => ({ id: name, name, boundary }) as StationView;
     expect(taskStations([st("Mac", "connected"), st("Laptop", "presence"), st("Box", "connected")]).map(s => s.name)).toEqual(["Box", "Mac"]);
+  });
+});
+
+describe("the agents a task may name", () => {
+  const claude = { id: "claude-code", name: "Claude Code" };
+  it("lists Claude Code too, each agent once by name, since the empty choice stays automatic", () => {
+    const host = (...agents: [string, string][]) => ({ host: { agents: agents.map(([id, name]) => ({ id, name })) } }) as unknown as StationView;
+    const stations = [host([claude.id, claude.name], ["opencode", "OpenCode"]), host([claude.id, claude.name], ["qwen-code", "Qwen Code"])];
+    expect(taskAgents(stations)).toEqual([claude, { id: "opencode", name: "OpenCode" }, { id: "qwen-code", name: "Qwen Code" }]);
   });
 });
 

@@ -27496,6 +27496,690 @@
         }
       }
     },
+    "/tasks/{task}/agent": {
+      "post": {
+        "operationId": "changeTaskAgent",
+        "summary": "Move a task to another coding agent: open again, with no holder, for the poster's person or an admin of its workspace",
+        "description": "The REST counterpart of the MCP tool `change_task_agent`.",
+        "tags": [
+          "Tasks"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "task",
+            "in": "path",
+            "required": true,
+            "description": "The task's id",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "coding_agent": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9-]{0,63}$",
+                    "description": "The coding agent the task needs, as stations offer them (claude-code, qwen-code, opencode); left out: a local agent first (OpenCode, then Qwen Code), and the task waits for one rather than fall back to Claude Code."
+                  },
+                  "claim": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991,
+                    "description": "The number of your claim, as claim_task returned it (the task's claim)."
+                  }
+                },
+                "required": [
+                  "coding_agent"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The task, moved and open again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "workspace": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "text": {
+                      "type": "string"
+                    },
+                    "text_cut": {
+                      "type": "boolean"
+                    },
+                    "needs": {
+                      "type": "object",
+                      "properties": {
+                        "coding_agent": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "model": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "os": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "linux",
+                                "macos",
+                                "windows"
+                              ]
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "station": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "name": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "name"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "coding_agent",
+                        "model",
+                        "os",
+                        "station"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "open",
+                        "claimed",
+                        "done",
+                        "failed",
+                        "cancelled"
+                      ]
+                    },
+                    "poster": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string"
+                            },
+                            "person": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "person"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "holder": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string"
+                            },
+                            "person": {
+                              "type": "string"
+                            },
+                            "station": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "name"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "session": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "person",
+                            "station",
+                            "session"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "claim": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "lost_claims": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "finished_by": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string"
+                            },
+                            "person": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "person"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "result": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "result_cut": {
+                      "type": "boolean"
+                    },
+                    "waiting": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "reason": {
+                              "type": "string",
+                              "enum": [
+                                "not_yours",
+                                "offline",
+                                "tasks_off",
+                                "no_fit",
+                                "busy",
+                                "refused",
+                                "agent_tasks_off",
+                                "agent_limit",
+                                "not_allowed",
+                                "chained",
+                                "stopped"
+                              ]
+                            },
+                            "stations": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "running": {
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "atOnce": {
+                                    "anyOf": [
+                                      {
+                                        "type": "integer",
+                                        "minimum": -9007199254740991,
+                                        "maximum": 9007199254740991
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "why": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "enum": [
+                                          "tasks",
+                                          "starting",
+                                          "unmeasured",
+                                          "cpu",
+                                          "memory",
+                                          "model_server",
+                                          "claude_limit"
+                                        ]
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "name",
+                                  "running",
+                                  "atOnce",
+                                  "why"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "detail": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "reason",
+                            "stations",
+                            "detail"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "tries": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "created_at": {
+                      "type": "string",
+                      "description": "An ISO 8601 time"
+                    },
+                    "claimed_at": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "description": "An ISO 8601 time"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "finished_at": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "description": "An ISO 8601 time"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "stalled_at": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "description": "An ISO 8601 time"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "issue": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "plugin": {
+                              "description": "The plugin it came through; null for one of a GitHub repository entry",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "url": {
+                              "type": "string"
+                            },
+                            "key": {
+                              "type": "string",
+                              "description": "Names it at its tracker (for GitHub, owner/repository#number); tasks with the same plugin and key are one issue's"
+                            },
+                            "place": {
+                              "type": "string",
+                              "description": "Where it lives there (for GitHub, the repository)"
+                            },
+                            "title": {
+                              "type": "string",
+                              "description": "Its author's words"
+                            },
+                            "repository": {
+                              "description": "Only for a GitHub repository entry's, as are number and labelled_by; use place and key",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "number": {
+                              "anyOf": [
+                                {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "labelled_by": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "plugin",
+                            "url",
+                            "key",
+                            "place",
+                            "title",
+                            "repository",
+                            "number",
+                            "labelled_by"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "origin": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "task": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string"
+                                    },
+                                    "path": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "path"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "message": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "link": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "task",
+                            "message",
+                            "link"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "pull_requests": {
+                      "anyOf": [
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "ran": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "coding_agent": {
+                              "type": "string"
+                            },
+                            "model": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "coding_agent",
+                            "model"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "path": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "workspace",
+                    "text",
+                    "text_cut",
+                    "needs",
+                    "state",
+                    "poster",
+                    "holder",
+                    "claim",
+                    "lost_claims",
+                    "finished_by",
+                    "result",
+                    "result_cut",
+                    "waiting",
+                    "tries",
+                    "created_at",
+                    "claimed_at",
+                    "finished_at",
+                    "stalled_at",
+                    "issue",
+                    "origin",
+                    "pull_requests",
+                    "ran",
+                    "path",
+                    "url"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request can't be read, or a value in it is not acceptable (`invalid_input`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid API token or OAuth access token for this API (`unauthorized`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token's scope is `read`, and this changes something (`forbidden`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such thing (`not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the thing, such as a name that is taken (`conflict`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The request body is larger than 256 KiB (`too_large`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/connector-groups": {
       "get": {
         "operationId": "listConnectorGroups",
@@ -32522,6 +33206,11 @@
                     "minLength": 1,
                     "maxLength": 500,
                     "description": "The issue's key, from list_plugin_issues (for GitHub, owner/repository#number)."
+                  },
+                  "coding_agent": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9-]{0,63}$",
+                    "description": "The coding agent the task needs, as stations offer them (claude-code, qwen-code, opencode); left out: a local agent first (OpenCode, then Qwen Code), and the task waits for one rather than fall back to Claude Code."
                   }
                 },
                 "required": [

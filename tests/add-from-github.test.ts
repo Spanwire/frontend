@@ -184,6 +184,7 @@ function show(state: Partial<AddFromGithubState>, lang: "en" | "de" = "en") {
     listings: LISTINGS,
     query: "",
     repo: "",
+    agent: "automatic",
     picked: {},
     busy: false,
     openDialog: noop,
@@ -192,6 +193,7 @@ function show(state: Partial<AddFromGithubState>, lang: "en" | "de" = "en") {
     pick: noop,
     setQuery: noop,
     setRepo: noop,
+    setAgent: noop,
     ...state,
   };
   return renderToStaticMarkup(createElement(AddFromGithubView, { copy: copyFor(lang), state: all }));
@@ -241,14 +243,14 @@ describe("the dialog", () => {
 
 describe("the dialog's picked issues", () => {
   it("says it is on the board when this put it there, and links the task", () => {
-    const html = show({ picked: { [ISSUE_APP.key]: { posted: true, by: "me", path: "/tasks/t2" } } });
+    const html = show({ picked: { [ISSUE_APP.key]: { posted: true, by: "me", path: "/tasks/t2", moveToClaude: false } } });
     expect(html).toContain("It is on the board.");
     expect(html).toContain('href="/tasks/t2"');
     expect(html).not.toContain(`aria-label="Put ${ISSUE_APP.key} on the board"`);
   });
 
   it("says who put an issue on the board, and links the task", () => {
-    const html = show({ picked: { [ISSUE_WEB.key]: { posted: false, by: "ben", path: "/tasks/t1" } } });
+    const html = show({ picked: { [ISSUE_WEB.key]: { posted: false, by: "ben", path: "/tasks/t1", moveToClaude: false } } });
     expect(html).toContain("ben put it on the board already.");
     expect(html).toContain('href="/tasks/t1"');
     expect(html).not.toContain(`aria-label="Put ${ISSUE_WEB.key} on the board"`);
@@ -291,5 +293,23 @@ describe("the dialog's states", () => {
     });
     expect(html).toContain(t.none);
     expect(html).not.toContain(t.noMatch);
+  });
+});
+
+describe("who does the task", () => {
+  it("offers the choice in the dialog, automatic first, and says a task already there can move to Claude Code", () => {
+    const html = show({ agent: "claude-code" });
+    expect(html).toContain('value="automatic"');
+    expect(html).toContain("Automatic (local model first)");
+    expect(html).toContain('value="claude-code" selected="">Claude Code</option>');
+    const moved = show({ picked: { [ISSUE_WEB.key]: { posted: false, by: "ben", path: "/tasks/t1", moveToClaude: true } } });
+    expect(moved).toContain("This issue already has a task. Open it to move it to Claude Code.");
+    expect(moved).not.toContain("ben put it on the board already.");
+  });
+
+  it("offers the choice in German", () => {
+    const html = show({}, "de");
+    expect(html).toContain("Wer es macht");
+    expect(html).toContain("Automatisch (lokales Modell zuerst)");
   });
 });

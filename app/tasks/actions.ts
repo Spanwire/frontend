@@ -16,6 +16,15 @@ export async function cancelTask(id: string) {
   return done(call("cancelTask", { params: { task: id } }));
 }
 
+/**
+ * Gives a task to another coding agent (Spanwire #657): the hub puts it back on the board for that agent. `claim` is sent only for a claimed
+ * task, so a page that is behind can't move a newer claim; the hub refuses (409) while the task's session still runs.
+ */
+export async function runWithAgent(id: string, codingAgent: "claude-code", claim: number | undefined) {
+  const body = { coding_agent: codingAgent, ...(claim === undefined ? {} : { claim }) };
+  return done(call("changeTaskAgent", { params: { task: id }, body }));
+}
+
 /** Hands a task back, open again: only while `claim` is still its claim, so a page that is behind can't free a newer one. */
 export async function handBack(id: string, claim: number) {
   return done(call("releaseTask", { params: { task: id }, body: { claim } }));

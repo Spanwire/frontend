@@ -11,13 +11,21 @@ import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { failureText } from "./github";
 import type { OpenIssue, PickedIssue } from "./github-issues";
-import { narrowIssues, useAddFromGithub, type AddFromGithubState } from "./useAddFromGithub";
+import { narrowIssues, useAddFromGithub, type AddFromGithubState, type AgentChoice } from "./useAddFromGithub";
 
 type Words = Copy["github"]["issues"];
 
+/** What a task already on the board says: that it can move to Claude Code, else who put it there, else nobody's name. */
+function alreadyText(t: Words, picked: PickedIssue): string {
+  if (picked.moveToClaude) {
+    return t.alreadyThere;
+  }
+  return picked.by === null ? t.already : fill(t.alreadyBy, { name: picked.by });
+}
+
 /** What became of putting an issue on the board: who put it there, and the way to the task. */
 function OnBoard({ t, picked }: { t: Words; picked: PickedIssue }) {
-  const already = picked.by === null ? t.already : fill(t.alreadyBy, { name: picked.by });
+  const already = alreadyText(t, picked);
   return (
     <output className="text-data">
       {picked.posted ? t.added : already}{" "}
@@ -113,6 +121,13 @@ function Controls({ t, state }: { t: Words; state: AddFromGithubState }) {
               {p}
             </NativeSelectOption>
           ))}
+        </NativeSelect>
+      </label>
+      <label className="grid gap-1 text-sm">
+        {t.agent}
+        <NativeSelect value={state.agent} onChange={e => state.setAgent(e.target.value as AgentChoice)}>
+          <NativeSelectOption value="automatic">{t.agentAutomatic}</NativeSelectOption>
+          <NativeSelectOption value="claude-code">{t.agentClaude}</NativeSelectOption>
         </NativeSelect>
       </label>
     </>

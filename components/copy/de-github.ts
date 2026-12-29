@@ -1,6 +1,8 @@
 // Die deutschen Texte der GitHub-Karte auf der Kontoseite (#94).
 import type { EN_GITHUB } from "./en-github";
 
+const SAVED = "Gespeichert.";
+
 /** Die deutschen Texte der GitHub-Karte. */
 export const DE_GITHUB: typeof EN_GITHUB = {
   title: "GitHub",
@@ -46,6 +48,9 @@ export const DE_GITHUB: typeof EN_GITHUB = {
     visibility: "Die Personen im gewählten Arbeitsbereich sehen Titel und Text des Issues.",
     repository: "Repository",
     allRepositories: "Alle Repositorys",
+    agent: "Wer es macht",
+    agentAutomatic: "Automatisch (lokales Modell zuerst)",
+    agentClaude: "Claude Code",
     filter: "Filtern",
     filterPlaceholder: "Titel oder Issue-Schlüssel …",
     close: "Schließen",
@@ -60,6 +65,7 @@ export const DE_GITHUB: typeof EN_GITHUB = {
     added: "Es ist auf dem Board.",
     alreadyBy: "{name} hat es schon auf das Board gesetzt.",
     already: "Es ist schon auf dem Board.",
+    alreadyThere: "Dieses Issue hat schon eine Aufgabe. Öffne sie, um sie an Claude Code zu geben.",
     openTask: "Aufgabe öffnen",
   },
   workspace: {
@@ -72,9 +78,23 @@ export const DE_GITHUB: typeof EN_GITHUB = {
     loading: "Die GitHub-Verbindung wird gelesen …",
     unreadable: "Die GitHub-Verbindung konnte nicht gelesen werden.",
     save: "Repositorys speichern",
-    saved: "Gespeichert.",
+    saved: SAVED,
     addOnBoard: "Issues aus diesen Repositorys werden auf der Aufgaben-Seite hinzugefügt.",
     addOnBoardLink: "Aufgaben-Seite öffnen",
+  },
+  labels: {
+    title: "Labels, die Arbeit starten",
+    warning:
+      "Das Setzen des Labels startet Arbeit auf deinen Stationen: Jedes offene Issue, das es hat oder bekommt, wird deine Aufgabe. Alle in den Arbeitsbereichen, die das Repository speist, sehen Titel und Text.",
+    input: "Label für {place}",
+    add: "Einrichten",
+    save: "Label speichern",
+    remove: "Label entfernen",
+    removeHint: "Aufgaben, die schon auf dem Board sind, bleiben.",
+    saved: SAVED,
+    removed: "Entfernt.",
+    reading: "Deine Labels werden gelesen …",
+    noWorkspace: "Dieses Repository speist noch keinen Arbeitsbereich, deshalb kommt nichts auf ein Board.",
   },
   returned: {
     setup: {

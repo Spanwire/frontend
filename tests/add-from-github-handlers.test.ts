@@ -8,11 +8,11 @@ import { useAddFromGithub, type AddFromGithubState } from "@/components/github/u
 
 type Change = (event: { target: { value: string } }) => void;
 
-/** The handlers of what was rendered last: buttons by their accessible name, then the fields and the dialog. */
+/** The handlers of what was rendered last: buttons by their accessible name, then the fields, the selects in order (repository, who does it) and the dialog. */
 const SEEN = vi.hoisted(() => ({
   buttons: new Map<string, () => void>(),
   input: undefined as Change | undefined,
-  select: undefined as Change | undefined,
+  selects: [] as Change[],
   openChange: undefined as ((open: boolean) => void) | undefined,
 }));
 
@@ -32,7 +32,7 @@ vi.mock("@/components/ui/input", () => ({
 }));
 vi.mock("@/components/ui/native-select", () => ({
   NativeSelect: (p: { onChange: Change }) => {
-    SEEN.select = p.onChange;
+    SEEN.selects.push(p.onChange);
     return null;
   },
   NativeSelectOption: () => null,
@@ -54,6 +54,7 @@ beforeEach(() => vi.stubGlobal("window", new EventTarget()));
 afterEach(() => {
   vi.unstubAllGlobals();
   SEEN.buttons.clear();
+  SEEN.selects.length = 0;
 });
 
 const APP = "acme/app";
@@ -72,6 +73,7 @@ function show() {
     ],
     query: "",
     repo: "",
+    agent: "automatic",
     picked: {},
     busy: false,
     openDialog: vi.fn(),
@@ -80,7 +82,9 @@ function show() {
     pick: vi.fn(),
     setQuery: vi.fn(),
     setRepo: vi.fn(),
+    setAgent: vi.fn(),
   };
+  SEEN.selects.length = 0;
   renderToStaticMarkup(createElement(AddFromGithubView, { copy: copyFor("en"), state }));
   return state;
 }
@@ -101,9 +105,17 @@ describe("the dialog's actions", () => {
   it("filters by what is typed and by the chosen repository", () => {
     const state = show();
     SEEN.input!({ target: { value: "broken" } });
-    SEEN.select!({ target: { value: WEB } });
+    SEEN.selects[0]!({ target: { value: WEB } });
     expect(state.setQuery).toHaveBeenCalledWith("broken");
     expect(state.setRepo).toHaveBeenCalledWith(WEB);
+  });
+
+  it("chooses who does the task: automatic, or Claude Code", () => {
+    const state = show();
+    SEEN.selects[1]!({ target: { value: "claude-code" } });
+    SEEN.selects[1]!({ target: { value: "automatic" } });
+    expect(state.setAgent).toHaveBeenNthCalledWith(1, "claude-code");
+    expect(state.setAgent).toHaveBeenNthCalledWith(2, "automatic");
   });
 
   it("opens and closes with the dialog", () => {

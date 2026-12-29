@@ -13,6 +13,7 @@ import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 import { DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import Link from "@/components/Link";
+import { RepositoryLabels } from "@/components/github/RepositoryLabels";
 import { Repositories, Ticks } from "@/components/github/Ticks";
 import { Confirm, Dialog } from "../sessions/SessionDialogs";
 import { settingsHref } from "../workspaces/workspace-settings";
@@ -226,6 +227,7 @@ export function GithubView({ copy, github }: { copy: Copy; github: Github }) {
           <output className="text-data">{fill(t.connected, { n: read.places.length })}</output>
           <Choose t={t} copy={copy} read={read} github={github} />
           <PerWorkspace t={t} read={read} />
+          <RepositoryLabels copy={copy} places={read.places} />
           <Disconnect t={t} busy={busy} onDisconnect={github.disconnect} />
         </>
       ) : (

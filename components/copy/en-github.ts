@@ -44,6 +44,9 @@ export const EN_GITHUB = {
     visibility: "The people of the chosen workspace see the issue's title and text.",
     repository: "Repository",
     allRepositories: "All repositories",
+    agent: "Who does it",
+    agentAutomatic: "Automatic (local model first)",
+    agentClaude: "Claude Code",
     filter: "Filter",
     filterPlaceholder: "Title or issue key…",
     close: "Close",
@@ -58,6 +61,7 @@ export const EN_GITHUB = {
     added: "It is on the board.",
     alreadyBy: "{name} put it on the board already.",
     already: "It is on the board already.",
+    alreadyThere: "This issue already has a task. Open it to move it to Claude Code.",
     openTask: "Open the task",
   },
   workspace: {
@@ -73,6 +77,20 @@ export const EN_GITHUB = {
     saved: "Saved.",
     addOnBoard: "Issues from these repositories are added on the Tasks page.",
     addOnBoardLink: "Open the Tasks page",
+  },
+  labels: {
+    title: "Labels that start work",
+    warning:
+      "Setting the label starts work on your stations: every open issue that has or gets it becomes your task. Everybody in the workspaces the repository feeds sees its title and text.",
+    input: "Label for {place}",
+    add: "Set up",
+    save: "Save label",
+    remove: "Remove label",
+    removeHint: "Tasks already on the board stay.",
+    saved: "Saved.",
+    removed: "Removed.",
+    reading: "Reading your labels…",
+    noWorkspace: "This repository feeds no workspace yet, so nothing goes on a board.",
   },
   returned: {
     setup: {
