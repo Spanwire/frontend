@@ -9,6 +9,7 @@ import { KeptTicks, type TickWords } from "../../ConnectorTicks";
 import { Dialog } from "../../SessionDialogs";
 import { reloadSelection, ticksOf, type Offer, type Ticks } from "../../selection";
 import type { SessionCopy } from "./copy";
+import { isBusy } from "../../session-text";
 import { useSessionSource } from "./session-source";
 
 /** What a reload can choose from: the station's offer and the ticks' words; null where the station offers none, and Reload reloads at once. */
@@ -19,7 +20,7 @@ function useReload(session: DrivenView, t: SessionCopy) {
   const say = useToast();
   const source = useSessionSource();
   const [busy, setBusy] = useState(false);
-  const ready = session.stationOnline && session.status !== "working" && session.status !== "waiting";
+  const ready = session.stationOnline && !isBusy(session);
   async function run(selection?: Selection) {
     setBusy(true);
     const r = await source.reload(selection);

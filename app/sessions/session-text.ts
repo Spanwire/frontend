@@ -229,6 +229,9 @@ export function taskLineOf(
   return { href: task.path, text: task.poster?.name ? fill(t.startedByTask, { name: task.poster.name }) : t.startedForTask };
 }
 
+/** Whether a turn is under way or waits on the person: the hub refuses a reload then. */
+export const isBusy = (s: { status?: string | null }) => s.status === "working" || s.status === "waiting";
+
 /** A session's address: a driven session's page, where it opens as a conversation; any other its row on its station's page. */
 export function sessionHref(x: SessionView): string {
   const station = `/sessions/${encodeURIComponent(x.stationId)}`;

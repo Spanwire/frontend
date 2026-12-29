@@ -114,19 +114,24 @@ export function grantSaver(agentId: string, first: AgentGrants, show: (g: AgentG
   };
 }
 
+/** Whether a change switches on a right, which adds tools: a running session has them only once reloaded. One switched off holds at once. */
+export const addsTools = (from: AgentGrants, to: SetAgentGrantsBody) =>
+  (to.start === true && !from.start) || (["read", "answer", "stop"] as const).some(k => (to[k] ?? "off") !== "off" && from[k] === "off");
+
 /** The agent's switches as they show now, and changing them; `after` reads the page again once a change is saved. */
-export function useGrants(agentId: string, first: AgentGrants, after: () => void, t: Copy) {
+export function useGrants(agentId: string, first: AgentGrants, after: (added: boolean) => void, t: Copy) {
   const [grants, setGrants] = useState(first);
   const [save] = useState(() => grantSaver(agentId, first, setGrants));
   const say = useToast();
   const change = async (to: SetAgentGrantsBody) => {
+    const added = addsTools(grants, to);
     const refused = await save(to);
     if (refused) {
       say(false, `${t.failed} ${hubRefusalText(t, refused)}`);
       return;
     }
     say(true, t.agentGrants.saved);
-    after();
+    after(added);
   };
   return { grants, change };
 }

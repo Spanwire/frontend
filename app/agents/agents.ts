@@ -26,6 +26,7 @@ export type AgentForms = {
   leave: FormAction;
   bind: FormAction;
   unbind: FormAction;
+  reload: FormAction;
 };
 
 /** The Agents page's address with the view and the selected agent. */
@@ -85,6 +86,7 @@ export function agentForms(t: Copy, after: () => void): AgentForms {
   const agentId = (form: FormData) => ({ agentId: field(form, "agentId") });
   const inWorkspace = (form: FormData) => ({ ...agentId(form), workspaceId: field(form, "workspaceId") });
   return {
+    reload: hubAction(t, form => call("reloadSession", { params: { session: field(form, "session") }, body: { station: field(form, "station") } }), after),
     newToken: hubAction(
       t,
       form => call("regenerateAgentToken", { params: agentId(form) }),
