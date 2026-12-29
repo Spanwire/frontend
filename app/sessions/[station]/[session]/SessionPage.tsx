@@ -240,6 +240,12 @@ function Around({ source, runtime, readOnly, children }: AroundProps) {
   );
 }
 
+/** The agent the session works as, with its page when it is one of the person's own. */
+function useAgentRef(name: string | null, at: DrivenView): AgentRef | undefined {
+  const agentId = useBoundAgents(name !== null).get(boundKey(at.stationId, at.sessionId));
+  return name === null ? undefined : { name, href: agentId && agentHref(agentId) };
+}
+
 /** The page's client part: its header, and under it the conversation with what waits on the person and the composer. */
 export function SessionPage({
   initial,
@@ -280,8 +286,7 @@ export function SessionPage({
     hubRefusedPlainText: t.hubRefusedPlain,
   });
   const s = c.state.session;
-  const agentId = useBoundAgents(workspaces.agent !== null).get(boundKey(at.stationId, at.sessionId));
-  const agent = workspaces.agent === null ? undefined : { name: workspaces.agent, href: agentId && agentHref(agentId) };
+  const agent = useAgentRef(workspaces.agent, at);
   useFollow(source, s, initial.session.continuedAs);
   const mode = c.timeline.mode ?? s.mode ?? "default";
   // Archived until it runs again: a resume ends the archive in the hub, and the page goes on as for any session.

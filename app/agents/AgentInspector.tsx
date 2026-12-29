@@ -58,14 +58,14 @@ function AgentHead({ a, status, t }: { a: MyAgent; status: Status; t: Copy }) {
 type Sessions = ReturnType<typeof useSessions>;
 
 /** The session the agent is bound to, as the list of sessions has it. */
-const sessionOf = (a: MyAgent, sessions: Sessions) => sessions?.find(s => s.stationId === a.session?.stationId && s.sessionId === a.session.sessionId);
+const sessionOf = (at: MyAgent["session"], sessions: Sessions) => sessions?.find(s => s.stationId === at?.stationId && s.sessionId === at.sessionId);
 
 type BoundProps = { at: NonNullable<MyAgent["session"]>; sessions: Sessions; t: Copy };
 
 /** The session the agent is bound to, by its name and linking to it; its short id while the sessions are read or when it isn't among them. */
 export function BoundSession({ at, sessions, t }: BoundProps) {
   const words = (session: string) => fill(t.agentsPage.boundTo, { session, station: at.station });
-  const x = sessions?.find(s => s.stationId === at.stationId && s.sessionId === at.sessionId);
+  const x = sessionOf(at, sessions);
   if (!x) {
     return words(at.sessionId.slice(0, 8));
   }
@@ -90,7 +90,7 @@ function SessionFacts({ a, t, stamp, f, sessions }: { a: MyAgent; t: Copy; stamp
         <dt className="text-faint">{p.session}</dt>
         <dd>{a.session ? <BoundSession at={a.session} sessions={sessions} t={t} /> : p.notBound}</dd>
       </dl>
-      <AgentReload x={sessionOf(a, sessions)} action={f.forms.reload} t={t} />
+      <AgentReload x={sessionOf(a.session, sessions)} action={f.forms.reload} t={t} />
       {!a.session && (
         <BindSession key={a.id} action={f.forms.bind} t={t}>
           {f.id}
@@ -207,7 +207,7 @@ function ActsForYou({ a, t, stamp, again, forms, sessions }: Pick<InspectorProps
     grants && (
       <>
         <AgentGrants key={`grants-${a.id}`} agentId={a.id} first={grants} after={saved} t={t} />
-        {widened && a.session && <ReloadNeeded x={sessionOf(a, sessions)} action={forms.reload} t={t} />}
+        {widened && a.session && <ReloadNeeded x={sessionOf(a.session, sessions)} action={forms.reload} t={t} />}
         <AgentCalls key={`calls-${a.id}`} agentId={a.id} t={t} stamp={stamp} />
       </>
     )

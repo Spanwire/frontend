@@ -2,6 +2,7 @@
 import { ActionForm, type FormAction } from "@/components/ActionForm";
 import type { Copy } from "@/components/copy";
 import type { SessionView } from "@/client/types";
+import { isBusy } from "../sessions/session-text";
 
 type Props = { x: SessionView | undefined; action: FormAction; t: Copy };
 
@@ -11,7 +12,7 @@ export function AgentReload({ x, action, t }: Props) {
   if (!x || x.kind !== "driven" || !x.stationOnline || x.stopped) {
     return null;
   }
-  if (x.status === "working" || x.status === "waiting") {
+  if (isBusy(x)) {
     return <p className="text-data text-muted-foreground">{p.reloadBusy}</p>;
   }
   return (
