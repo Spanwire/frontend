@@ -1,19 +1,8 @@
 // Which session started another (#151, Spanwire ADR 0133): the hub's startedBy.session names the starter agent's session by its station and
 // its full or 8-character short id. A session another session started is that session's worker, handled on its page; only the sessions a
 // person interacts with are listed on their own.
+import { isBoundTo } from "@/app/agents/agents";
 import type { SessionView } from "@/client/types";
-
-/** Whether `x` is the session `ref` names: on its station, by its full id or by its short one. */
-function isSession(x: SessionView, ref: { stationId: string; sessionId: string }): boolean {
-  if (x.stationId !== ref.stationId) {
-    return false;
-  }
-  const id = ref.sessionId;
-  return x.sessionId === id || x.shortId === id || (id.length === SHORT && x.sessionId.startsWith(id));
-}
-
-/** How long a session's short id is. */
-const SHORT = 8;
 
 /** The listed, unarchived session that started `x`, or null: started by a person, by an agent in no session, or by a session not listed. */
 export function startedFrom(x: SessionView, all: SessionView[]): SessionView | null {
@@ -21,7 +10,7 @@ export function startedFrom(x: SessionView, all: SessionView[]): SessionView | n
   if (!ref) {
     return null;
   }
-  return all.find(s => s !== x && !s.archived && isSession(s, ref)) ?? null;
+  return all.find(s => s !== x && !s.archived && isBoundTo(ref, s)) ?? null;
 }
 
 /**

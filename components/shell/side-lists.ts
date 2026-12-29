@@ -39,7 +39,7 @@ const chatItem = (c: Conversation): SideItem => ({
 
 /** Which of the side bar's groups a session is in, by its state. */
 function groupOf(x: SessionView): Exclude<keyof SideGroups, "chats" | "elsewhere"> {
-  if (x.state === "needs_you" || x.state === "unsaved") {
+  if (waitsOnPerson(x)) {
     return "needsYou";
   }
   if (x.state === "working") {
