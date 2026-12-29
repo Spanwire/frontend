@@ -194,7 +194,7 @@ describe("the GitHub card of a connected person", () => {
     expect(show({ read: connected, places: { ok: true, places: [], installUrl: null } })).toContain(t.noRepositories);
   });
 
-  it("says that repositories per workspace and issues are in each covered workspace's Settings, with links", () => {
+  it("says that repositories per workspace are in each covered workspace's Settings, with links", () => {
     const html = show({ read: connected });
     expect(html).toContain("in the workspace&#x27;s Settings");
     expect(html).toContain('href="/workspaces/w1/settings?part=integrations"');

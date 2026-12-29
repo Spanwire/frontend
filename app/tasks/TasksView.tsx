@@ -2,7 +2,8 @@ import { useDates } from "next-app-kit-ui";
 import Link from "@/components/Link";
 import type { Language } from "@/client/language";
 import type { SessionView, Task } from "@/client/types";
-import { copyFor } from "@/components/copy";
+import { copyFor, type Copy } from "@/components/copy";
+import { AddFromGithub } from "@/components/github/AddFromGithub";
 import { NAV_ICONS } from "@/components/icons";
 import { Page } from "@/components/shell/AppShell";
 import { AppShell } from "@/components/shell/Shell";
@@ -103,12 +104,22 @@ export function NoBoard({ s, t }: { s: Pick<ReturnType<typeof useTasks>, "availa
   return null;
 }
 
+/** The board itself, or that it is still connecting. */
+function BoardOrConnecting({ s, t, nameWorkspace }: { s: WorkspaceTasks; t: TasksCopy; nameWorkspace?: boolean }) {
+  return s.board ? (
+    <Board tasks={s.board.tasks} more={s.board.more} sessions={s.sessions} t={t} nameWorkspace={nameWorkspace === true} />
+  ) : (
+    <output className="text-sm text-muted-foreground">{t.connecting}</output>
+  );
+}
+
 /** One board's view: the send box, a lost connection, and the three groups; the Tasks page and the workspace's page show it, and only the
  * board of every workspace names each card's workspace and asks the box for the workspace (WEB #123). */
 export function WorkspaceBoard({
   s,
   disabled,
   t,
+  copy,
   nameWorkspace,
   workspace,
   workspaces,
@@ -116,6 +127,7 @@ export function WorkspaceBoard({
   s: WorkspaceTasks;
   disabled: boolean;
   t: TasksCopy;
+  copy: Copy;
   nameWorkspace?: boolean;
   /** The workspace the box sends into, where the board is fixed to one; absent on the board of every workspace, which asks instead. */
   workspace?: { id: string; name: string };
@@ -124,22 +136,19 @@ export function WorkspaceBoard({
   return (
     <>
       <SendBox t={t} post={s.add} stations={s.stations} agents={s.agents} workspace={workspace} workspaces={workspaces} disabled={disabled} />
+      {workspace && <AddFromGithub key={workspace.id} copy={copy} workspace={workspace.id} />}
       {s.lost && (
         <p role="alert" className="rounded-2xl border border-border bg-card p-4 text-sm">
           {t.lost}
         </p>
       )}
-      {s.board ? (
-        <Board tasks={s.board.tasks} more={s.board.more} sessions={s.sessions} t={t} nameWorkspace={nameWorkspace === true} />
-      ) : (
-        <output className="text-sm text-muted-foreground">{t.connecting}</output>
-      )}
+      <BoardOrConnecting s={s} t={t} nameWorkspace={nameWorkspace} />
     </>
   );
 }
 
 /** The page under the shell, where the toasts are. */
-function TasksBody({ t }: { t: TasksCopy }) {
+function TasksBody({ t, copy }: { t: TasksCopy; copy: Copy }) {
   const s = useTasks();
   const none = NoBoard({ s, t });
   if (none) {
@@ -153,6 +162,7 @@ function TasksBody({ t }: { t: TasksCopy }) {
       s={s}
       disabled={false}
       t={t}
+      copy={copy}
       nameWorkspace={all}
       workspace={all ? undefined : (s.workspace ?? undefined)}
       workspaces={all ? (s.workspaces ?? []) : undefined}
@@ -167,11 +177,12 @@ function TasksBody({ t }: { t: TasksCopy }) {
  * asks for it.
  */
 export function TasksView({ lang }: { lang: Language }) {
-  const t = copyFor(lang).tasks;
+  const copy = copyFor(lang);
+  const t = copy.tasks;
   return (
     <AppShell lang={lang} place={{ nav: "tasks", here: t.title }}>
       <Page title={t.title} icon={NAV_ICONS.tasks} intro={t.intro} area>
-        <TasksBody t={t} />
+        <TasksBody t={t} copy={copy} />
       </Page>
     </AppShell>
   );
