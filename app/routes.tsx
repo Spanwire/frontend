@@ -101,6 +101,17 @@ function StationPage() {
 
 // A session's page draws its conversation with assistant-ui (ADR 0079): it loads as a chunk of its own when a session is opened, so the
 // other pages don't download it.
+// A throwaway prototype for #153 (a coordinator's workers), with made-up data and no hub, as a chunk of its own like the session pages.
+const PROTOTYPE_WORKERS = lazy(() => import("./prototype/workers/PrototypeWorkers").then(m => ({ default: m.PrototypeWorkers })));
+
+function PrototypeWorkersPage() {
+  return (
+    <Suspense fallback={null}>
+      <PROTOTYPE_WORKERS />
+    </Suspense>
+  );
+}
+
 const DRIVEN_VIEW = lazy(() => import("./sessions/[station]/[session]/DrivenSessionView").then(m => ({ default: m.DrivenSessionView })));
 const LOCAL_VIEW = lazy(() => import("./sessions/[station]/[session]/LocalSessionView").then(m => ({ default: m.LocalSessionView })));
 
@@ -156,6 +167,7 @@ const TREE = ROOT.addChildren([
   LOCAL_STATION.addChildren([LOCAL_STATION_PAGE, LOCAL_SESSION_PAGE]),
   TASK_PAGE,
   WORKSPACE_SETTINGS_PAGE,
+  createRoute({ getParentRoute: () => ROOT, path: "/prototype/workers", component: PrototypeWorkersPage }),
 ]);
 
 /** The app's router. */

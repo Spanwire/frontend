@@ -290,3 +290,60 @@ html.spanwire-native.ios {
   -webkit-text-size-adjust: var(--spanwire-text-size, 100%);
   text-size-adjust: var(--spanwire-text-size, 100%);
 }
+
+/* The ready-made assistant-ui elements' shared CSS (elements-surfaces): the shimmer its summary card uses and the collapsible
+   keyframes, supplied here rather than via the tw-shimmer package, which this prototype does not add as a dependency. */
+@keyframes shimmer-sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+.shimmer {
+  position: relative;
+  overflow: hidden;
+}
+.shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.45), transparent);
+  animation: shimmer-sweep 1.6s linear infinite;
+}
+.shimmer-bg {
+  background: linear-gradient(90deg, rgb(128 128 128 / 0.25) 25%, rgb(128 128 128 / 0.5) 50%, rgb(128 128 128 / 0.25) 75%);
+  background-size: 200% 100%;
+  animation: shimmer-bg-move 1.6s linear infinite;
+}
+@keyframes shimmer-bg-move {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+@keyframes collapsible-down {
+  from {
+    height: 0;
+  }
+  to {
+    height: var(--radix-collapsible-content-height, var(--collapsible-panel-height, auto));
+  }
+}
+@keyframes collapsible-up {
+  from {
+    height: var(--radix-collapsible-content-height, var(--collapsible-panel-height, auto));
+  }
+  to {
+    height: 0;
+  }
+}
+.animate-collapsible-down {
+  animation: collapsible-down 300ms ease-out;
+}
+.animate-collapsible-up {
+  animation: collapsible-up 300ms ease-out;
+}
