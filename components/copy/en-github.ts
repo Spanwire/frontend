@@ -48,6 +48,7 @@ export const EN_GITHUB = {
     filterPlaceholder: "Title or issue key…",
     close: "Close",
     reading: "Reading the open issues from GitHub…",
+    retryRepository: "Try again for {place}",
     none: "There is no open issue here.",
     noMatch: "No open issue matches the filter.",
     by: "by {name}",

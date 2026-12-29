@@ -56,7 +56,7 @@ function RepoError({ copy, place, refusal, onRetry }: { copy: Copy; place: strin
     <div className="grid gap-2">
       <p className="text-sm font-medium break-all">{place}</p>
       <output className="text-data">{failureText(copy, refusal)}</output>
-      <Button variant="outline" className="justify-self-start" onClick={onRetry}>
+      <Button variant="outline" className="justify-self-start" onClick={onRetry} aria-label={fill(copy.github.issues.retryRepository, { place })}>
         <Icon icon={ACTION_ICONS.refresh} />
         {copy.github.retry}
       </Button>
@@ -68,7 +68,7 @@ function RepoError({ copy, place, refusal, onRetry }: { copy: Copy; place: strin
 function List({ copy, state }: { copy: Copy; state: AddFromGithubState }) {
   const t = copy.github.issues;
   const shown = state.repo ? state.listings.filter(listing => listing.place === state.repo) : state.listings;
-  const rows = narrowIssues(shown, state.query, "");
+  const rows = narrowIssues(shown, state.query);
   const reading = shown.some(listing => listing.reading);
   const failures = shown.filter(listing => listing.refusal);
   return (
@@ -91,7 +91,7 @@ function List({ copy, state }: { copy: Copy; state: AddFromGithubState }) {
       {failures.map(listing => (
         <RepoError key={listing.place} copy={copy} place={listing.place} refusal={listing.refusal!} onRetry={() => state.retry(listing.place)} />
       ))}
-      {!reading && failures.length === 0 && rows.length === 0 && <output className="text-data">{state.query.trim() || state.repo ? t.noMatch : t.none}</output>}
+      {!reading && failures.length === 0 && rows.length === 0 && <output className="text-data">{state.query.trim() ? t.noMatch : t.none}</output>}
     </div>
   );
 }
@@ -140,7 +140,7 @@ function AddFromGithubDialog({ copy, state }: { copy: Copy; state: AddFromGithub
 
 /** The button and its dialog, or nothing where the plugin, connection or feeds don't allow it. */
 export function AddFromGithubView({ copy, state }: { copy: Copy; state: AddFromGithubState }) {
-  if (!state.visible) {
+  if (!state.visible || state.feeds.length === 0) {
     return null;
   }
   return (

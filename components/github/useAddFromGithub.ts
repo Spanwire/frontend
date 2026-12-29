@@ -40,34 +40,43 @@ export type AddFromGithubState = {
   setRepo: (repo: string) => void;
 };
 
-/** The issues narrowed by the text filter and the repository choice, in listing order. */
-export function narrowIssues(listings: IssueListing[], query: string, repo: string): BoardIssue[] {
+/** The issues narrowed by the text filter, in listing order. */
+export function narrowIssues(listings: IssueListing[], query: string): BoardIssue[] {
   const needle = query.trim().toLowerCase();
-  return listings.flatMap(listing => {
-    if (repo && listing.place !== repo) {
-      return [];
-    }
-    return listing.issues
+  return listings.flatMap(listing =>
+    listing.issues
       .filter(issue => !needle || issue.title.toLowerCase().includes(needle) || issue.key.toLowerCase().includes(needle))
-      .map(issue => ({ place: listing.place, issue }));
-  });
+      .map(issue => ({ place: listing.place, issue })),
+  );
 }
 
-/** Whether the button may show, from the workspace's read and whether the hub offers issues. */
+/** The gate's read: the workspace's read, whether the hub offers issues, and the feeds for a connected person. */
+async function readGate(workspace: string): Promise<{ read: WorkspaceRead | null; offered: boolean; feeds: string[] }> {
+  const [found, can] = await Promise.all([readWorkspace(workspace), offersIssues()]);
+  return {
+    read: found === "unreadable" ? null : found,
+    offered: can,
+    feeds: found !== "unreadable" && found?.connected ? found.feeds : [],
+  };
+}
+
+/** Whether the button may show, from the workspace's read and whether the hub offers issues, re-read when the dialog opens. */
 function useGate(workspace: string) {
   const [read, setRead] = useState<WorkspaceRead | null>(null);
   const [offered, setOffered] = useState(false);
-  const newest = useRef(0);
-  const feedsRef = useRef<string[]>([]);
-  const feedsNow = useCallback(() => feedsRef.current, []);
+  /** Re-reads the connection and the feeds, and returns the feeds for a connected person. */
+  const refresh = useCallback(async (): Promise<string[]> => {
+    const gate = await readGate(workspace);
+    setRead(gate.read);
+    setOffered(gate.offered);
+    return gate.feeds;
+  }, [workspace]);
   useEffect(() => {
     let cancelled = false;
-    const asked = ++newest.current;
-    void Promise.all([readWorkspace(workspace), offersIssues()]).then(([found, can]) => {
-      if (!cancelled && asked === newest.current) {
-        feedsRef.current = found !== "unreadable" && found?.connected ? found.feeds : [];
-        setRead(found === "unreadable" ? null : found);
-        setOffered(can);
+    void readGate(workspace).then(gate => {
+      if (!cancelled) {
+        setRead(gate.read);
+        setOffered(gate.offered);
       }
     });
     return () => {
@@ -75,7 +84,7 @@ function useGate(workspace: string) {
     };
   }, [workspace]);
   const feeds = read?.connected ? read.feeds : [];
-  return { visible: offered && read?.connected === true && feeds.length > 0, feeds, feedsNow };
+  return { visible: offered && read?.connected === true && feeds.length > 0, feeds, refresh };
 }
 
 /** The listings with the given repositories reset to reading, keeping the others when not replacing. */
@@ -102,24 +111,20 @@ function readPlace(workspace: string, place: string, wanted: () => boolean, setL
   });
 }
 
-/** Reads repositories' issues, replacing the listings when opening and only one when retrying. */
+/** Reads repositories' issues, replacing the listings when opening and only one when retrying, each repository on its own generation. */
 function useListings(workspace: string) {
   const [listings, setListings] = useState<IssueListing[]>([]);
-  const generation = useRef(0);
+  const generations = useRef(new Map<string, number>());
   const load = useCallback(
     (places: string[], replace: boolean) => {
-      const token = ++generation.current;
-      const wanted = () => token === generation.current;
       setListings(current => resetListings(current, places, replace));
-      places.forEach(place => readPlace(workspace, place, wanted, setListings));
+      places.forEach(place => {
+        const token = (generations.current.get(place) ?? 0) + 1;
+        generations.current.set(place, token);
+        readPlace(workspace, place, () => generations.current.get(place) === token, setListings);
+      });
     },
     [workspace],
-  );
-  useEffect(
-    () => () => {
-      generation.current++;
-    },
-    [],
   );
   return { listings, load };
 }
@@ -146,9 +151,9 @@ function usePicking(t: Copy, workspace: string) {
   return { picked, busy, pick };
 }
 
-/** What adding an issue from GitHub shows and does; the feeds are read on mounting, the issues when the dialog opens. */
+/** What adding an issue from GitHub shows and does; the feeds are read on mounting and again when the dialog opens. */
 export function useAddFromGithub(t: Copy, workspace: string): AddFromGithubState {
-  const { visible, feeds, feedsNow } = useGate(workspace);
+  const { visible, feeds, refresh } = useGate(workspace);
   const { listings, load } = useListings(workspace);
   const { picked, busy, pick } = usePicking(t, workspace);
   const [open, setOpen] = useState(false);
@@ -156,8 +161,8 @@ export function useAddFromGithub(t: Copy, workspace: string): AddFromGithubState
   const [repo, setRepo] = useState("");
   const openDialog = useCallback(() => {
     setOpen(true);
-    load(feedsNow(), true);
-  }, [feedsNow, load]);
+    void refresh().then(fresh => load(fresh, true));
+  }, [refresh, load]);
   const closeDialog = useCallback(() => setOpen(false), []);
   const retry = useCallback((place: string) => load([place], false), [load]);
   return { visible, feeds, open, listings, query, repo, picked, busy, openDialog, closeDialog, retry, pick, setQuery, setRepo };

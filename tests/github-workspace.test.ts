@@ -133,7 +133,7 @@ const STATE: WorkspaceGithubState = {
 const FALLBACK = "nothing-here";
 
 function show(state: Partial<WorkspaceGithubState>, lang: "en" | "de" = "en") {
-  const props = { copy: copyFor(lang), state: { ...STATE, ...state }, fallback: FALLBACK };
+  const props = { copy: copyFor(lang), workspace: "w1", state: { ...STATE, ...state }, fallback: FALLBACK };
   return renderToStaticMarkup(createElement(WorkspaceGithubView, props));
 }
 
@@ -180,7 +180,7 @@ describe("what it shows", () => {
   it("says issues are added on the Tasks page, with a link there", () => {
     const html = show({});
     expect(html).toContain("added on the Tasks page");
-    expect(html).toContain('href="/tasks"');
+    expect(html).toContain('href="/tasks?workspace=w1"');
     expect(html).not.toContain("Put an issue on the board");
   });
 

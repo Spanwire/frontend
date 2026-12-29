@@ -50,6 +50,7 @@ export const DE_GITHUB: typeof EN_GITHUB = {
     filterPlaceholder: "Titel oder Issue-Schlüssel …",
     close: "Schließen",
     reading: "Die offenen Issues werden von GitHub gelesen …",
+    retryRepository: "Für {place} noch einmal versuchen",
     none: "Hier gibt es kein offenes Issue.",
     noMatch: "Kein offenes Issue passt zum Filter.",
     by: "von {name}",

@@ -49,10 +49,10 @@ function Unread({ copy, state, refusal }: { copy: Copy; state: WorkspaceGithubSt
   );
 }
 
-type ChooseProps = { copy: Copy; feeds: string[]; state: WorkspaceGithubState };
+type ChooseProps = { copy: Copy; workspace: string; feeds: string[]; state: WorkspaceGithubState };
 
 /** Connected: the repositories to tick for this workspace, saved together. One no longer reached drops out on saving. */
-function Choose({ copy, feeds, state }: ChooseProps) {
+function Choose({ copy, workspace, feeds, state }: ChooseProps) {
   const t = copy.github.workspace;
   const [ticked, setTicked] = useState<string[] | null>(null);
   const { reachable, busy } = state;
@@ -72,7 +72,7 @@ function Choose({ copy, feeds, state }: ChooseProps) {
       </Button>
       <p className="text-sm">
         {t.addOnBoard}{" "}
-        <Link href="/tasks" className="text-primary underline underline-offset-2">
+        <Link href={`/tasks?workspace=${encodeURIComponent(workspace)}`} className="text-primary underline underline-offset-2">
           {t.addOnBoardLink}
         </Link>
       </p>
@@ -81,7 +81,7 @@ function Choose({ copy, feeds, state }: ChooseProps) {
 }
 
 /** What stands in the card: that it reads, that it couldn't, or the part for what was read. */
-function Body({ copy, state }: { copy: Copy; state: WorkspaceGithubState }) {
+function Body({ copy, workspace, state }: { copy: Copy; workspace: string; state: WorkspaceGithubState }) {
   const t = copy.github.workspace;
   const { read, known } = state;
   if (!known) {
@@ -98,13 +98,13 @@ function Body({ copy, state }: { copy: Copy; state: WorkspaceGithubState }) {
       </div>
     );
   }
-  return read.connected ? <Choose copy={copy} feeds={read.feeds} state={state} /> : <NotConnected t={t} />;
+  return read.connected ? <Choose copy={copy} workspace={workspace} feeds={read.feeds} state={state} /> : <NotConnected t={t} />;
 }
 
-type ViewProps = { copy: Copy; state: WorkspaceGithubState; fallback: ReactNode };
+type ViewProps = { copy: Copy; workspace: string; state: WorkspaceGithubState; fallback: ReactNode };
 
 /** The part for what was read; the fallback without the plugin. */
-export function WorkspaceGithubView({ copy, state, fallback }: ViewProps) {
+export function WorkspaceGithubView({ copy, workspace, state, fallback }: ViewProps) {
   const t = copy.github.workspace;
   const { read, known, unreadable } = state;
   // Without the plugin, the page's own placeholder stands.
@@ -117,7 +117,7 @@ export function WorkspaceGithubView({ copy, state, fallback }: ViewProps) {
         <CardTitle>{t.title}</CardTitle>
         <CardDescription>{t.intro}</CardDescription>
       </CardHeader>
-      <Body copy={copy} state={state} />
+      <Body copy={copy} workspace={workspace} state={state} />
     </Card>
   );
 }
@@ -127,5 +127,5 @@ type Props = { copy: Copy; workspace: string; fallback: ReactNode };
 /** GitHub for this workspace, reading for itself. */
 export function WorkspaceGithub({ copy, workspace, fallback }: Props) {
   const state = useWorkspaceGithub(copy, workspace);
-  return <WorkspaceGithubView copy={copy} state={state} fallback={fallback} />;
+  return <WorkspaceGithubView copy={copy} workspace={workspace} state={state} fallback={fallback} />;
 }
