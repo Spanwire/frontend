@@ -43,10 +43,14 @@ export function PlusMenu({ settings, t }: { settings: ReactNode; t: SessionCopy 
  */
 export function useInputProps(session: DrivenView, maxText: number, t: SessionCopy): ComponentProps<typeof ComposerPrimitive.Input> {
   const touch = useTouchOnly();
+  let placeholder = t.composerPlaceholder;
+  if (isWorking(session)) {
+    placeholder = t.queuePlaceholder;
+  }
   return {
     id: "composer-text",
     maxLength: maxText,
-    placeholder: isWorking(session) ? t.queuePlaceholder : t.composerPlaceholder,
+    placeholder,
     autoFocus: false,
     unstable_focusOnRunStart: false,
     unstable_focusOnScrollToBottom: false,

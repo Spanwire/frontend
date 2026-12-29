@@ -27,9 +27,11 @@ export const THREAD_WORDS = {
   loadImage: "Load from {host}",
 };
 
+/** Those words, in one language. */
 export type ThreadWords = typeof THREAD_WORDS;
 
 /** The page's words for the copied components. */
 export const WORDS = createContext<ThreadWords>(THREAD_WORDS);
 
+/** The words for where this is drawn. */
 export const useWords = () => useContext(WORDS);

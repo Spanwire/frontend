@@ -150,19 +150,5 @@ export default defineConfig([
   prettier,
   // After Prettier, which turns it off: Error-prone Practices/cqse-selection-and-iteration-compound-body wants braces on every body.
   { rules: { curly: ["error", "all"] } },
-  // assistant-ui's registry components, copied as its registry writes them (web#154): our source, but in their style, not held to the app's rules.
-  globalIgnores([
-    "dist/**",
-    "dist-native/**",
-    "brand/**",
-    "test-results/**",
-    "playwright-report/**",
-    "coverage/**",
-    "docs/**",
-    "components/assistant-ui/**",
-    "components/ui/avatar.tsx",
-    "components/ui/skeleton.tsx",
-    "hooks/use-attachment-src.ts",
-    "hooks/use-copy-to-clipboard.ts",
-  ]),
+  globalIgnores(["dist/**", "dist-native/**", "brand/**", "test-results/**", "playwright-report/**", "coverage/**", "docs/**"]),
 ]);

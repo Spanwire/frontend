@@ -4,7 +4,7 @@
 import { useAssistantDataUI, useAuiState, type DataMessagePartProps } from "@assistant-ui/react";
 import { useMemo, type ReactNode } from "react";
 import { Thread } from "@/components/assistant-ui/elements/thread.aui";
-import { ToolFallbackContent, ToolFallbackResult, ToolFallbackRoot, ToolFallbackTrigger } from "@/components/assistant-ui/elements/tool-fallback.aui";
+import { ToolFallbackContent, ToolFallbackResult, ToolFallbackRoot, ToolFallbackTrigger } from "@/components/assistant-ui/elements/tool-fallback";
 import { WORDS, type ThreadWords } from "@/components/assistant-ui/words";
 import { useSendHint } from "@/components/composer-keys";
 import { fill } from "@/components/fill";

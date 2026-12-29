@@ -3,10 +3,10 @@
 // and each step are assistant-ui's ready-made ones (web#154); what they say, and the files and diffs, are this app's. Each step comes as a
 // tool-call part with its row as the artifact.
 import { useAuiState, type ToolCallMessagePartProps } from "@assistant-ui/react";
-import { useState, type PropsWithChildren } from "react";
+import type { PropsWithChildren } from "react";
 import type { ThreadGroupPart } from "@/components/assistant-ui/elements/thread.aui";
-import { ToolFallbackContent, ToolFallbackResult, ToolFallbackRoot, ToolFallbackTrigger } from "@/components/assistant-ui/elements/tool-fallback.aui";
-import { ToolGroupContent, ToolGroupRoot, ToolGroupTrigger } from "@/components/assistant-ui/elements/tool-group.aui";
+import { ToolFallbackContent, ToolFallbackResult, ToolFallbackRoot, ToolFallbackTrigger } from "@/components/assistant-ui/elements/tool-fallback";
+import { ToolGroupContent, ToolGroupRoot, ToolGroupTrigger } from "@/components/assistant-ui/elements/tool-group";
 import { fill } from "@/components/fill";
 import { cn } from "@/lib/utils";
 import type { SessionCopy } from "./copy";
@@ -98,7 +98,6 @@ export function stepName(x: Tool, t: SessionCopy): string {
 
 /** A run of tool calls as one line that opens to the list of its steps. */
 function ToolSteps({ group, children, t }: PropsWithChildren<{ group: ThreadGroupPart; t: SessionCopy }>) {
-  const [open, setOpen] = useState(false);
   const parts = useAuiState(s => s.message.parts);
   const steps = group.indices.flatMap(i => {
     const p = parts[i];
@@ -106,8 +105,8 @@ function ToolSteps({ group, children, t }: PropsWithChildren<{ group: ThreadGrou
   });
   const running = steps.some(isRunning);
   return (
-    <ToolGroupRoot variant="ghost" open={open} onOpenChange={setOpen} data-testid="tool-steps" data-running={running}>
-      <ToolGroupTrigger count={steps.length} active={running} label={stepsText(steps, t)} />
+    <ToolGroupRoot data-testid="tool-steps" data-running={running}>
+      <ToolGroupTrigger active={running} label={stepsText(steps, t)} />
       <ToolGroupContent>{children}</ToolGroupContent>
     </ToolGroupRoot>
   );

@@ -1,31 +1,30 @@
 "use client";
 
-import { type ComponentPropsWithRef, forwardRef } from "react";
-import { Slot } from "radix-ui";
-
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+// assistant-ui's ready-made icon button with its tooltip (registry: tooltip-icon-button).
+import type { ComponentProps } from "react";
 import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
-export type TooltipIconButtonProps = ComponentPropsWithRef<typeof Button> & {
-  tooltip: string;
-  side?: "top" | "bottom" | "left" | "right";
-};
-
-export const TooltipIconButton = forwardRef<HTMLButtonElement, TooltipIconButtonProps>(({ children, tooltip, side = "bottom", className, ...rest }, ref) => {
+/** An icon button that says what it does, on hover and to a screen reader. */
+export function TooltipIconButton({
+  children,
+  tooltip,
+  side = "bottom",
+  className,
+  ...props
+}: ComponentProps<typeof Button> & { tooltip: string; side?: "top" | "bottom" }) {
   return (
-    <TooltipProvider delayDuration={0}>
+    <TooltipProvider>
       <Tooltip>
         <TooltipTrigger asChild>
-          <Button variant="ghost" size="icon" {...rest} className={cn("aui-button-icon size-6 p-1 active:scale-90", className)} ref={ref}>
-            <Slot.Slottable>{children}</Slot.Slottable>
-            <span className="aui-sr-only sr-only">{tooltip}</span>
+          <Button variant="ghost" size="icon" {...props} className={cn("size-6 p-1 active:scale-90", className)}>
+            {children}
+            <span className="sr-only">{tooltip}</span>
           </Button>
         </TooltipTrigger>
         <TooltipContent side={side}>{tooltip}</TooltipContent>
       </Tooltip>
     </TooltipProvider>
   );
-});
-
-TooltipIconButton.displayName = "TooltipIconButton";
+}
