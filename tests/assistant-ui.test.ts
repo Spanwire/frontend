@@ -9,6 +9,7 @@ import { stepName, toolParts } from "@/app/sessions/[station]/[session]/ToolStep
 import { MARKDOWN_COMPONENTS } from "@/components/assistant-ui/elements/markdown-components";
 import { pinToBottom, ReasoningContent, ReasoningRoot, ReasoningText, ReasoningTrigger } from "@/components/assistant-ui/elements/reasoning";
 import { ToolFallbackContent, ToolFallbackResult, ToolFallbackRoot } from "@/components/assistant-ui/elements/tool-fallback";
+import { nextFocusable, ThreadHistorySkeleton } from "@/components/assistant-ui/elements/thread.aui";
 import { hostOf, isLocal } from "@/components/assistant-ui/utils/href";
 import type { DrivenView } from "@/client/types";
 import { copyFor } from "@/components/copy";
@@ -68,11 +69,11 @@ function page(messages: ThreadMessageLike[]) {
   const session = { stationOnline: true, status: "idle", station: "devbox", allowSlashCommands: true } as unknown as DrivenView;
   const empty = { header: null, above: null, panels: null, footer: null, instead: undefined, settings: null, onStop: undefined, onBlocked: () => {} };
   const props = { ...empty, session, maxText: 100, live: "live", t: COPY };
-  function Page({ children }: { children?: ReactNode }) {
+  function useHost({ children }: { children?: ReactNode }) {
     const runtime = useExternalStoreRuntime<ThreadMessageLike>({ messages, convertMessage: m => m, onNew: async () => {} });
     return createElement(AssistantRuntimeProvider, { runtime } as ComponentProps<typeof AssistantRuntimeProvider>, children);
   }
-  return renderToStaticMarkup(createElement(Page, null, createElement(SessionThread, props)));
+  return renderToStaticMarkup(createElement(useHost, null, createElement(SessionThread, props)));
 }
 
 const TOOL = { kind: "tool", key: "tool-1", title: "ls", toolKind: "execute", name: "Bash", status: "failed", files: [], diffs: [], output: "no" };
@@ -136,7 +137,7 @@ describe("a thought being written", () => {
       scrollTop: 0,
       scrollHeight: 300,
       clientHeight: 100,
-      addEventListener: (_: string, listener: () => void) => (scrolled = listener),
+      addEventListener: (_type: string, listener: () => void) => (scrolled = listener),
       removeEventListener: vi.fn(),
     };
     const stop = pinToBottom(box as unknown as HTMLElement, {} as Element);
@@ -154,5 +155,37 @@ describe("a thought being written", () => {
     expect(box.scrollTop).toBe(400);
     stop();
     expect(disconnect).toHaveBeenCalled();
+  });
+});
+
+describe("the thread while older turns load", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("stands in for a conversation being fetched", () => {
+    expect(html(ThreadHistorySkeleton)).toContain("<output ");
+  });
+
+  it("finds the control a keyboard user continues from once the load button is gone", () => {
+    class Control {
+      nextElementSibling: Control | null = null;
+      constructor(
+        private focusable: boolean,
+        private inside: Control | null = null,
+      ) {}
+      matches() {
+        return this.focusable;
+      }
+      querySelector() {
+        return this.inside;
+      }
+    }
+    vi.stubGlobal("HTMLElement", Control);
+    const start = new Control(false);
+    const button = new Control(true);
+    const list = new Control(false, button);
+    start.nextElementSibling = new Control(false);
+    start.nextElementSibling.nextElementSibling = list;
+    expect(nextFocusable(start as unknown as Element)).toBe(button);
+    expect(nextFocusable(button as unknown as Element)).toBeNull();
   });
 });

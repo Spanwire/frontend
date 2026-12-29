@@ -20,7 +20,8 @@ const isHistoryLoadingView = (s: AssistantState) => s.thread.messages.length ===
 
 const isWelcomeView = (s: AssistantState) => s.thread.messages.length === 0 && !s.thread.isLoading;
 
-const ThreadHistorySkeleton: FC = () => (
+/** What stands for a conversation still being fetched. */
+export const ThreadHistorySkeleton: FC = () => (
   <output
     data-slot="aui_thread-history-skeleton"
     className="animate-in fade-in fill-mode-both flex flex-col gap-y-6 [animation-delay:150ms] [animation-duration:200ms]"
@@ -109,7 +110,8 @@ const ThreadMessage: FC = () => {
 
 const FOCUSABLE_SELECTOR = "a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1']):not([disabled])";
 
-const nextFocusable = (start: Element) => {
+/** The next control after `start` in tab order among its later siblings. */
+export const nextFocusable = (start: Element) => {
   for (let element = start.nextElementSibling; element; element = element.nextElementSibling) {
     const target = element.matches(FOCUSABLE_SELECTOR) ? element : element.querySelector(FOCUSABLE_SELECTOR);
     if (target instanceof HTMLElement) {

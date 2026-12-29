@@ -13,7 +13,7 @@ import { hostOf, isLocal } from "../utils/href";
 
 /** An element that is only its own tag with classes. */
 function styled(tag: string, classes: string) {
-  return function Styled({ className, ...props }: { className?: string | undefined }) {
+  return function styledElement({ className, ...props }: { className?: string | undefined }) {
     return createElement(tag, { ...props, className: cn(classes, className) });
   };
 }
