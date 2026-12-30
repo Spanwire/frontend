@@ -153,14 +153,14 @@ export function roomLine(agent: CodingAgent, w: TasksCopy["setting"]): string | 
   return room.reason ? fill(w.roomBusy, { name: agent.name, reason: room.reason }) : null;
 }
 
-/** An issue's short name: repository#number, or its key where the hub names no repository (a plugin's issue, #95). */
+/** An issue's short name: its key (for GitHub, owner/repository#number). */
 export function issueName(issue: NonNullable<Task["issue"]>): string {
-  return issue.repository && issue.number ? `${issue.repository}#${issue.number}` : issue.key;
+  return issue.key;
 }
 
-/** What tells tasks apart as one issue's: the plugin and key the hub names (for GitHub, owner/repository#number), else repository and number. */
+/** What tells tasks apart as one issue's: the plugin and key the hub names (for GitHub, owner/repository#number). */
 export function issueIdentity(issue: NonNullable<Task["issue"]>): string {
-  return issue.key ? `${issue.plugin ?? ""}\0${issue.key}` : `${issue.repository ?? ""}#${issue.number ?? ""}`;
+  return `${issue.plugin}\0${issue.key}`;
 }
 
 /** Whether two tasks belong to the same issue. */

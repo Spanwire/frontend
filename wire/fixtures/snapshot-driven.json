@@ -25,6 +25,7 @@
         "defaultMode": "auto",
         "remoteControl": true,
         "connectors": true,
+        "repositoryTokens": true,
         "room": { "free": true, "at": "2026-12-05T09:21:00.000Z" }
       },
       {
@@ -160,6 +161,7 @@
         "used": 53000,
         "size": 200000
       },
+      "tokens": { "input": 18200, "output": 9400, "cached": 412000 },
       "subagents": [
         {
           "id": "3e9a5d71-0c2b-4f8e-a6d4-b19c7e2f5a03",
@@ -170,6 +172,7 @@
       "stoppedReason": "",
       "remoteControl": true,
       "promptCapabilities": { "image": true },
+      "repositories": [{ "task": "3c9d2b7e-6a14-4f0b-8e25-1d7c4a9f6b30", "host": "github.com", "path": "acme/widgets.git", "expiresAt": "2026-12-29T18:00:00Z" }],
       "selection": {
         "connectors": [
           "plugin:teamscale:teamscale"
