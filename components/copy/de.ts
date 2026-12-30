@@ -20,6 +20,11 @@ export const DE: Copy = {
   noPage: { title: "Nicht gefunden", body: "Unter dieser Adresse gibt es nichts." },
   signIn: "Anmelden",
   signOut: "Abmelden",
+  versionNotice: {
+    behind: "Diese App ist älter als der Spanwire-Server. Aktualisiere die App.",
+    ahead: "Diese App ist neuer als der Spanwire-Server. Manches geht vielleicht erst, wenn der Server aktualisiert ist.",
+    close: "Schließen",
+  },
   nativeSignIn: {
     title: "Bei Spanwire anmelden",
     body: "Du meldest dich in deinem Browser an; die App bekommt Zugriff auf dein Konto, ohne je dein Passwort zu sehen.",
