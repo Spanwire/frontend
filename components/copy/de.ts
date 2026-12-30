@@ -21,8 +21,8 @@ export const DE: Copy = {
   signIn: "Anmelden",
   signOut: "Abmelden",
   versionNotice: {
-    behind: "Diese App ist älter als die bereitgestellte Spanwire-Weboberfläche. Aktualisiere die App.",
-    ahead: "Diese App ist neuer als die bereitgestellte Spanwire-Weboberfläche. Manches geht vielleicht erst, wenn die Weboberfläche bereitgestellt ist.",
+    behind: "Diese App ist älter als der Spanwire-Server. Aktualisiere die App.",
+    ahead: "Diese App ist neuer als der Spanwire-Server. Manches geht vielleicht erst, wenn der Server aktualisiert ist.",
     close: "Schließen",
   },
   nativeSignIn: {

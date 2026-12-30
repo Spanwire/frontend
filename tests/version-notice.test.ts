@@ -127,7 +127,7 @@ describe("the notice", () => {
   const markup = (app: "behind" | "ahead") => renderToStaticMarkup(createElement(VersionMismatch, { lang: "en", app, close: () => {} }));
 
   it("says which side is newer", () => {
-    expect(markup("behind")).toContain("This app is behind");
-    expect(markup("ahead")).toContain("This app is ahead");
+    expect(markup("behind")).toContain("This app is older");
+    expect(markup("ahead")).toContain("This app is newer");
   });
 });

@@ -20,8 +20,8 @@ export const EN = {
   signIn: "Sign in",
   signOut: "Sign out",
   versionNotice: {
-    behind: "This app is behind the deployed Spanwire web UI. Update the app.",
-    ahead: "This app is ahead of the deployed Spanwire web UI. Some things may not work until the web UI is deployed.",
+    behind: "This app is older than the Spanwire server. Update the app.",
+    ahead: "This app is newer than the Spanwire server. Some things may not work until the server is updated.",
     close: "Close",
   },
   nativeSignIn: {
