@@ -37,6 +37,7 @@ export async function makeAgent(page: Page, workspace: string, agent: string) {
   await dialog.getByRole("combobox", { name: "Workspace" }).selectOption({ label: workspace });
   await dialog.getByRole("button", { name: "New agent" }).click();
   await expect(dialog.getByRole("status").filter({ hasText: agent }).getByTestId("agent-token")).toContainText(/^sw_/);
+  await expect(dialog.getByTestId("mcp-install")).toContainText("claude mcp add --transport http spanwire");
   return dialog;
 }
 

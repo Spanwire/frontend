@@ -1,5 +1,6 @@
 import { useActionState } from "react";
 import type { Copy } from "@/components/copy";
+import { McpInstall, type McpInstallCopy } from "@/components/McpInstall";
 import { ACTION_ICONS, Icon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,7 +9,7 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import type { AgentMade } from "./agents/agents";
 
 /** The strings it shows: plain text only, since a client component gets them serialized. */
-export type NewAgentCopy = Pick<Copy, "agentName" | "inWorkspace" | "noWorkspace" | "newAgent" | "failed" | "tokenOnce">;
+export type NewAgentCopy = Pick<Copy, "agentName" | "inWorkspace" | "noWorkspace" | "newAgent" | "failed" | "tokenOnce"> & { mcpInstall: McpInstallCopy };
 
 /** What making the agent answered: the refusal as an alert, or the new agent's name and token, announced as it comes. */
 function Made({ made, t }: { made: AgentMade; t: NewAgentCopy }) {
@@ -29,6 +30,7 @@ function Made({ made, t }: { made: AgentMade; t: NewAgentCopy }) {
       <code className="block rounded-sm bg-card p-2 font-mono text-data break-all" data-testid="agent-token">
         {made.token}
       </code>
+      <McpInstall token={made.token} t={t.mcpInstall} />
     </output>
   );
 }

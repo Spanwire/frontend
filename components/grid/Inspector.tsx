@@ -3,6 +3,7 @@
 import type { Stamp } from "next-app-kit/display";
 import { useDates } from "next-app-kit-ui";
 import { useState } from "react";
+import { McpInstall } from "@/components/McpInstall";
 import type { GridAgent } from "@/client/types";
 import { ActionForm, type FormAction } from "@/components/ActionForm";
 import { fill } from "@/components/fill";
@@ -116,7 +117,15 @@ function TokenActions({ agentId, hasToken, actions, t }: { agentId: string; hasT
   const shared = { failed: t.failed, cancel: t.cancel, className: "flex flex-wrap items-baseline gap-2" };
   return (
     <div className="col-span-2 grid gap-2">
-      <ActionForm action={actions.rotate} submit={t.rotate} icon="rotate" confirm={t.rotateConfirm} secretNote={t.tokenOnce} {...shared}>
+      <ActionForm
+        action={actions.rotate}
+        submit={t.rotate}
+        icon="rotate"
+        confirm={t.rotateConfirm}
+        secretNote={t.tokenOnce}
+        secretUse={token => <McpInstall token={token} t={t.mcpInstall} />}
+        {...shared}
+      >
         <input type="hidden" name="agentId" value={agentId} />
       </ActionForm>
       {hasToken && (
