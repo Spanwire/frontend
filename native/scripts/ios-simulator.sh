@@ -32,7 +32,7 @@ rust() {
   local features=tauri/custom-protocol
   if [ -n "${SPANWIRE_APPLE_PUSH:-}" ]; then features="$features,apple-push"; fi
   # The web UI of this checkout, which the library bundles.
-  npm --prefix "$root/.." run --silent build:native
+  npm --prefix "$root/../web" run --silent build:native
   (cd "$root/src-tauri" && IPHONEOS_DEPLOYMENT_TARGET=18.0 cargo build --lib --target "$target" --features "$features")
   # The Xcode project bundles the folder assets, empty and so not in git: a fresh clone has none.
   mkdir -p "$root/src-tauri/gen/apple/assets"

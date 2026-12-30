@@ -4,7 +4,7 @@
   "license": "AGPL-3.0-only",
   "scripts": {
     "tauri": "tauri",
-    "ui": "npm --prefix .. run build:native",
+    "ui": "npm --prefix ../web run build:native",
     "build": "npm run ui && tauri build --bundles app",
     "build:linux": "npm run ui && tauri build --bundles deb",
     "format": "prettier --write . && cargo fmt --manifest-path src-tauri/Cargo.toml",

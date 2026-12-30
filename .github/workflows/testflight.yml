@@ -32,7 +32,7 @@ jobs:
       - uses: ./.github/actions/app-ui
       - uses: actions/cache/save@v4
         with:
-          path: dist-native
+          path: web/dist-native
           key: testflight-ui-${{ github.run_id }}-${{ github.run_attempt }}
 
   testflight:
@@ -73,7 +73,7 @@ jobs:
       - name: Get the web UI
         uses: actions/cache/restore@v4
         with:
-          path: dist-native
+          path: web/dist-native
           key: testflight-ui-${{ github.run_id }}-${{ github.run_attempt }}
           # A re-run of only the failed job: the UI was saved in an earlier attempt.
           restore-keys: testflight-ui-${{ github.run_id }}-

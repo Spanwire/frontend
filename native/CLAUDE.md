@@ -1,12 +1,12 @@
 # CLAUDE.md
 
-Spanwire's apps: the web UI of this repository (`..`) bundled in a Tauri app (Rust), with this machine's stations over their local doors. Decided in Spanwire/spanwire's ADR 0069; issues live in Spanwire/spanwire (map #305), not here. The commands run in this folder, after `npm ci` in the repository's root and here. Read README.md first.
+Spanwire's apps: the web UI of this repository (`../web`) bundled in a Tauri app (Rust), with this machine's stations over their local doors. Decided in Spanwire/spanwire's ADR 0069; issues live in Spanwire/spanwire (map #305), not here. The commands run in this folder, after `npm ci` in `../web` and here. Read README.md first.
 
 ## Commands
 
 ```sh
 npm ci
-npm run ui                                      # the web UI's app build, ../dist-native; cargo needs it once, npm run build makes it anew
+npm run ui                                      # the web UI's app build, ../web/dist-native; cargo needs it once, npm run build makes it anew
 npm run build                                   # the macOS app, unsigned
 npm run build:linux                             # the .deb, on Linux
 (cd src-tauri && cargo test)                    # the door client against testdata/wire/local, the hub client against a fake hub
@@ -24,7 +24,7 @@ Rust comes from Homebrew's rustup: `export PATH="$(brew --prefix rustup)/bin:$PA
 
 - The web view shows only the bundled pages (`bundled()` in `main.rs`); never load the hub's pages or any remote URL into it, and grant no capability to a remote origin. That is what keeps local stations' data from the hub's code (ADR 0065, 0069).
 - No token in the page: the token stays in `hub.rs` and the keychain; the page reaches only `/api/v1` through `hub_request` and `/api/live` through `hub_stream_open`, never another path of the hub.
-- The app bundles `../dist-native`, built from the same commit and never committed (ADR 0144). The release builds it in a job without secrets.
+- The app bundles `../web/dist-native`, built from the same commit and never committed (ADR 0144). The release builds it in a job without secrets.
 - The app logs nothing, so no local station's data ends up in a log: no log crate or plugin, no print outside the acceptance build's reports, no `console` in the bridge (`no-logs.test.mjs`).
 - The `acceptance` feature (tokens in memory, no browser, `acceptance/driver.js` injected into every page, the `acceptance_report` command) is for `npm run acceptance` only, never a release build.
 - Public platform APIs only (no `macOSPrivateApi`, no transparent window), so the App Store stays possible.

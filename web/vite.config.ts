@@ -1,4 +1,4 @@
-// The web UI's build (#316, ADR 0073): plain files in dist/, which the web image serves (Dockerfile) and the apps (native/) bundle.
+// The web UI's build (#316, ADR 0073): plain files in dist/, which the web image serves (Dockerfile) and the apps (../native) bundle.
 import react from "@vitejs/plugin-react";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -46,6 +46,6 @@ export default defineConfig(({ mode }) => ({
   resolve: { alias: { "@": here(".") } },
   // No source maps in the apps: they would only make them bigger.
   build: { outDir: mode === "native" ? "dist-native" : "dist", sourcemap: mode !== "native" },
-  server: { proxy: toTheHub(), watch: { ignored: ["**/native/**"] } },
+  server: { proxy: toTheHub() },
   preview: { proxy: toTheHub() },
 }));

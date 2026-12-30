@@ -13,8 +13,8 @@ const RAW = resolve(ROOT, process.argv[2] ?? "coverage/e2e-raw");
 const OUT = resolve(ROOT, process.argv[3] ?? "coverage/e2e");
 const OWN = /^(app|backend|client|components|lib)\/.+\.tsx?$/;
 
-/** A source's path relative to the repository root, with forward slashes; Vite's maps name it relative to dist/assets/. */
-function toRepoPath(path) {
+/** A source's path relative to this folder, with forward slashes; Vite's maps name it relative to dist/assets/. */
+function toOwnPath(path) {
   if (path.startsWith("../")) {
     return path.replace(/^(\.\.\/)+/, "");
   }
@@ -31,8 +31,8 @@ const REPORT = new CoverageReport({
   // Only the hub's bundle (.hub/, #315) and the UI's chunks (/assets/, #316) carry the app's code; their node_modules sources are left out
   // by sourceFilter.
   entryFilter: entry => /^(file:\/\/.*\/\.hub\/|https?:\/\/[^/]+\/assets\/)/.test(entry.url),
-  sourceFilter: path => OWN.test(toRepoPath(path)),
-  sourcePath: path => toRepoPath(path),
+  sourceFilter: path => OWN.test(toOwnPath(path)),
+  sourcePath: path => toOwnPath(path),
   cleanCache: true,
   logging: process.env.MCR_DEBUG ? "debug" : "info",
 });
@@ -58,10 +58,11 @@ for (const file of existsSync(BROWSER) ? readdirSync(BROWSER) : []) {
 await REPORT.generate();
 
 // A chunk without a source map stays under its own path; Teamscale knows no such file, so its records are dropped.
+// The report's paths start at the repository's root, as Teamscale analyzes them.
 const LCOV = join(OUT, "lcov.info");
 const RECORDS = readFileSync(LCOV, "utf8")
   .split(/^end_of_record\n/m)
   .filter(r => r.trim());
 const OWN_RECORDS = RECORDS.filter(r => OWN.test(/^SF:(.*)$/m.exec(r)?.[1] ?? ""));
-writeFileSync(LCOV, OWN_RECORDS.map(r => `${r}end_of_record\n`).join(""));
+writeFileSync(LCOV, OWN_RECORDS.map(r => `${r.replace(/^SF:/m, "SF:web/")}end_of_record\n`).join(""));
 console.log(`coverage/e2e: ${OWN_RECORDS.length} of the app's files in lcov.info`);

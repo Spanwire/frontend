@@ -1,4 +1,4 @@
-// The acceptance test of Spanwire/spanwire#318: the app, built with the `acceptance` feature, with the web UI it bundles (dist-native/), against
+// The acceptance test of Spanwire/spanwire#318: the app, built with the `acceptance` feature, with the web UI it bundles (web/dist-native/), against
 // the test's hub (hub.mjs). The driver (driver.js) signs in when the UI asks, opens the Sessions page and reports each step on stdout.
 //
 //   npm run acceptance

@@ -2,7 +2,7 @@
 
 Spanwire's apps: the web UI, bundled in a [Tauri](https://tauri.app) app, with this machine's stations reached straight through their local doors. macOS first, and the iPhone (below); Windows, Linux and Android later. Why, and what it may and may not do: ADR 0069 in Spanwire/spanwire.
 
-- **The web UI is bundled.** The app shows only its own pages; any other address opens in the system browser, so no code from the hub sees a local station's data. Every build bundles the web UI of the same commit: `npm run ui` builds it into `../dist-native`, which is never committed.
+- **The web UI is bundled.** The app shows only its own pages; any other address opens in the system browser, so no code from the hub sees a local station's data. Every build bundles the web UI of the same commit: `npm run ui` builds it into `../web/dist-native`, which is never committed.
 - **This machine's stations** open a local door each (station ADR 0017): a Unix socket in `~/Library/Application Support/Spanwire/stations/` that lets in only Spanwire's signed app. `src-tauri/src/door.rs` is the door's client.
 - **The app signs in to the hub** as a native OAuth client (Spanwire/spanwire ADR 0067, 0068): it registers itself once by dynamic client registration, then runs the authorization code flow with PKCE in the system browser, which comes back to a loopback port (RFC 8252). The tokens, for `/api/v1` only, stay in the keychain; the page calls the hub through the app and never holds one. `src-tauri/src/hub.rs` is the hub's client. The hub is `https://app.spanwire.app`, or `SPANWIRE_HUB_URL` for a development hub.
 - **The page sees one bridge**, `window.spanwireNative` (`src-tauri/src/bridge.js`): the stations and their sessions, `spanwire:local` and `spanwire:acp` events, and `request(station, action, args)` for the door's actions; `hub.signedIn`, `hub.signIn()`, `hub.signOut()`, `hub.request(method, path, body)` (`/api/v1`, and `GET /version.json` without the token, so the page can say that the app and the server differ), `hub.stream(path, events, on, state)` (the hub's live streams under `/api/live`, in the shape of the web UI's `client/hub.ts`), `hub.socket(path, on)` (the hub's ACP WebSocket, `/api/live/acp` only, which the app opens with its token: `send(text)` and `close()`) and `spanwire:hub` events for the hub.
@@ -40,7 +40,7 @@ Once, before the first tag: in this repository under Settings → Environments, 
 Needs Rust (`brew install rustup && rustup default stable`), Node and Xcode. Homebrew keeps `cargo` out of the PATH: `export PATH="$(brew --prefix rustup)/bin:$PATH"`.
 
 ```sh
-(cd .. && git submodule update --init && npm ci)
+git submodule update --init && (cd ../web && npm ci)
 npm ci
 npm run build                     # src-tauri/target/release/bundle/macos/Spanwire.app, unsigned
 (cd src-tauri && cargo test)
@@ -53,7 +53,7 @@ Rust from rustup (`curl https://sh.rustup.rs -sSf | sh`) and Node, then Debian/U
 
 ```sh
 sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev libdbus-1-dev pkg-config
-(cd .. && git submodule update --init && npm ci)
+git submodule update --init && (cd ../web && npm ci)
 npm ci
 npm run build:linux               # src-tauri/target/release/bundle/deb/*.deb
 (cd src-tauri && cargo test)
@@ -86,7 +86,7 @@ The same app runs on an iPhone, built from the same code (Spanwire/spanwire#464,
 1. Install Xcode from the Mac App Store and open it once. It asks to install more components: say yes, and tick **iOS** so the iPhone simulator comes with it (later: Xcode → Settings → Components → iOS).
 2. In Terminal, accept Xcode's licence: `sudo xcodebuild -license accept`.
 3. Rust, as for the Mac app above, then its iPhone targets: `rustup target add aarch64-apple-ios aarch64-apple-ios-sim`.
-4. `npm ci` in the repository's root (after `git submodule update --init`) and in this folder.
+4. `npm ci` in `../web` (after `git submodule update --init`) and in this folder.
 
 ### In the simulator
 

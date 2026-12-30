@@ -1,5 +1,5 @@
 name: The apps' UI
-description: Builds the web UI of this checkout as the apps bundle it (dist-native/). Needs a checkout with submodules.
+description: Builds the web UI of this checkout as the apps bundle it (web/dist-native/). Needs a checkout with submodules.
 runs:
   using: composite
   steps:
@@ -7,6 +7,8 @@ runs:
       with:
         node-version-file: .nvmrc
     - run: npm ci
+      working-directory: web
       shell: bash
     - run: npm run build:native
+      working-directory: web
       shell: bash
