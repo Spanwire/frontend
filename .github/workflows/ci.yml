@@ -1,7 +1,7 @@
 name: CI
 
 # Lint, format, types, unit tests, both builds and the e2e tests against the hub image on every push and pull request; from main, the web
-# image once they passed, and then Spanwire/native is told the commit.
+# image once they passed, and then Spanwire/ansible is told to deploy.
 on:
   push:
     branches: [main]
@@ -182,22 +182,23 @@ jobs:
             SPANWIRE_WEB_COMMIT=${{ github.sha }}
             SPANWIRE_WEB_COMMITTED_AT=${{ steps.commit.outputs.committed-at }}
 
-  # Web and apps stay at parity (#694): once main's image is pushed, Spanwire/native is told the commit. Only for pushes to main, never for
-  # tags or pull requests. The environment can be limited to main, so no other branch's workflow reads a token kept in it.
-  native:
-    name: Tell Spanwire/native
+  # Once main's image is pushed, Spanwire/ansible deploys it, and after its health check starts the apps' release (Spanwire/spanwire#694).
+  # Only for pushes to main, never for tags or pull requests. The environment can be limited to main, so no other branch's workflow reads
+  # a token kept in it.
+  deploy:
+    name: Start the deploy
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: image
     runs-on: ubuntu-latest
-    environment: native-dispatch
+    environment: deploy-dispatch
     permissions: {}
     steps:
       - env:
-          # Fine-grained, only Spanwire/native, Actions read and write.
-          GH_TOKEN: ${{ secrets.NATIVE_DISPATCH_TOKEN }}
+          # Fine-grained, only Spanwire/ansible, Actions read and write.
+          GH_TOKEN: ${{ secrets.DEPLOY_DISPATCH_TOKEN }}
         run: |
           if [ -z "$GH_TOKEN" ]; then
-            echo "::warning::NATIVE_DISPATCH_TOKEN is not set: Spanwire/native was not told about $GITHUB_SHA."
+            echo "::warning::DEPLOY_DISPATCH_TOKEN is not set: $GITHUB_SHA is not deployed."
             exit 0
           fi
-          gh workflow run web-deployed.yml -R Spanwire/native --ref main -f commit="$GITHUB_SHA"
+          gh workflow run deploy.yml -R Spanwire/ansible --ref main -f commit="$GITHUB_SHA"
