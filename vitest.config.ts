@@ -11,7 +11,7 @@ export default defineConfig({
       provider: "v8",
       reporter: ["lcovonly", "text-summary"],
       reportsDirectory: "coverage/unit",
-      include: ["{app,client,components,lib}/**/*.{ts,tsx}", "public/sw.js"],
+      include: ["{app,client,components,lib}/**/*.{ts,tsx}", "public/sw.js", "scripts/web-version.ts"],
       exclude: ["**/*.test.ts"],
     },
   },

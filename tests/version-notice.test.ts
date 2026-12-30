@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { VersionMismatch } from "@/components/VersionNotice";
 import { ASK_EVERY, mismatch, watchVersion } from "@/components/version-notice";
-import { buildVersion } from "@/scripts/web-version";
+import { buildVersion, webVersion } from "@/scripts/web-version";
 
 const OWN = { commit: "a".repeat(40), committedAt: "2026-12-20T10:00:00+01:00" };
 const NEWER = { commit: "b".repeat(40), committedAt: "2026-12-20T09:30:00Z" };
@@ -24,6 +24,26 @@ describe("the build's version", () => {
 
   it("is none without either", () => {
     expect(buildVersion("/", {})).toBeNull();
+  });
+});
+
+describe("the build's plugin", () => {
+  /** What the plugin gives the pages and writes beside them. */
+  function built(version: typeof OWN | null) {
+    const plugin = webVersion(version);
+    const emitFile = vi.fn();
+    (plugin.generateBundle as (this: { emitFile: typeof emitFile }) => void).call({ emitFile });
+    return { config: (plugin.config as () => unknown)(), emitFile };
+  }
+
+  it("writes version.json and gives the pages the same", () => {
+    const { config, emitFile } = built(OWN);
+    expect(config).toEqual({ define: { SPANWIRE_BUILD_VERSION: JSON.stringify(OWN) } });
+    expect(emitFile).toHaveBeenCalledWith({ type: "asset", fileName: "version.json", source: `${JSON.stringify(OWN)}\n` });
+  });
+
+  it("writes none without a version", () => {
+    expect(built(null).emitFile).not.toHaveBeenCalled();
   });
 });
 

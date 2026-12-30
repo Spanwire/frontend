@@ -43,11 +43,11 @@ export function watchVersion(own: Version | null, tell: (found: Mismatch | null)
   };
   const shown = () => {
     if (document.visibilityState === "visible") {
-      void ask();
+      ask();
     }
   };
-  void ask();
-  const timer = setInterval(() => void ask(), ASK_EVERY);
+  ask();
+  const timer = setInterval(() => ask(), ASK_EVERY);
   document.addEventListener("visibilitychange", shown);
   return () => {
     ended = true;
