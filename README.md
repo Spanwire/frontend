@@ -1,21 +1,18 @@
-# web
+# Spanwire's front end
 
-Spanwire's web UI: a client-side React app that knows the hub only from its API, served by its own Caddy image (`ghcr.io/spanwire/web`) and bundled by Spanwire's apps (`Spanwire/native`). Licensed AGPL-3.0-only; contributions need the [CLA](CLA.md) ([CONTRIBUTING.md](CONTRIBUTING.md)).
+| Folder                        | What it is                                                                                                                  |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| [`web/`](web/README.md)       | the web UI: a client-side React app that knows the hub only from its API, with its own Caddy image (`ghcr.io/spanwire/web`) |
+| [`native/`](native/README.md) | the apps for Mac and iPhone, built on Linux too, which bundle that web UI                                                   |
 
-## Running it
+Licensed AGPL-3.0-only; contributions need the [CLA](CLA.md) ([CONTRIBUTING.md](CONTRIBUTING.md)).
 
-The image serves the built UI on port 3000 and sends the hub's paths (`Caddyfile`, `@hub`) to the hub at `SPANWIRE_HUB_ADDRESS` (default `hub:3001`), so both are one origin:
+## Releasing
 
-```yaml
-web:
-  image: ghcr.io/spanwire/web:main
-  environment:
-    SPANWIRE_HUB_ADDRESS: hub:3001
-  ports: ["3000:3000"]
+One tag releases everything from the same commit (Spanwire ADR 0144): the web image (`X.Y.Z`, `X.Y`, `latest`), the Mac app with its Homebrew cask, and the iPhone app's upload to TestFlight.
+
+```sh
+git tag -a vX.Y.Z -m "<headline>" origin/main && git push origin vX.Y.Z
 ```
 
-## The hub's API
-
-The UI is written against the hub's descriptions, copied unchanged from `Spanwire/spanwire`: `openapi.json` and `openapi.agent.json` (REST), `live.schema.json` and `live.md` (the live streams) and `wire/fixtures/` (the stations' wire, which the e2e tests' fake stations speak). `npm run generate` writes `client/hub-types.ts` from them. Copied from Spanwire/spanwire 33dde49.
-
-The e2e tests run against the hub image (`ghcr.io/spanwire/spanwire:main`, or `SPANWIRE_HUB_IMAGE`) in Docker.
+The Mac app and the upload wait for the owner's approval; [native/README.md](native/README.md#releasing) says what they need once. A release deploys nothing: whoever runs a server updates it. Every build carries its commit in `version.json`, and the apps say when they and the server differ.
