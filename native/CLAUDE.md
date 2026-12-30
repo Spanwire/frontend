@@ -23,7 +23,7 @@ Rust comes from Homebrew's rustup: `export PATH="$(brew --prefix rustup)/bin:$PA
 ## Rules that break things when missed
 
 - The web view shows only the bundled pages (`bundled()` in `main.rs`); never load the hub's pages or any remote URL into it, and grant no capability to a remote origin. That is what keeps local stations' data from the hub's code (ADR 0065, 0069).
-- No token in the page: the token stays in `hub.rs` and the keychain; the page reaches only `/api/v1` through `hub_request` and `/api/live` through `hub_stream_open`, never another path of the hub.
+- No token in the page: the token stays in `hub.rs` and the keychain; the page reaches only `/api/v1` through `hub_request` and `/api/live` through `hub_stream_open`, never another path of the hub; the one exception is `GET /version.json`, the deployed web UI's version (ADR 0144).
 - The app bundles `../web/dist-native`, built from the same commit and never committed (ADR 0144). The release builds it in a job without secrets.
 - The app logs nothing, so no local station's data ends up in a log: no log crate or plugin, no print outside the acceptance build's reports, no `console` in the bridge (`no-logs.test.mjs`).
 - The `acceptance` feature (tokens in memory, no browser, `acceptance/driver.js` injected into every page, the `acceptance_report` command) is for `npm run acceptance` only, never a release build.
