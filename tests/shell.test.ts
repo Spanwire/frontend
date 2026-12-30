@@ -110,6 +110,8 @@ function leavesOutWorkers() {
   );
   expect(lists.groups.working.map(x => x.name)).toEqual(["coordinator"]);
   expect(lists.groups.idle).toEqual([]);
+  // Kept where only a pin shows them.
+  expect(lists.groups.elsewhere!.map(x => x.name).sort()).toEqual(["by full id", "by short id", "worker's worker"]);
 }
 
 /** Keeps a worker that waits on the person under Needs you, so it is never out of reach. */

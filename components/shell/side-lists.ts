@@ -51,16 +51,16 @@ function groupOf(x: SessionView): Exclude<keyof SideGroups, "chats" | "elsewhere
 /** Whether an agent is in a workspace (#122): one of the workspaces it is in is that one. */
 const inWorkspace = (places: { id: string }[] | null | undefined, workspace: string): boolean => !!places?.some(w => w.id === workspace);
 
-/** Whether a session has a row: not archived (#337), and the person's own, not a worker another session started (#151); a worker that
- * waits on the person keeps its row under Needs you, so it is never out of reach. */
-const listed = (x: SessionView, all: SessionView[]) => !x.archived && (waitsOnPerson(x) || !isWorker(x, all));
+/** Whether a session's row is left to Pinned: a worker another session started (#151), except while it waits on the person, when it keeps
+ * its row under Needs you, so it is never out of reach. */
+const heldBack = (x: SessionView, all: SessionView[]) => !waitsOnPerson(x) && isWorker(x, all);
 
-/** The sessions to their groups, newest move first; an archived session (#337) and a worker (#151) are out of every group, and with a
- * workspace chosen only the sessions whose agent is in it, Needs you staying whole (#122). */
+/** The sessions to their groups, newest move first; an archived session (#337) is out of every group. A worker (#151), and with a
+ * workspace chosen a session whose agent is not in it, shows only when pinned, Needs you staying whole (#122). */
 function addSessions(groups: SideGroups, sessions: SessionView[], t: Copy, chosen: string | null): void {
-  for (const x of sessions.filter(s => listed(s, sessions)).sort((a, b) => movedAt(b) - movedAt(a))) {
+  for (const x of sessions.filter(s => !s.archived).sort((a, b) => movedAt(b) - movedAt(a))) {
     const group = groupOf(x);
-    const outside = !!chosen && group !== "needsYou" && !inWorkspace(x.agentWorkspaces, chosen);
+    const outside = heldBack(x, sessions) || (!!chosen && group !== "needsYou" && !inWorkspace(x.agentWorkspaces, chosen));
     (outside ? groups.elsewhere! : groups[group]).push({
       href: sessionHref(x),
       name: x.label,
