@@ -60,28 +60,34 @@ export async function readTask(id: string): Promise<TaskWhole | null> {
 /** How many pages of listTasks siblingsOfTask reads at most, so the task page never waits through a whole workspace's history. */
 export const SIBLING_PAGES = 5;
 
-/** The other tasks of this task's issue in its workspace, via listTasks (the hub has no operation by issue), paging at most SIBLING_PAGES pages of 200, stopping at a short page. */
-export async function siblingsOfTask(task: TaskWhole): Promise<Task[]> {
+/** How many tasks siblingsOfTask searches at most: SIBLING_PAGES pages of 200. */
+export const SIBLING_SEARCHED = SIBLING_PAGES * 200;
+
+/**
+ * The other tasks of this task's issue in its workspace, via listTasks (the hub has no operation by issue), paging at most SIBLING_PAGES
+ * pages of 200, stopping at a short page. `more` says whether it stopped at SIBLING_PAGES full pages: older tasks then went unsearched.
+ */
+export async function siblingsOfTask(task: TaskWhole): Promise<{ tasks: Task[]; more: boolean }> {
   if (!task.issue) {
-    return [];
+    return { tasks: [], more: false };
   }
   const found: Task[] = [];
   let before: string | undefined;
   for (let page = 0; page < SIBLING_PAGES; page++) {
     const r = await call("listTasks", { query: { workspace: task.workspace.id, limit: 200, ...(before ? { before } : {}) } });
     if (!r.ok) {
-      return found;
+      return { tasks: found, more: false };
     }
     found.push(...siblingsOf(task, r.value.tasks));
     if (r.value.tasks.length < 200) {
-      return found;
+      return { tasks: found, more: false };
     }
     before = r.value.tasks.at(-1)?.id;
     if (!before) {
-      return found;
+      return { tasks: found, more: false };
     }
   }
-  return found;
+  return { tasks: found, more: true };
 }
 
 /** What happened to a task: its workspace's task activity, the newest 200 entries, this task's oldest first. */

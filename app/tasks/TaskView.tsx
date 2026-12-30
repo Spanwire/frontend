@@ -232,7 +232,7 @@ function TaskBody({ id, t }: { id: string; t: TasksCopy }) {
       <Main task={task} session={session} cancel={cancel} handBack={handBack} runAgent={runAgent} finish={finish} t={t} />
       <div className="grid min-w-0 gap-4">
         <Facts task={task} session={session} t={t} when={when} />
-        <Related siblings={siblings} t={t} />
+        <Related siblings={siblings.tasks} more={siblings.more} t={t} />
         <History events={history} t={t} when={when} />
       </div>
     </div>
