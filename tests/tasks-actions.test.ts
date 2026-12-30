@@ -106,6 +106,8 @@ describe("siblings of a task's issue (#95)", () => {
     title: "One issue, two tasks",
     labelled_by: null,
   };
+  /** A task of another issue, for the pages that hold no sibling of `mine`. */
+  const other = { ...issue, key: "acme/app#8" };
   /** A full page of 200 tasks, the first one a sibling of `mine`, the last one named by its id for the next page's cursor. */
   const fullPage = (siblingId: string, lastId: string) => ({
     tasks: Array.from({ length: 200 }, (_, i) => {
@@ -115,10 +117,16 @@ describe("siblings of a task's issue (#95)", () => {
       } else if (i === 199) {
         id = lastId;
       }
-      return { id, issue: i === 0 ? issue : { ...issue, key: "acme/app#8" }, created_at: EIGHT };
+      return { id, issue: i === 0 ? issue : other, created_at: EIGHT };
     }),
   });
+  /** A full page of 200 tasks, none of them a sibling of `mine`, the last one named by its id for the next page's cursor. */
+  const otherPage = (lastId: string) => ({
+    tasks: Array.from({ length: 200 }, (_, i) => ({ id: i === 199 ? lastId : `${lastId}-${i}`, issue: other, created_at: EIGHT })),
+  });
   const mine = () => task({ id: "me", issue: issue as never }) as unknown as TaskWhole;
+  /** SIBLING_PAGES full pages of listTasks, each built by `page` from the page's number. */
+  const fullPages = (page: (i: number) => unknown) => hub(...Array.from({ length: SIBLING_PAGES }, (_, i) => [200, page(i)] as [number, unknown]));
 
   it("pages with the last task's id as cursor until a short page, keeping only siblings", async () => {
     const asked = hub(
@@ -128,27 +136,44 @@ describe("siblings of a task's issue (#95)", () => {
         {
           tasks: [
             { id: "sib-2", issue, created_at: EIGHT },
-            { id: "other", issue: { ...issue, key: "acme/app#8" }, created_at: EIGHT },
+            { id: "other", issue: other, created_at: EIGHT },
           ],
         },
       ],
     );
-    expect((await siblingsOfTask(mine())).map(t => t.id)).toEqual(["sib-1", "sib-2"]);
+    const r = await siblingsOfTask(mine());
+    expect(r.tasks.map(t => t.id)).toEqual(["sib-1", "sib-2"]);
+    expect(r.more).toBe(false);
     expect(asked).toEqual([
       ["GET", "/api/v1/tasks?workspace=w1&limit=200", undefined],
       ["GET", "/api/v1/tasks?workspace=w1&limit=200&before=last-1", undefined],
     ]);
   });
 
-  it("stops after SIBLING_PAGES full pages, without asking for another", async () => {
-    const asked = hub(...Array.from({ length: SIBLING_PAGES }, (_, i) => [200, fullPage(`sib-${i}`, `last-${i}`)] as [number, unknown]));
-    expect((await siblingsOfTask(mine())).map(t => t.id)).toEqual(Array.from({ length: SIBLING_PAGES }, (_, i) => `sib-${i}`));
+  it("stops after SIBLING_PAGES full pages, without asking for another, and says older tasks went unsearched (#170)", async () => {
+    const asked = fullPages(i => fullPage(`sib-${i}`, `last-${i}`));
+    const r = await siblingsOfTask(mine());
+    expect(r.tasks.map(t => t.id)).toEqual(Array.from({ length: SIBLING_PAGES }, (_, i) => `sib-${i}`));
+    expect(r.more).toBe(true);
     expect(asked).toHaveLength(SIBLING_PAGES);
+  });
+
+  it("says it searched only the newest tasks even when none of them shares the issue (#170)", async () => {
+    const asked = fullPages(i => otherPage(`last-${i}`));
+    expect(await siblingsOfTask(mine())).toEqual({ tasks: [], more: true });
+    expect(asked).toHaveLength(SIBLING_PAGES);
+  });
+
+  it("says the tasks it found are all of them when a page answers in error (#170)", async () => {
+    hub([200, fullPage("sib-1", "last-1")], [500, { error: "the hub stumbled" }]);
+    const r = await siblingsOfTask(mine());
+    expect(r.tasks.map(t => t.id)).toEqual(["sib-1"]);
+    expect(r.more).toBe(false);
   });
 
   it("asks nothing for a task without an issue", async () => {
     const asked = hub();
-    expect(await siblingsOfTask(task() as unknown as TaskWhole)).toEqual([]);
+    expect(await siblingsOfTask(task() as unknown as TaskWhole)).toEqual({ tasks: [], more: false });
     expect(asked).toEqual([]);
   });
 });

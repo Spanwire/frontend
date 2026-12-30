@@ -100,6 +100,7 @@ export const DE_TASKS: typeof EN_TASKS = {
   sameIssueOne: "1 weitere Aufgabe für dieses Issue, auf diesem Board gezeigt",
   sameIssueMany: "{count} weitere Aufgaben für dieses Issue, auf diesem Board gezeigt",
   relatedTasks: "Weitere Aufgaben für dieses Issue",
+  relatedSearched: "Nur die neuesten {count} Aufgaben wurden durchsucht.",
   takenBy: "Übernommen von",
   doneWith: "Erledigt mit",
   agentModel: "{agent} · {model}",

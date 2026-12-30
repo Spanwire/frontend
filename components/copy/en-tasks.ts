@@ -99,6 +99,7 @@ export const EN_TASKS = {
   sameIssueOne: "1 other task for this issue, shown on this board",
   sameIssueMany: "{count} other tasks for this issue, shown on this board",
   relatedTasks: "Other tasks for this issue",
+  relatedSearched: "Only the newest {count} tasks were searched.",
   takenBy: "Taken by",
   doneWith: "Done with",
   agentModel: "{agent} · {model}",
