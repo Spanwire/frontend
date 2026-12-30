@@ -4,6 +4,8 @@ Spanwire's web UI: a client-side React app (Vite, TanStack Router; `app/`, `comp
 
 Before designing anything, read where Spanwire is heading and what it stands for: `docs/vision.md` and `docs/values.md` in `Spanwire/docs` (https://docs.spanwire.app/vision/).
 
+How the system is built and who is responsible for what: the arc42 pages in `Spanwire/architecture` (private). Read them before designing; a change to a building block, an interface, a responsibility or a risk written there links its pull request there.
+
 ## Commands
 
 Clone with `--recurse-submodules` (the brand lives in `brand/`, a submodule).
