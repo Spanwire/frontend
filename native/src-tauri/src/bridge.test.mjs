@@ -4,7 +4,11 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 
-const bridge = readFileSync(new URL("./bridge.js", import.meta.url), "utf8");
+const BRIDGE = new URL("./bridge.js", import.meta.url);
+const bridge = readFileSync(BRIDGE, "utf8");
+
+/** The bridge with one of the app's values in it (lib.rs), at the same length, so that coverage finds the lines of bridge.js. */
+const told = (source, name, value) => source.replaceAll(`"${name}"`, `"${value}"`.padEnd(name.length + 2));
 
 /** The bridge in a window of its own, told its platform as lib.rs tells it, with the commands it invoked and a way to
  * send it the app's events. */
@@ -45,17 +49,34 @@ function app({ refuse = [], platform = "macos", textSize = 1, applePush = "off",
       return cmd === "door_stations" ? {} : cmd === "hub_signed_in" ? true : undefined;
     },
   };
-  vm.runInNewContext(
-    bridge
-      .replaceAll("__SPANWIRE_PLATFORM__", platform)
-      .replaceAll("__SPANWIRE_TEXT_SIZE__", String(textSize))
-      .replaceAll("__SPANWIRE_APPLE_PUSH__", applePush),
-    context,
-  );
+  const names = Object.keys(context);
+  vm.createContext(context);
+  const run = () =>
+    vm.runInContext(
+      told(told(told(bridge, "__SPANWIRE_PLATFORM__", platform), "__SPANWIRE_TEXT_SIZE__", textSize), "__SPANWIRE_APPLE_PUSH__", applePush),
+      context,
+      { filename: BRIDGE.href },
+    );
+  run();
+  const globals = () => Object.keys(context).filter((name) => !names.includes(name));
   const emit = (event, payload) => listeners[event]({ payload });
   const streamsOpened = () => invoked.filter((i) => i.cmd === "hub_stream_open").map((i) => i.args);
   const tick = () => new Promise((r) => setImmediate(r));
-  return { native: window.spanwireNative, window, visited, invoked, emit, opened: streamsOpened, timers, tick, classes, listeners, style };
+  return {
+    native: window.spanwireNative,
+    window,
+    visited,
+    invoked,
+    emit,
+    opened: streamsOpened,
+    timers,
+    tick,
+    classes,
+    listeners,
+    style,
+    runAgain: run,
+    globals,
+  };
 }
 
 /** Follows a stream as client/hub.ts does, with what it got and the states it went through. */
@@ -328,4 +349,14 @@ test("without notifications through Apple nothing asks for a tapped path", async
     false,
   );
   assert.equal(listeners["push:opened"], undefined);
+});
+
+test("a second bridge changes nothing, and none of its names reach the page", async () => {
+  const { native, window, invoked, tick, runAgain, globals } = app();
+  await tick();
+  const before = invoked.length;
+  runAgain();
+  assert.equal(window.spanwireNative, native);
+  assert.equal(invoked.length, before);
+  assert.deepEqual(globals(), []);
 });

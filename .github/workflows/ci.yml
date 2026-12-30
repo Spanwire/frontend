@@ -56,6 +56,13 @@ jobs:
       - run: npm ci
       # With coverage (vitest.config.ts: coverage/unit/lcov.info) for Teamscale's Test Gap analysis.
       - run: npx vitest run --coverage
+      # The bridge the apps give the UI (native/), in the same report: it runs in Node alone, where the apps' own jobs run on macOS.
+      - name: The bridge's tests
+        working-directory: .
+        run: >-
+          node --test --experimental-test-coverage --test-coverage-include=native/src-tauri/src/bridge.js
+          --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination="$RUNNER_TEMP/bridge.info"
+          native/src-tauri/src/bridge.test.mjs && cat "$RUNNER_TEMP/bridge.info" >> web/coverage/unit/lcov.info
       # For Coverage Upload, through the Actions cache: no artifact (Spanwire #352, #416). Failed tests leave nothing, so they upload nothing.
       - uses: actions/cache/save@v4
         with:

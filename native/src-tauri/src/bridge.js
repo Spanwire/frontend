@@ -30,8 +30,9 @@
 //   the window is in full screen (macOS hides its window buttons there).
 // - On the iPhone, --spanwire-text-size on <html>: the text size the person chose in Settings as a share of the default
 //   ("135%"), kept current; it styles nothing itself, the web UI's CSS applies it.
-(() => {
-  if (window.spanwireNative) return;
+//
+// A block, not a function, keeps its names from the page; so no function declaration here, which would leave the block.
+{
   const { invoke } = window.__TAURI_INTERNALS__;
   const listen = (event, handler) =>
     invoke("plugin:event|listen", { event, target: { kind: "Any" }, handler: window.__TAURI_INTERNALS__.transformCallback(handler) });
@@ -42,9 +43,9 @@
   // Only a computer has stations of its own; on a phone the page sees the hub alone, as in a browser.
   const computer = platform !== "ios" && platform !== "android";
 
-  function setTextSize(share) {
+  const setTextSize = (share) => {
     document.documentElement.style.setProperty("--spanwire-text-size", `${Math.round(share * 100)}%`);
-  }
+  };
 
   let stations = {};
   let signedIn = false;
@@ -132,7 +133,7 @@
   }
   // The path of a tapped notification, from the app, which keeps it until the page is there: at start (the tap that
   // started the app) and when the app says there is one. Only the page's own paths, as the app checked.
-  function openPath(path) {
+  const openPath = (path) => {
     if (typeof path !== "string" || !path.startsWith("/") || path.startsWith("//")) {
       return;
     }
@@ -141,7 +142,7 @@
       window.history.pushState(null, "", path);
       window.dispatchEvent(new PopStateEvent("popstate", { state: null }));
     }
-  }
+  };
   const openTapped = () => invoke("push_opened").then(openPath, () => {});
   // The hub's sockets by their id, each with the page's `on`; a closed one is gone, so a late message finds nothing.
   const sockets = new Map();
@@ -211,25 +212,36 @@
     stations = next;
     window.dispatchEvent(new CustomEvent("spanwire:local", { detail: stations }));
   };
-  window.spanwireNative = Object.freeze(native);
-
-  document.documentElement.classList.add("spanwire-native", platform);
-  listen("hub:signed-in", (e) => setSignedIn(e.payload));
-  listen("hub:stream", (e) => streams.get(e.payload.id)?.got(e.payload));
-  listen("hub:socket", socketEvent);
-  if (computer) {
+  const listenToTheHub = () => {
+    listen("hub:signed-in", (e) => setSignedIn(e.payload));
+    listen("hub:stream", (e) => streams.get(e.payload.id)?.got(e.payload));
+    listen("hub:socket", socketEvent);
+  };
+  const listenToTheComputer = () => {
     listen("door:stations", (e) => setStations(e.payload));
     listen("door:acp", (e) => window.dispatchEvent(new CustomEvent("spanwire:acp", { detail: e.payload })));
     listen("window:fullscreen", (e) => document.documentElement.classList.toggle("fullscreen", e.payload === true));
     invoke("door_stations").then(setStations, () => {});
+  };
+  const listenToThePhone = () => {
+    if (push) {
+      listen("push:opened", openTapped);
+      openTapped();
+    }
+    if (platform === "ios") {
+      setTextSize(textSize);
+      listen("phone:text-size", ({ payload }) => setTextSize(payload));
+    }
+  };
+
+  if (!window.spanwireNative) {
+    window.spanwireNative = Object.freeze(native);
+    document.documentElement.classList.add("spanwire-native", platform);
+    listenToTheHub();
+    if (computer) {
+      listenToTheComputer();
+    }
+    listenToThePhone();
+    invoke("hub_signed_in").then(setSignedIn, () => {});
   }
-  if (push) {
-    listen("push:opened", openTapped);
-    openTapped();
-  }
-  if (platform === "ios") {
-    setTextSize(textSize);
-    listen("phone:text-size", ({ payload }) => setTextSize(payload));
-  }
-  invoke("hub_signed_in").then(setSignedIn, () => {});
-})();
+}
