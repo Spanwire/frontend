@@ -2,18 +2,22 @@
 // or the person cancelled, handed back or finished it here (#466); its holder's session live from /api/live/sessions.
 import { useCallback, useEffect, useState } from "react";
 import { follow } from "@/client/hub";
-import type { Event, SessionsList, SessionView, TaskWhole } from "@/client/types";
-import { cancelTask, finishTask, handBack, historyOf, readTask, runWithAgent, type Outcome } from "./actions";
+import type { Event, SessionsList, SessionView, Task, TaskWhole } from "@/client/types";
+import { cancelTask, finishTask, handBack, historyOf, readTask, runWithAgent, siblingsOfTask, type Outcome } from "./actions";
 import type { TasksCopy } from "./board";
 import { mayFinish, useWho } from "./who";
 
 /** A task's page as read: the task (null when there is none the person may see) and what happened to it. */
-type Read = { id: string; task: TaskWhole | null; history: Event[] };
+type Read = { id: string; task: TaskWhole | null; history: Event[]; siblings: Task[] };
 
-/** Reads a task and what happened to it. */
+/** Reads a task, what happened to it, and the other tasks of its issue. */
 async function load(id: string): Promise<Read> {
   const task = await readTask(id);
-  return { id, task, history: task ? await historyOf(task.workspace.id, task.id) : [] };
+  if (!task) {
+    return { id, task: null, history: [], siblings: [] };
+  }
+  const [history, siblings] = await Promise.all([historyOf(task.workspace.id, task.id), siblingsOfTask(task)]);
+  return { id, task, history, siblings };
 }
 
 /** The person's sessions, live. */
@@ -69,5 +73,14 @@ export function useTask(id: string, t: TasksCopy) {
   // Finished or refused, the page reads the task again: a 409 shows it as it is now.
   const finish = useCallback((outcome: Outcome, result: string) => finishTask({ id, claim, outcome, result }, t).finally(again), [id, claim, t, again]);
   const finishes = !!task && mayFinish(task, who);
-  return { task, history: task ? (read?.history ?? []) : [], sessions, cancel, handBack: back, runAgent, finish: finishes ? finish : undefined };
+  return {
+    task,
+    history: task ? (read?.history ?? []) : [],
+    siblings: task ? (read?.siblings ?? []) : [],
+    sessions,
+    cancel,
+    handBack: back,
+    runAgent,
+    finish: finishes ? finish : undefined,
+  };
 }

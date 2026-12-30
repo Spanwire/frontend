@@ -18,11 +18,11 @@ import type { Done } from "../sessions/run-as";
 import { eventText } from "./actions";
 import { holderLook, holderSession, issueName, posterName, ranText, type HolderSession, type TasksCopy } from "./board";
 import { HolderState, Waiting } from "./TaskCard";
+import { Related } from "./RelatedTasks";
 import { FinishButtons, type Finish } from "./FinishTask";
 import { useTask } from "./task";
 
-const CARD = "grid gap-2 rounded-2xl border border-border bg-card p-4";
-const H2 = "text-[0.9375rem] font-semibold";
+const { CARD, H2 } = { CARD: "grid gap-2 rounded-2xl border border-border bg-card p-4", H2: "text-[0.9375rem] font-semibold" };
 const STATE_LOOK = { open: "neutral", claimed: "success", done: "success", failed: "destructive", cancelled: "neutral" } as const;
 
 /** One fact about the task: its name and its value. */
@@ -303,7 +303,7 @@ function Main({ task, session, cancel, handBack, runAgent, finish, t }: MainProp
 
 /** The task's page under the shell, where the toasts are. */
 function TaskBody({ id, t }: { id: string; t: TasksCopy }) {
-  const { task, history, sessions, cancel, handBack, runAgent, finish } = useTask(id, t);
+  const { task, history, siblings, sessions, cancel, handBack, runAgent, finish } = useTask(id, t);
   const when = useDates("short");
   const session = task ? holderSession(task, sessions) : null;
   if (task === undefined) {
@@ -317,6 +317,7 @@ function TaskBody({ id, t }: { id: string; t: TasksCopy }) {
       <Main task={task} session={session} cancel={cancel} handBack={handBack} runAgent={runAgent} finish={finish} t={t} />
       <div className="grid min-w-0 gap-4">
         <Facts task={task} session={session} t={t} when={when} />
+        <Related siblings={siblings} t={t} />
         <History events={history} t={t} when={when} />
       </div>
     </div>

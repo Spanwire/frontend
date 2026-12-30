@@ -7,7 +7,7 @@ import { AddFromGithub } from "@/components/github/AddFromGithub";
 import { NAV_ICONS } from "@/components/icons";
 import { Page } from "@/components/shell/AppShell";
 import { AppShell } from "@/components/shell/Shell";
-import { GROUPS, grouped, type Group, type TasksCopy } from "./board";
+import { GROUPS, grouped, siblingsOf, type Group, type TasksCopy } from "./board";
 import { SendBox } from "./SendBox";
 import { finishFor } from "./actions";
 import { mayFinish, useWho, type Who } from "./who";
@@ -17,6 +17,7 @@ import { useTasks, type WorkspaceTasks } from "./tasks";
 type ColumnProps = {
   group: Group;
   tasks: Task[];
+  allTasks: Task[];
   sessions: SessionView[];
   who: Who | null;
   t: TasksCopy;
@@ -25,7 +26,7 @@ type ColumnProps = {
 };
 
 /** One group of the board as a list; empty, it says so. */
-function Column({ group, tasks, sessions, who, t, when, nameWorkspace }: ColumnProps) {
+function Column({ group, tasks, allTasks, sessions, who, t, when, nameWorkspace }: ColumnProps) {
   const h = `tasks-${group}`;
   return (
     <section aria-labelledby={h} className="grid content-start gap-2" data-testid={`group-${group}`}>
@@ -44,6 +45,7 @@ function Column({ group, tasks, sessions, who, t, when, nameWorkspace }: ColumnP
               t={t}
               when={when}
               nameWorkspace={nameWorkspace}
+              siblings={siblingsOf(x, allTasks).length}
             />
           ))}
         </ul>
@@ -66,7 +68,7 @@ function Board({ tasks, more, sessions, t, nameWorkspace }: { tasks: Task[]; mor
     <div className="grid gap-3">
       <section aria-label={t.board} className="grid items-start gap-5 md:grid-cols-3">
         {GROUPS.map(group => (
-          <Column key={group} group={group} tasks={g[group]} sessions={sessions} who={who} t={t} when={when} nameWorkspace={nameWorkspace} />
+          <Column key={group} group={group} tasks={g[group]} allTasks={tasks} sessions={sessions} who={who} t={t} when={when} nameWorkspace={nameWorkspace} />
         ))}
       </section>
       {more && <p className="text-xs text-muted-foreground">{t.more}</p>}

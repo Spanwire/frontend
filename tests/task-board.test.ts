@@ -13,6 +13,7 @@ import {
   ranText,
   roomLine,
   sessionHref,
+  siblingsOf,
   sinceOf,
   waitingLinks,
   waitingText,
@@ -268,5 +269,44 @@ describe("an agent's room for another task (#490)", () => {
   it("lists nothing for an agent without a room, or one that is busy without words", () => {
     expect(roomLine(agent("Mac", null), EN.setting)).toBeNull();
     expect(roomLine(agent("Mac", room({ free: false })), EN.setting)).toBeNull();
+  });
+});
+
+describe("tasks of the same issue (#95)", () => {
+  const issue = (more: Record<string, unknown> = {}) =>
+    ({
+      plugin: "github",
+      key: "acme/app#7",
+      place: "acme/app",
+      url: "https://github.com/acme/app/issues/7",
+      repository: null,
+      number: null,
+      title: "One issue, two tasks",
+      labelled_by: null,
+      ...more,
+    }) as never;
+
+  it("groups by plugin and key, oldest first, leaving itself and other issues out", () => {
+    const mine = task({ id: "me", created_at: NINE, issue: issue() });
+    const sibs = siblingsOf(mine, [
+      mine,
+      task({ id: "later", created_at: TEN, issue: issue() }),
+      task({ id: "earlier", created_at: SEVEN, issue: issue() }),
+      task({ id: "other-plugin", issue: issue({ plugin: "gitlab" }) }),
+      task({ id: "other-key", issue: issue({ key: "acme/app#8" }) }),
+      task({ id: "no-issue" }),
+    ]);
+    expect(sibs.map(t => t.id)).toEqual(["earlier", "later"]);
+  });
+
+  it("falls back to repository and number for a hub from before plugins, and finds none without an issue", () => {
+    const legacy = { repository: "acme/app", number: 7 } as never;
+    expect(
+      siblingsOf(task({ id: "me", issue: legacy }), [
+        task({ id: "sib", issue: legacy }),
+        task({ id: "other", issue: { repository: "acme/app", number: 8 } as never }),
+      ]).map(t => t.id),
+    ).toEqual(["sib"]);
+    expect(siblingsOf(task(), [task({ id: "x" })])).toEqual([]);
   });
 });

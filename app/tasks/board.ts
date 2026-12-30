@@ -157,3 +157,21 @@ export function roomLine(agent: CodingAgent, w: TasksCopy["setting"]): string | 
 export function issueName(issue: NonNullable<Task["issue"]>): string {
   return issue.repository && issue.number ? `${issue.repository}#${issue.number}` : issue.key;
 }
+
+/** What tells tasks apart as one issue's: the plugin and key the hub names (for GitHub, owner/repository#number), else repository and number. */
+export function issueIdentity(issue: NonNullable<Task["issue"]>): string {
+  return issue.key ? `${issue.plugin ?? ""}\0${issue.key}` : `${issue.repository ?? ""}#${issue.number ?? ""}`;
+}
+
+/** Whether two tasks belong to the same issue. */
+export function sameIssue(a: Pick<Task, "issue">, b: Pick<Task, "issue">): boolean {
+  return !!a.issue && !!b.issue && issueIdentity(a.issue) === issueIdentity(b.issue);
+}
+
+/** The other tasks of this task's issue, oldest first; none for a task without an issue. */
+export function siblingsOf<T extends { id: string; issue: Task["issue"]; created_at: string }>(task: Pick<T, "id" | "issue">, tasks: T[]): T[] {
+  if (!task.issue) {
+    return [];
+  }
+  return tasks.filter(x => x.id !== task.id && sameIssue(task, x)).sort((a, b) => a.created_at.localeCompare(b.created_at));
+}
