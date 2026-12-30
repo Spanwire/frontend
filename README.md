@@ -16,6 +16,6 @@ web:
 
 ## The hub's API
 
-The UI is written against the hub's descriptions, copied unchanged from `Spanwire/spanwire`: `openapi.json` and `openapi.agent.json` (REST), `live.schema.json` and `live.md` (the live streams) and `wire/fixtures/` (the stations' wire, which the e2e tests' fake stations speak). `npm run generate` writes `client/hub-types.ts` from them. Copied from Spanwire/spanwire 4cbced1 (`openapi.json`, `openapi.agent.json`, `live.schema.json` and `live.md`; `wire/fixtures/` from 477ac43).
+The UI is written against the hub's descriptions, copied unchanged from `Spanwire/spanwire`: `openapi.json` and `openapi.agent.json` (REST), `live.schema.json` and `live.md` (the live streams) and `wire/fixtures/` (the stations' wire, which the e2e tests' fake stations speak). `npm run generate` writes `client/hub-types.ts` from them. Copied from Spanwire/spanwire 439ed1c (`openapi.json` and `live.schema.json`; `openapi.agent.json` and `live.md` from 4cbced1, unchanged since; `wire/fixtures/` from 477ac43).
 
 The e2e tests run against the hub image (`ghcr.io/spanwire/spanwire:main`, or `SPANWIRE_HUB_IMAGE`) in Docker.

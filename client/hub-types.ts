@@ -2699,11 +2699,18 @@ export type ListSessionsOk = {
       } | null;
     } | null;
     /**
-     * The agent that started it for its person by a grant, with that person's handle; null for every other session
+     * The agent that started it for its person, by a grant or by posting its task, with that person's handle; null for a person's own session, and for a task a person posted
      */
     startedBy: {
       name: string;
       person: string;
+      /**
+       * The station and session the starter agent is bound to now, by its full session id when the station lists it; null when it is bound to no session, or to one on a station you don't see
+       */
+      session: {
+        stationId: string;
+        sessionId: string;
+      } | null;
     } | null;
   }[];
 };
@@ -6786,11 +6793,18 @@ export type LiveSessionsSessions = {
       } | null;
     } | null;
     /**
-     * The agent that started it for its person by a grant, with that person's handle; null for every other session
+     * The agent that started it for its person, by a grant or by posting its task, with that person's handle; null for a person's own session, and for a task a person posted
      */
     startedBy: {
       name: string;
       person: string;
+      /**
+       * The station and session the starter agent is bound to now, by its full session id when the station lists it; null when it is bound to no session, or to one on a station you don't see
+       */
+      session: {
+        stationId: string;
+        sessionId: string;
+      } | null;
     } | null;
   }[];
 };

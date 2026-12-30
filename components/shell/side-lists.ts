@@ -8,6 +8,7 @@ import { HELD_ID, heldOf } from "@/app/sessions/local-approve";
 import { localHrefOf, needsYou, offHubSessions } from "@/app/sessions/local-take-over";
 import { doorOf } from "@/app/sessions/joined-stations";
 import { sessionHref } from "@/app/sessions/session-text";
+import { isWorker, waitsOnPerson } from "@/app/sessions/started-from";
 import type { Place } from "./nav";
 import type { SideGroups, SideItem } from "./SideLists";
 
@@ -38,7 +39,7 @@ const chatItem = (c: Conversation): SideItem => ({
 
 /** Which of the side bar's groups a session is in, by its state. */
 function groupOf(x: SessionView): Exclude<keyof SideGroups, "chats" | "elsewhere"> {
-  if (x.state === "needs_you" || x.state === "unsaved") {
+  if (waitsOnPerson(x)) {
     return "needsYou";
   }
   if (x.state === "working") {
@@ -50,12 +51,16 @@ function groupOf(x: SessionView): Exclude<keyof SideGroups, "chats" | "elsewhere
 /** Whether an agent is in a workspace (#122): one of the workspaces it is in is that one. */
 const inWorkspace = (places: { id: string }[] | null | undefined, workspace: string): boolean => !!places?.some(w => w.id === workspace);
 
-/** The sessions to their groups, newest move first; an archived session (#337) is out of every group, and with a workspace chosen only
- * the sessions whose agent is in it, Needs you staying whole (#122). */
+/** Whether a session's row is left to Pinned: a worker another session started (#151), except while it waits on the person, when it keeps
+ * its row under Needs you, so it is never out of reach. */
+const heldBack = (x: SessionView, all: SessionView[]) => !waitsOnPerson(x) && isWorker(x, all);
+
+/** The sessions to their groups, newest move first; an archived session (#337) is out of every group. A worker (#151), and with a
+ * workspace chosen a session whose agent is not in it, shows only when pinned, Needs you staying whole (#122). */
 function addSessions(groups: SideGroups, sessions: SessionView[], t: Copy, chosen: string | null): void {
   for (const x of sessions.filter(s => !s.archived).sort((a, b) => movedAt(b) - movedAt(a))) {
     const group = groupOf(x);
-    const outside = !!chosen && group !== "needsYou" && !inWorkspace(x.agentWorkspaces, chosen);
+    const outside = heldBack(x, sessions) || (!!chosen && group !== "needsYou" && !inWorkspace(x.agentWorkspaces, chosen));
     (outside ? groups.elsewhere! : groups[group]).push({
       href: sessionHref(x),
       name: x.label,

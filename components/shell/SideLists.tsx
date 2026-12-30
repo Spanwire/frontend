@@ -23,7 +23,7 @@ export type SideItem = {
   local?: boolean;
 };
 
-/** The side bar's groups: sessions by state, then the chats; `elsewhere` holds what is outside the chosen workspace (#122). It is no
+/** The side bar's groups: sessions by state, then the chats; `elsewhere` holds what is outside the chosen workspace (#122) and the workers (#151). It is no
  * group of its own: only a pinned row is shown from it. */
 export type SideGroups = { needsYou: SideItem[]; working: SideItem[]; idle: SideItem[]; stopped: SideItem[]; chats: SideItem[]; elsewhere?: SideItem[] };
 
