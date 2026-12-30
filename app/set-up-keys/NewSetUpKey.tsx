@@ -1,9 +1,8 @@
 // The Set-up keys page's dialog that makes a key (#77): its name, owner, days until it ends and how many stations it may add; then the key,
 // shown this once with a copy button, and the command each machine runs with it.
 import { useState, type FormEvent } from "react";
-import { copyText } from "@/components/copy-text";
+import { Copyable } from "@/components/Copyable";
 import { fill } from "@/components/fill";
-import { ACTION_ICONS, Icon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -11,25 +10,6 @@ import { OwnerField } from "../sessions/AddStation";
 import { Dialog, FormButtons } from "../sessions/SessionDialogs";
 import { makeKeyOf, setUpCommand, type MadeKey, type Org } from "./set-up-keys";
 import type { SetUpKeysCopy } from "./SetUpKeysView";
-
-/** A text in monospace with a button that copies it. */
-function Copyable({ text, label, testId, t }: { text: string; label: string; testId: string; t: SetUpKeysCopy }) {
-  const [copied, setCopied] = useState(false);
-  async function copy() {
-    setCopied(await copyText(text));
-  }
-  return (
-    <div className="flex items-start gap-2">
-      <code data-testid={testId} className="block flex-1 rounded-2xl border border-border bg-card px-3 py-2 font-mono text-data break-all">
-        {text}
-      </code>
-      <Button type="button" variant="secondary" size="sm" aria-label={label} onClick={copy}>
-        <Icon icon={copied ? ACTION_ICONS.copied : ACTION_ICONS.copy} />
-        {copied ? t.copied : t.copy}
-      </Button>
-    </div>
-  );
-}
 
 /** The key just made, shown this once, with the command that uses it and where the key belongs. */
 export function MadeKeyView({ made, origin, close, t }: { made: MadeKey; origin: string; close: () => void; t: SetUpKeysCopy }) {

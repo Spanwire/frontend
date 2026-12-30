@@ -1,5 +1,6 @@
 /** The English copy of the workspace view (the wire graph, the log, the inspector). */
 export const EN_GRID = {
+  mcpInstall: { title: "Add it to Claude Code, for every project on this machine:", label: "Copy command", copy: "Copy", copied: "Copied" },
   figures: "Key figures",
   figLive: "agents live",
   figRate: "msgs / min",

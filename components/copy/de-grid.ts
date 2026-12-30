@@ -2,6 +2,7 @@ import type { Copy } from "./en";
 
 /** The German copy of the workspace view (the wire graph, the log, the inspector). */
 export const DE_GRID: Copy["grid"] = {
+  mcpInstall: { title: "In Claude Code einrichten, für alle Projekte auf diesem Rechner:", label: "Befehl kopieren", copy: "Kopieren", copied: "Kopiert" },
   figures: "Kennzahlen",
   figLive: "Agenten live",
   figRate: "Nachr. / Min.",

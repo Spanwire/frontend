@@ -51,6 +51,7 @@ const newAgentCopy = (t: Copy) => ({
   newAgent: t.newAgent,
   failed: t.failed,
   tokenOnce: t.tokenOnce,
+  mcpInstall: t.grid.mcpInstall,
 });
 
 type TableProps = { agents: MyAgent[]; shown: MyAgent[]; id?: string; href: (agentId?: string) => string; brief: Stamp; t: Copy };

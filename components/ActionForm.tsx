@@ -21,6 +21,8 @@ export type ActionFormProps = {
   confirm?: string;
   cancel?: string;
   secretNote?: string;
+  /** What else to show under a secret, given the secret: how to use it. */
+  secretUse?: (secret: string) => ReactNode;
   danger?: boolean;
   className?: string;
 };
@@ -60,7 +62,7 @@ function Buttons({ label, confirm, cancel, danger, asking, setAsking, pending }:
 }
 
 /** The action's answer under the form: the refusal as an alert, a note, or a secret with what to do with it, announced as they come. */
-function Answer({ result, failed, secretNote }: { result: ActionResult; failed: string; secretNote?: string }) {
+function Answer({ result, failed, secretNote, secretUse }: { result: ActionResult } & Pick<ActionFormProps, "failed" | "secretNote" | "secretUse">) {
   if (!result) {
     return null;
   }
@@ -80,6 +82,7 @@ function Answer({ result, failed, secretNote }: { result: ActionResult; failed: 
           <code className="block rounded-sm bg-card p-2 font-mono text-data break-all" data-testid="secret">
             {result.secret}
           </code>
+          {secretUse?.(result.secret)}
         </output>
       )}
     </>
@@ -96,6 +99,7 @@ export function ActionForm({
   confirm,
   cancel,
   secretNote,
+  secretUse,
   danger,
   className = "flex flex-wrap items-end gap-3",
 }: ActionFormProps) {
@@ -113,7 +117,7 @@ export function ActionForm({
         {children}
         <Buttons label={label} confirm={confirm} cancel={cancel} danger={danger} asking={asking} setAsking={setAsking} pending={pending} />
       </form>
-      <Answer result={result} failed={failed} secretNote={secretNote} />
+      <Answer result={result} failed={failed} secretNote={secretNote} secretUse={secretUse} />
     </div>
   );
 }

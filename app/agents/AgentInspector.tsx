@@ -1,6 +1,7 @@
 // The Agents page's inspector (AgentsView.tsx): the selected agent's facts, the session it is bound to, its workspaces, and its token and deletion.
 import type { Stamp } from "next-app-kit/display";
 import { useState, type ReactNode } from "react";
+import { McpInstall } from "@/components/McpInstall";
 import type { MyAgent } from "@/client/types";
 import { ActionForm, type FormAction } from "@/components/ActionForm";
 import { useToasted } from "@/components/toasted";
@@ -169,7 +170,15 @@ function TokenAndDelete({ a, t, f }: { a: MyAgent; t: Copy; f: Fields }) {
   const ask = { failed: t.failed, cancel: p.cancel };
   return (
     <div className="grid gap-2 border-t border-border pt-3">
-      <ActionForm action={f.forms.newToken} submit={p.newToken} icon="rotate" confirm={p.newTokenConfirm} secretNote={t.tokenOnce} {...ask}>
+      <ActionForm
+        action={f.forms.newToken}
+        submit={p.newToken}
+        icon="rotate"
+        confirm={p.newTokenConfirm}
+        secretNote={t.tokenOnce}
+        secretUse={token => <McpInstall token={token} t={t.grid.mcpInstall} />}
+        {...ask}
+      >
         {f.id}
       </ActionForm>
       {a.token && (
