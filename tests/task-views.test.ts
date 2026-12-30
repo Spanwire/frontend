@@ -25,7 +25,8 @@ vi.mock("@/client/navigation", () => {
 const { TaskCard } = await import("@/app/tasks/TaskCard");
 const { TasksPart } = await import("@/app/sessions/TasksPart");
 const { Sidebar } = await import("@/components/shell/Sidebar");
-const { Stalled, cancelAsk, handBackAsk, Facts } = await import("@/app/tasks/TaskView");
+const { Stalled, cancelAsk, handBackAsk } = await import("@/app/tasks/TaskView");
+const { Facts } = await import("@/app/tasks/TaskFacts");
 const { NoBoard } = await import("@/app/tasks/TasksView");
 
 const EN = copyFor("en");
