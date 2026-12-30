@@ -13,6 +13,7 @@ import {
   ranText,
   roomLine,
   sessionHref,
+  siblingCount,
   siblingsOf,
   sinceOf,
   waitingLinks,
@@ -308,5 +309,18 @@ describe("tasks of the same issue (#95)", () => {
       ]).map(t => t.id),
     ).toEqual(["sib"]);
     expect(siblingsOf(task(), [task({ id: "x" })])).toEqual([]);
+  });
+
+  it("counts for a board card only siblings in the task's own workspace, as the task page's list is", () => {
+    const mine = task({ id: "me", issue: issue() });
+    expect(
+      siblingCount(mine, [
+        mine,
+        task({ id: "same-workspace", issue: issue() }),
+        task({ id: "other-workspace", issue: issue(), workspace: { id: "w2", name: "Elsewhere" } }),
+        task({ id: "other-issue", issue: issue({ key: "acme/app#8" }) }),
+      ]),
+    ).toBe(1);
+    expect(siblingCount(task(), [task({ id: "x" })])).toBe(0);
   });
 });

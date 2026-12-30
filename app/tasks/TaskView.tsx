@@ -21,7 +21,8 @@ import { Waiting } from "./TaskCard";
 import { Related } from "./RelatedTasks";
 import { FinishButtons, type Finish } from "./FinishTask";
 import { useTask } from "./task";
-import { CARD, H2, Facts } from "./TaskFacts";
+import { Facts } from "./TaskFacts";
+import { CARD, H2 } from "./task-styles";
 
 const STATE_LOOK = { open: "neutral", claimed: "success", done: "success", failed: "destructive", cancelled: "neutral" } as const;
 

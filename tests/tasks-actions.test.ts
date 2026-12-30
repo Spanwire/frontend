@@ -5,12 +5,23 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { TaskWhole } from "@/client/types";
 import { Actions, runAgentAsk } from "@/app/tasks/TaskView";
-import { cancelTask, eventText, handBack, historyOf, postTask, readTask, runWithAgent, saveTaskSetting } from "@/app/tasks/actions";
+import {
+  cancelTask,
+  eventText,
+  handBack,
+  historyOf,
+  postTask,
+  readTask,
+  runWithAgent,
+  saveTaskSetting,
+  siblingsOfTask,
+  SIBLING_PAGES,
+} from "@/app/tasks/actions";
 import { ASK_AGAIN_MS, askUntilKnown, forgetTasks, hasTasks } from "@/components/shell/has-tasks";
 import { readWorkspaces } from "@/components/shell/person-workspaces";
 import { copyFor } from "@/components/copy";
 import { hub } from "./fake-hub";
-import { task } from "./task-fixture";
+import { EIGHT, task } from "./task-fixture";
 
 const EN = copyFor("en").tasks;
 const DE = copyFor("de").tasks;
@@ -81,6 +92,64 @@ describe("reading a task", () => {
     ]);
     expect((await historyOf("w 1", "t657")).map(e => e.id)).toEqual([1, 3]);
     expect(asked[0]![1]).toBe("/api/v1/workspaces/w%201/events?category=tasks&limit=200");
+  });
+});
+
+describe("siblings of a task's issue (#95)", () => {
+  const issue = {
+    plugin: "github",
+    key: "acme/app#7",
+    place: "acme/app",
+    url: "https://github.com/acme/app/issues/7",
+    repository: null,
+    number: null,
+    title: "One issue, two tasks",
+    labelled_by: null,
+  };
+  /** A full page of 200 tasks, the first one a sibling of `mine`, the last one named by its id for the next page's cursor. */
+  const fullPage = (siblingId: string, lastId: string) => ({
+    tasks: Array.from({ length: 200 }, (_, i) => {
+      let id = `${lastId}-${i}`;
+      if (i === 0) {
+        id = siblingId;
+      } else if (i === 199) {
+        id = lastId;
+      }
+      return { id, issue: i === 0 ? issue : { ...issue, key: "acme/app#8" }, created_at: EIGHT };
+    }),
+  });
+  const mine = () => task({ id: "me", issue: issue as never }) as unknown as TaskWhole;
+
+  it("pages with the last task's id as cursor until a short page, keeping only siblings", async () => {
+    const asked = hub(
+      [200, fullPage("sib-1", "last-1")],
+      [
+        200,
+        {
+          tasks: [
+            { id: "sib-2", issue, created_at: EIGHT },
+            { id: "other", issue: { ...issue, key: "acme/app#8" }, created_at: EIGHT },
+          ],
+        },
+      ],
+    );
+    expect((await siblingsOfTask(mine())).map(t => t.id)).toEqual(["sib-1", "sib-2"]);
+    expect(asked).toEqual([
+      ["GET", "/api/v1/tasks?workspace=w1&limit=200", undefined],
+      ["GET", "/api/v1/tasks?workspace=w1&limit=200&before=last-1", undefined],
+    ]);
+  });
+
+  it("stops after SIBLING_PAGES full pages, without asking for another", async () => {
+    const asked = hub(...Array.from({ length: SIBLING_PAGES }, (_, i) => [200, fullPage(`sib-${i}`, `last-${i}`)] as [number, unknown]));
+    expect((await siblingsOfTask(mine())).map(t => t.id)).toEqual(Array.from({ length: SIBLING_PAGES }, (_, i) => `sib-${i}`));
+    expect(asked).toHaveLength(SIBLING_PAGES);
+  });
+
+  it("asks nothing for a task without an issue", async () => {
+    const asked = hub();
+    expect(await siblingsOfTask(task() as unknown as TaskWhole)).toEqual([]);
+    expect(asked).toEqual([]);
   });
 });
 

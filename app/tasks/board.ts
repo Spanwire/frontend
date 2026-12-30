@@ -175,3 +175,11 @@ export function siblingsOf<T extends { id: string; issue: Task["issue"]; created
   }
   return tasks.filter(x => x.id !== task.id && sameIssue(task, x)).sort((a, b) => a.created_at.localeCompare(b.created_at));
 }
+
+/** How many other tasks of this task's issue the board shows, in the task's own workspace only (as the task page's list is), so the card's count and the page's list mean the same. */
+export function siblingCount(task: Pick<Task, "id" | "issue" | "workspace">, tasks: Pick<Task, "id" | "issue" | "created_at" | "workspace">[]): number {
+  return siblingsOf(
+    task,
+    tasks.filter(x => x.workspace.id === task.workspace.id),
+  ).length;
+}

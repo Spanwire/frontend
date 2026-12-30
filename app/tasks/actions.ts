@@ -57,14 +57,17 @@ export async function readTask(id: string): Promise<TaskWhole | null> {
   return r.ok ? r.value : null;
 }
 
-/** The other tasks of this task's issue in its workspace, via listTasks (the hub has no operation by issue), paging until a short page. */
+/** How many pages of listTasks siblingsOfTask reads at most, so the task page never waits through a whole workspace's history. */
+export const SIBLING_PAGES = 5;
+
+/** The other tasks of this task's issue in its workspace, via listTasks (the hub has no operation by issue), paging at most SIBLING_PAGES pages of 200, stopping at a short page. */
 export async function siblingsOfTask(task: TaskWhole): Promise<Task[]> {
   if (!task.issue) {
     return [];
   }
   const found: Task[] = [];
   let before: string | undefined;
-  for (;;) {
+  for (let page = 0; page < SIBLING_PAGES; page++) {
     const r = await call("listTasks", { query: { workspace: task.workspace.id, limit: 200, ...(before ? { before } : {}) } });
     if (!r.ok) {
       return found;
@@ -78,6 +81,7 @@ export async function siblingsOfTask(task: TaskWhole): Promise<Task[]> {
       return found;
     }
   }
+  return found;
 }
 
 /** What happened to a task: its workspace's task activity, the newest 200 entries, this task's oldest first. */

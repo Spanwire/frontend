@@ -6,11 +6,7 @@ import { fill } from "@/components/fill";
 import { ACTION_ICONS, Icon } from "@/components/icons";
 import { holderLook, issueName, posterName, ranText, type HolderSession, type TasksCopy } from "./board";
 import { HolderState } from "./TaskCard";
-
-/** The card style shared by the task page's sections. */
-export const CARD = "grid gap-2 rounded-2xl border border-border bg-card p-4";
-/** The heading style shared by the task page's sections. */
-export const H2 = "text-[0.9375rem] font-semibold";
+import { CARD, H2 } from "./task-styles";
 
 /** One fact about the task: its name and its value. */
 function Fact({ name, children }: { name: string; children: ReactNode }) {

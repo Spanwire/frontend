@@ -4,20 +4,39 @@ import { useCallback, useEffect, useState } from "react";
 import { follow } from "@/client/hub";
 import type { Event, SessionsList, SessionView, Task, TaskWhole } from "@/client/types";
 import { cancelTask, finishTask, handBack, historyOf, readTask, runWithAgent, siblingsOfTask, type Outcome } from "./actions";
-import type { TasksCopy } from "./board";
+import { issueIdentity, type TasksCopy } from "./board";
 import { mayFinish, useWho } from "./who";
 
 /** A task's page as read: the task (null when there is none the person may see) and what happened to it. */
-type Read = { id: string; task: TaskWhole | null; history: Event[]; siblings: Task[] };
+type Read = { id: string; task: TaskWhole | null; history: Event[] };
 
-/** Reads a task, what happened to it, and the other tasks of its issue. */
+/** Reads a task and what happened to it; the other tasks of its issue are read separately, so the page is not blocked on paging for them. */
 async function load(id: string): Promise<Read> {
   const task = await readTask(id);
-  if (!task) {
-    return { id, task: null, history: [], siblings: [] };
-  }
-  const [history, siblings] = await Promise.all([historyOf(task.workspace.id, task.id), siblingsOfTask(task)]);
-  return { id, task, history, siblings };
+  return { id, task, history: task ? await historyOf(task.workspace.id, task.id) : [] };
+}
+
+/** The other tasks of this task's issue, read once per task once it is known (not on every live change, which `again` drives); empty until read. */
+function useSiblings(task: TaskWhole | undefined | null): Task[] {
+  const [siblings, setSiblings] = useState<{ key: string; tasks: Task[] } | null>(null);
+  const key = task ? `${task.id}:${task.workspace.id}:${task.issue ? issueIdentity(task.issue) : ""}` : null;
+  useEffect(() => {
+    if (!task || !task.issue) {
+      return undefined;
+    }
+    let live = true;
+    siblingsOfTask(task).then(tasks => {
+      if (live) {
+        setSiblings({ key: `${task.id}:${task.workspace.id}:${issueIdentity(task.issue!)}`, tasks });
+      }
+    });
+    return () => {
+      live = false;
+    };
+    // `task` changes identity on every read; only its id, workspace and issue identity may re-read the siblings.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+  return siblings?.key === key ? siblings.tasks : [];
 }
 
 /** The person's sessions, live. */
@@ -57,6 +76,7 @@ export function useTask(id: string, t: TasksCopy) {
   const sessions = useSessions();
   const who = useWho();
   const task = read?.id === id ? read.task : undefined;
+  const siblings = useSiblings(task);
   const workspace = task?.workspace.id;
   useEffect(() => {
     if (!workspace) {
@@ -76,7 +96,7 @@ export function useTask(id: string, t: TasksCopy) {
   return {
     task,
     history: task ? (read?.history ?? []) : [],
-    siblings: task ? (read?.siblings ?? []) : [],
+    siblings,
     sessions,
     cancel,
     handBack: back,

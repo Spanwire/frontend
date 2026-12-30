@@ -7,7 +7,7 @@ import { AddFromGithub } from "@/components/github/AddFromGithub";
 import { NAV_ICONS } from "@/components/icons";
 import { Page } from "@/components/shell/AppShell";
 import { AppShell } from "@/components/shell/Shell";
-import { GROUPS, grouped, siblingsOf, type Group, type TasksCopy } from "./board";
+import { GROUPS, grouped, siblingCount, type Group, type TasksCopy } from "./board";
 import { SendBox } from "./SendBox";
 import { finishFor } from "./actions";
 import { mayFinish, useWho, type Who } from "./who";
@@ -45,7 +45,7 @@ function Column({ group, tasks, allTasks, sessions, who, t, when, nameWorkspace 
               t={t}
               when={when}
               nameWorkspace={nameWorkspace}
-              siblings={siblingsOf(x, allTasks).length}
+              siblings={siblingCount(x, allTasks)}
             />
           ))}
         </ul>
