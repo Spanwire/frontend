@@ -15100,6 +15100,32 @@
                               }
                             ]
                           },
+                          "tokens": {
+                            "type": "object",
+                            "properties": {
+                              "input": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 1000000000000000
+                              },
+                              "output": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 1000000000000000
+                              },
+                              "cached": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 1000000000000000
+                              },
+                              "thought": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 1000000000000000
+                              }
+                            },
+                            "additionalProperties": false
+                          },
                           "subagents": {
                             "default": [],
                             "maxItems": 200,
@@ -16662,6 +16688,32 @@
                             }
                           ]
                         },
+                        "tokens": {
+                          "type": "object",
+                          "properties": {
+                            "input": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 1000000000000000
+                            },
+                            "output": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 1000000000000000
+                            },
+                            "cached": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 1000000000000000
+                            },
+                            "thought": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 1000000000000000
+                            }
+                          },
+                          "additionalProperties": false
+                        },
                         "subagents": {
                           "default": [],
                           "maxItems": 200,
@@ -17514,6 +17566,32 @@
                               "type": "null"
                             }
                           ]
+                        },
+                        "tokens": {
+                          "type": "object",
+                          "properties": {
+                            "input": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 1000000000000000
+                            },
+                            "output": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 1000000000000000
+                            },
+                            "cached": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 1000000000000000
+                            },
+                            "thought": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 1000000000000000
+                            }
+                          },
+                          "additionalProperties": false
                         },
                         "subagents": {
                           "default": [],
@@ -21813,11 +21891,8 @@
                                 "type": "object",
                                 "properties": {
                                   "plugin": {
-                                    "description": "The plugin it came through; null for one of a GitHub repository entry",
-                                    "type": [
-                                      "string",
-                                      "null"
-                                    ]
+                                    "type": "string",
+                                    "description": "The plugin it came through"
                                   },
                                   "url": {
                                     "type": "string"
@@ -21833,31 +21908,6 @@
                                   "title": {
                                     "type": "string",
                                     "description": "Its author's words"
-                                  },
-                                  "repository": {
-                                    "description": "Only for a GitHub repository entry's, as are number and labelled_by; use place and key",
-                                    "type": [
-                                      "string",
-                                      "null"
-                                    ]
-                                  },
-                                  "number": {
-                                    "anyOf": [
-                                      {
-                                        "type": "integer",
-                                        "minimum": -9007199254740991,
-                                        "maximum": 9007199254740991
-                                      },
-                                      {
-                                        "type": "null"
-                                      }
-                                    ]
-                                  },
-                                  "labelled_by": {
-                                    "type": [
-                                      "string",
-                                      "null"
-                                    ]
                                   }
                                 },
                                 "required": [
@@ -21865,10 +21915,7 @@
                                   "url",
                                   "key",
                                   "place",
-                                  "title",
-                                  "repository",
-                                  "number",
-                                  "labelled_by"
+                                  "title"
                                 ],
                                 "additionalProperties": false
                               },
@@ -22563,11 +22610,8 @@
                           "type": "object",
                           "properties": {
                             "plugin": {
-                              "description": "The plugin it came through; null for one of a GitHub repository entry",
-                              "type": [
-                                "string",
-                                "null"
-                              ]
+                              "type": "string",
+                              "description": "The plugin it came through"
                             },
                             "url": {
                               "type": "string"
@@ -22583,31 +22627,6 @@
                             "title": {
                               "type": "string",
                               "description": "Its author's words"
-                            },
-                            "repository": {
-                              "description": "Only for a GitHub repository entry's, as are number and labelled_by; use place and key",
-                              "type": [
-                                "string",
-                                "null"
-                              ]
-                            },
-                            "number": {
-                              "anyOf": [
-                                {
-                                  "type": "integer",
-                                  "minimum": -9007199254740991,
-                                  "maximum": 9007199254740991
-                                },
-                                {
-                                  "type": "null"
-                                }
-                              ]
-                            },
-                            "labelled_by": {
-                              "type": [
-                                "string",
-                                "null"
-                              ]
                             }
                           },
                           "required": [
@@ -22615,10 +22634,7 @@
                             "url",
                             "key",
                             "place",
-                            "title",
-                            "repository",
-                            "number",
-                            "labelled_by"
+                            "title"
                           ],
                           "additionalProperties": false
                         },
@@ -23221,11 +23237,8 @@
                           "type": "object",
                           "properties": {
                             "plugin": {
-                              "description": "The plugin it came through; null for one of a GitHub repository entry",
-                              "type": [
-                                "string",
-                                "null"
-                              ]
+                              "type": "string",
+                              "description": "The plugin it came through"
                             },
                             "url": {
                               "type": "string"
@@ -23241,31 +23254,6 @@
                             "title": {
                               "type": "string",
                               "description": "Its author's words"
-                            },
-                            "repository": {
-                              "description": "Only for a GitHub repository entry's, as are number and labelled_by; use place and key",
-                              "type": [
-                                "string",
-                                "null"
-                              ]
-                            },
-                            "number": {
-                              "anyOf": [
-                                {
-                                  "type": "integer",
-                                  "minimum": -9007199254740991,
-                                  "maximum": 9007199254740991
-                                },
-                                {
-                                  "type": "null"
-                                }
-                              ]
-                            },
-                            "labelled_by": {
-                              "type": [
-                                "string",
-                                "null"
-                              ]
                             }
                           },
                           "required": [
@@ -23273,10 +23261,7 @@
                             "url",
                             "key",
                             "place",
-                            "title",
-                            "repository",
-                            "number",
-                            "labelled_by"
+                            "title"
                           ],
                           "additionalProperties": false
                         },
@@ -23869,11 +23854,8 @@
                           "type": "object",
                           "properties": {
                             "plugin": {
-                              "description": "The plugin it came through; null for one of a GitHub repository entry",
-                              "type": [
-                                "string",
-                                "null"
-                              ]
+                              "type": "string",
+                              "description": "The plugin it came through"
                             },
                             "url": {
                               "type": "string"
@@ -23889,31 +23871,6 @@
                             "title": {
                               "type": "string",
                               "description": "Its author's words"
-                            },
-                            "repository": {
-                              "description": "Only for a GitHub repository entry's, as are number and labelled_by; use place and key",
-                              "type": [
-                                "string",
-                                "null"
-                              ]
-                            },
-                            "number": {
-                              "anyOf": [
-                                {
-                                  "type": "integer",
-                                  "minimum": -9007199254740991,
-                                  "maximum": 9007199254740991
-                                },
-                                {
-                                  "type": "null"
-                                }
-                              ]
-                            },
-                            "labelled_by": {
-                              "type": [
-                                "string",
-                                "null"
-                              ]
                             }
                           },
                           "required": [
@@ -23921,10 +23878,7 @@
                             "url",
                             "key",
                             "place",
-                            "title",
-                            "repository",
-                            "number",
-                            "labelled_by"
+                            "title"
                           ],
                           "additionalProperties": false
                         },
@@ -24556,11 +24510,8 @@
                           "type": "object",
                           "properties": {
                             "plugin": {
-                              "description": "The plugin it came through; null for one of a GitHub repository entry",
-                              "type": [
-                                "string",
-                                "null"
-                              ]
+                              "type": "string",
+                              "description": "The plugin it came through"
                             },
                             "url": {
                               "type": "string"
@@ -24576,31 +24527,6 @@
                             "title": {
                               "type": "string",
                               "description": "Its author's words"
-                            },
-                            "repository": {
-                              "description": "Only for a GitHub repository entry's, as are number and labelled_by; use place and key",
-                              "type": [
-                                "string",
-                                "null"
-                              ]
-                            },
-                            "number": {
-                              "anyOf": [
-                                {
-                                  "type": "integer",
-                                  "minimum": -9007199254740991,
-                                  "maximum": 9007199254740991
-                                },
-                                {
-                                  "type": "null"
-                                }
-                              ]
-                            },
-                            "labelled_by": {
-                              "type": [
-                                "string",
-                                "null"
-                              ]
                             }
                           },
                           "required": [
@@ -24608,10 +24534,7 @@
                             "url",
                             "key",
                             "place",
-                            "title",
-                            "repository",
-                            "number",
-                            "labelled_by"
+                            "title"
                           ],
                           "additionalProperties": false
                         },
@@ -25242,11 +25165,8 @@
                           "type": "object",
                           "properties": {
                             "plugin": {
-                              "description": "The plugin it came through; null for one of a GitHub repository entry",
-                              "type": [
-                                "string",
-                                "null"
-                              ]
+                              "type": "string",
+                              "description": "The plugin it came through"
                             },
                             "url": {
                               "type": "string"
@@ -25262,31 +25182,6 @@
                             "title": {
                               "type": "string",
                               "description": "Its author's words"
-                            },
-                            "repository": {
-                              "description": "Only for a GitHub repository entry's, as are number and labelled_by; use place and key",
-                              "type": [
-                                "string",
-                                "null"
-                              ]
-                            },
-                            "number": {
-                              "anyOf": [
-                                {
-                                  "type": "integer",
-                                  "minimum": -9007199254740991,
-                                  "maximum": 9007199254740991
-                                },
-                                {
-                                  "type": "null"
-                                }
-                              ]
-                            },
-                            "labelled_by": {
-                              "type": [
-                                "string",
-                                "null"
-                              ]
                             }
                           },
                           "required": [
@@ -25294,10 +25189,7 @@
                             "url",
                             "key",
                             "place",
-                            "title",
-                            "repository",
-                            "number",
-                            "labelled_by"
+                            "title"
                           ],
                           "additionalProperties": false
                         },
@@ -25921,11 +25813,8 @@
                           "type": "object",
                           "properties": {
                             "plugin": {
-                              "description": "The plugin it came through; null for one of a GitHub repository entry",
-                              "type": [
-                                "string",
-                                "null"
-                              ]
+                              "type": "string",
+                              "description": "The plugin it came through"
                             },
                             "url": {
                               "type": "string"
@@ -25941,31 +25830,6 @@
                             "title": {
                               "type": "string",
                               "description": "Its author's words"
-                            },
-                            "repository": {
-                              "description": "Only for a GitHub repository entry's, as are number and labelled_by; use place and key",
-                              "type": [
-                                "string",
-                                "null"
-                              ]
-                            },
-                            "number": {
-                              "anyOf": [
-                                {
-                                  "type": "integer",
-                                  "minimum": -9007199254740991,
-                                  "maximum": 9007199254740991
-                                },
-                                {
-                                  "type": "null"
-                                }
-                              ]
-                            },
-                            "labelled_by": {
-                              "type": [
-                                "string",
-                                "null"
-                              ]
                             }
                           },
                           "required": [
@@ -25973,10 +25837,7 @@
                             "url",
                             "key",
                             "place",
-                            "title",
-                            "repository",
-                            "number",
-                            "labelled_by"
+                            "title"
                           ],
                           "additionalProperties": false
                         },
@@ -26579,11 +26440,8 @@
                           "type": "object",
                           "properties": {
                             "plugin": {
-                              "description": "The plugin it came through; null for one of a GitHub repository entry",
-                              "type": [
-                                "string",
-                                "null"
-                              ]
+                              "type": "string",
+                              "description": "The plugin it came through"
                             },
                             "url": {
                               "type": "string"
@@ -26599,31 +26457,6 @@
                             "title": {
                               "type": "string",
                               "description": "Its author's words"
-                            },
-                            "repository": {
-                              "description": "Only for a GitHub repository entry's, as are number and labelled_by; use place and key",
-                              "type": [
-                                "string",
-                                "null"
-                              ]
-                            },
-                            "number": {
-                              "anyOf": [
-                                {
-                                  "type": "integer",
-                                  "minimum": -9007199254740991,
-                                  "maximum": 9007199254740991
-                                },
-                                {
-                                  "type": "null"
-                                }
-                              ]
-                            },
-                            "labelled_by": {
-                              "type": [
-                                "string",
-                                "null"
-                              ]
                             }
                           },
                           "required": [
@@ -26631,10 +26464,7 @@
                             "url",
                             "key",
                             "place",
-                            "title",
-                            "repository",
-                            "number",
-                            "labelled_by"
+                            "title"
                           ],
                           "additionalProperties": false
                         },
@@ -27263,11 +27093,8 @@
                           "type": "object",
                           "properties": {
                             "plugin": {
-                              "description": "The plugin it came through; null for one of a GitHub repository entry",
-                              "type": [
-                                "string",
-                                "null"
-                              ]
+                              "type": "string",
+                              "description": "The plugin it came through"
                             },
                             "url": {
                               "type": "string"
@@ -27283,31 +27110,6 @@
                             "title": {
                               "type": "string",
                               "description": "Its author's words"
-                            },
-                            "repository": {
-                              "description": "Only for a GitHub repository entry's, as are number and labelled_by; use place and key",
-                              "type": [
-                                "string",
-                                "null"
-                              ]
-                            },
-                            "number": {
-                              "anyOf": [
-                                {
-                                  "type": "integer",
-                                  "minimum": -9007199254740991,
-                                  "maximum": 9007199254740991
-                                },
-                                {
-                                  "type": "null"
-                                }
-                              ]
-                            },
-                            "labelled_by": {
-                              "type": [
-                                "string",
-                                "null"
-                              ]
                             }
                           },
                           "required": [
@@ -27315,10 +27117,7 @@
                             "url",
                             "key",
                             "place",
-                            "title",
-                            "repository",
-                            "number",
-                            "labelled_by"
+                            "title"
                           ],
                           "additionalProperties": false
                         },
@@ -27947,11 +27746,8 @@
                           "type": "object",
                           "properties": {
                             "plugin": {
-                              "description": "The plugin it came through; null for one of a GitHub repository entry",
-                              "type": [
-                                "string",
-                                "null"
-                              ]
+                              "type": "string",
+                              "description": "The plugin it came through"
                             },
                             "url": {
                               "type": "string"
@@ -27967,31 +27763,6 @@
                             "title": {
                               "type": "string",
                               "description": "Its author's words"
-                            },
-                            "repository": {
-                              "description": "Only for a GitHub repository entry's, as are number and labelled_by; use place and key",
-                              "type": [
-                                "string",
-                                "null"
-                              ]
-                            },
-                            "number": {
-                              "anyOf": [
-                                {
-                                  "type": "integer",
-                                  "minimum": -9007199254740991,
-                                  "maximum": 9007199254740991
-                                },
-                                {
-                                  "type": "null"
-                                }
-                              ]
-                            },
-                            "labelled_by": {
-                              "type": [
-                                "string",
-                                "null"
-                              ]
                             }
                           },
                           "required": [
@@ -27999,10 +27770,7 @@
                             "url",
                             "key",
                             "place",
-                            "title",
-                            "repository",
-                            "number",
-                            "labelled_by"
+                            "title"
                           ],
                           "additionalProperties": false
                         },
@@ -31300,96 +31068,26 @@
         }
       }
     },
-    "/workspaces/{workspace}/github-repositories": {
+    "/metrics": {
       "get": {
-        "operationId": "listGithubRepositories",
-        "summary": "The GitHub repositories whose labelled issues become tasks in the workspace",
-        "description": "The REST counterpart of the MCP tool `list_github_repositories`.",
+        "operationId": "readMetrics",
+        "summary": "Your workspaces' finished and failed tasks by station, agent, model and outcome, in Prometheus' text format (text/plain; version=0.0.4): spanwire_tasks, spanwire_task_duration_seconds, spanwire_task_tokens and spanwire_tasks_without_tokens, and of the pull requests they named spanwire_task_pull_requests, spanwire_task_pull_request_first_ci and spanwire_task_pull_request_later_commits",
         "tags": [
-          "GitHub"
+          "Tasks"
         ],
         "security": [
           {
             "bearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "workspace",
-            "in": "path",
-            "required": true,
-            "description": "The workspace's id",
-            "schema": {
-              "type": "string"
-            }
           }
         ],
         "responses": {
           "200": {
-            "description": "The repositories",
+            "description": "The metrics, in Prometheus' text format",
             "content": {
-              "application/json": {
+              "application/octet-stream": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "repositories": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "id": {
-                            "type": "string"
-                          },
-                          "workspaceId": {
-                            "type": "string"
-                          },
-                          "repository": {
-                            "type": "string"
-                          },
-                          "label": {
-                            "type": "string"
-                          },
-                          "postsAs": {
-                            "type": [
-                              "string",
-                              "null"
-                            ]
-                          },
-                          "webhookUrl": {
-                            "type": "string"
-                          },
-                          "createdAt": {
-                            "type": "string",
-                            "description": "An ISO 8601 time"
-                          }
-                        },
-                        "required": [
-                          "id",
-                          "workspaceId",
-                          "repository",
-                          "label",
-                          "postsAs",
-                          "webhookUrl",
-                          "createdAt"
-                        ],
-                        "additionalProperties": false
-                      }
-                    }
-                  },
-                  "required": [
-                    "repositories"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "The request can't be read, or a value in it is not acceptable (`invalid_input`)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "type": "string",
+                  "format": "binary"
                 }
               }
             }
@@ -31406,446 +31104,6 @@
           },
           "403": {
             "description": "The token's scope is `read`, and this changes something (`forbidden`)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "No such thing (`not_found`)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "The request conflicts with the current state of the thing, such as a name that is taken (`conflict`)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "operationId": "addGithubRepository",
-        "summary": "Connect a GitHub repository; the answer has its webhook address and, this once, the secret",
-        "description": "The REST counterpart of the MCP tool `add_github_repository`.",
-        "tags": [
-          "GitHub"
-        ],
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "workspace",
-            "in": "path",
-            "required": true,
-            "description": "The workspace's id",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "repository": {
-                    "type": "string",
-                    "pattern": "^[A-Za-z0-9][\\w-]{0,99}\\/(?!\\.{1,2}$)[\\w.-]{1,100}$",
-                    "description": "The GitHub repository as owner/name."
-                  },
-                  "label": {
-                    "description": "The label that makes an issue a task, in any case: \"spanwire\" unless named. Whoever may label there may post.",
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "repository"
-                ]
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Connected",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "repository": {
-                      "type": "object",
-                      "properties": {
-                        "id": {
-                          "type": "string"
-                        },
-                        "workspaceId": {
-                          "type": "string"
-                        },
-                        "repository": {
-                          "type": "string"
-                        },
-                        "label": {
-                          "type": "string"
-                        },
-                        "postsAs": {
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        },
-                        "webhookUrl": {
-                          "type": "string"
-                        },
-                        "createdAt": {
-                          "type": "string",
-                          "description": "An ISO 8601 time"
-                        }
-                      },
-                      "required": [
-                        "id",
-                        "workspaceId",
-                        "repository",
-                        "label",
-                        "postsAs",
-                        "webhookUrl",
-                        "createdAt"
-                      ],
-                      "additionalProperties": false
-                    },
-                    "secret": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "repository",
-                    "secret"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "The request can't be read, or a value in it is not acceptable (`invalid_input`)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "No valid API token or OAuth access token for this API (`unauthorized`)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "The token's scope is `read`, and this changes something (`forbidden`)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "No such thing (`not_found`)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "The request conflicts with the current state of the thing, such as a name that is taken (`conflict`)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "413": {
-            "description": "The request body is larger than 256 KiB (`too_large`)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/github-repositories/{repository}": {
-      "patch": {
-        "operationId": "editGithubRepository",
-        "summary": "Change which label makes an issue a task",
-        "description": "The REST counterpart of the MCP tool `edit_github_repository`.",
-        "tags": [
-          "GitHub"
-        ],
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "repository",
-            "in": "path",
-            "required": true,
-            "description": "The entry's id",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "label": {
-                    "description": "The label that makes an issue a task, in any case: \"spanwire\" unless named. Whoever may label there may post.",
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "label"
-                ]
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Changed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "string"
-                    },
-                    "workspaceId": {
-                      "type": "string"
-                    },
-                    "repository": {
-                      "type": "string"
-                    },
-                    "label": {
-                      "type": "string"
-                    },
-                    "postsAs": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "webhookUrl": {
-                      "type": "string"
-                    },
-                    "createdAt": {
-                      "type": "string",
-                      "description": "An ISO 8601 time"
-                    }
-                  },
-                  "required": [
-                    "id",
-                    "workspaceId",
-                    "repository",
-                    "label",
-                    "postsAs",
-                    "webhookUrl",
-                    "createdAt"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "The request can't be read, or a value in it is not acceptable (`invalid_input`)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "No valid API token or OAuth access token for this API (`unauthorized`)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "The token's scope is `read`, and this changes something (`forbidden`)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "No such thing (`not_found`)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "The request conflicts with the current state of the thing, such as a name that is taken (`conflict`)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "413": {
-            "description": "The request body is larger than 256 KiB (`too_large`)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      },
-      "delete": {
-        "operationId": "removeGithubRepository",
-        "summary": "Disconnect a GitHub repository; its tasks stay",
-        "description": "The REST counterpart of the MCP tool `remove_github_repository`.",
-        "tags": [
-          "GitHub"
-        ],
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "repository",
-            "in": "path",
-            "required": true,
-            "description": "The entry's id",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Removed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "removed": {
-                      "type": "boolean",
-                      "const": true
-                    }
-                  },
-                  "required": [
-                    "removed"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "The request can't be read, or a value in it is not acceptable (`invalid_input`)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "No valid API token or OAuth access token for this API (`unauthorized`)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "The token's scope is `read`, and this changes something (`forbidden`)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "No such thing (`not_found`)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "The request conflicts with the current state of the thing, such as a name that is taken (`conflict`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -33626,11 +32884,8 @@
                               "type": "object",
                               "properties": {
                                 "plugin": {
-                                  "description": "The plugin it came through; null for one of a GitHub repository entry",
-                                  "type": [
-                                    "string",
-                                    "null"
-                                  ]
+                                  "type": "string",
+                                  "description": "The plugin it came through"
                                 },
                                 "url": {
                                   "type": "string"
@@ -33646,31 +32901,6 @@
                                 "title": {
                                   "type": "string",
                                   "description": "Its author's words"
-                                },
-                                "repository": {
-                                  "description": "Only for a GitHub repository entry's, as are number and labelled_by; use place and key",
-                                  "type": [
-                                    "string",
-                                    "null"
-                                  ]
-                                },
-                                "number": {
-                                  "anyOf": [
-                                    {
-                                      "type": "integer",
-                                      "minimum": -9007199254740991,
-                                      "maximum": 9007199254740991
-                                    },
-                                    {
-                                      "type": "null"
-                                    }
-                                  ]
-                                },
-                                "labelled_by": {
-                                  "type": [
-                                    "string",
-                                    "null"
-                                  ]
                                 }
                               },
                               "required": [
@@ -33678,10 +32908,7 @@
                                 "url",
                                 "key",
                                 "place",
-                                "title",
-                                "repository",
-                                "number",
-                                "labelled_by"
+                                "title"
                               ],
                               "additionalProperties": false
                             },
