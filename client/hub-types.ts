@@ -2637,6 +2637,12 @@ export type ListSessionsOk = {
       used: number;
       size: number;
     } | null;
+    tokens?: {
+      input?: number;
+      output?: number;
+      cached?: number;
+      thought?: number;
+    };
     /**
      * @maxItems 200
      */
@@ -2920,6 +2926,12 @@ export type ReadSessionOk = {
       used: number;
       size: number;
     } | null;
+    tokens?: {
+      input?: number;
+      output?: number;
+      cached?: number;
+      thought?: number;
+    };
     /**
      * @maxItems 200
      */
@@ -3075,6 +3087,12 @@ export type GetSessionStateOk = {
       used: number;
       size: number;
     } | null;
+    tokens?: {
+      input?: number;
+      output?: number;
+      cached?: number;
+      thought?: number;
+    };
     /**
      * @maxItems 200
      */
@@ -3770,9 +3788,9 @@ export type ListTasksOk = {
     stalled_at: string | null;
     issue: {
       /**
-       * The plugin it came through; null for one of a GitHub repository entry
+       * The plugin it came through
        */
-      plugin: string | null;
+      plugin: string;
       url: string;
       /**
        * Names it at its tracker (for GitHub, owner/repository#number); tasks with the same plugin and key are one issue's
@@ -3786,12 +3804,6 @@ export type ListTasksOk = {
        * Its author's words
        */
       title: string;
-      /**
-       * Only for a GitHub repository entry's, as are number and labelled_by; use place and key
-       */
-      repository: string | null;
-      number: number | null;
-      labelled_by: string | null;
     } | null;
     origin: {
       task: {
@@ -3898,9 +3910,9 @@ export type PostTaskOk = {
   stalled_at: string | null;
   issue: {
     /**
-     * The plugin it came through; null for one of a GitHub repository entry
+     * The plugin it came through
      */
-    plugin: string | null;
+    plugin: string;
     url: string;
     /**
      * Names it at its tracker (for GitHub, owner/repository#number); tasks with the same plugin and key are one issue's
@@ -3914,12 +3926,6 @@ export type PostTaskOk = {
      * Its author's words
      */
     title: string;
-    /**
-     * Only for a GitHub repository entry's, as are number and labelled_by; use place and key
-     */
-    repository: string | null;
-    number: number | null;
-    labelled_by: string | null;
   } | null;
   origin: {
     task: {
@@ -4033,9 +4039,9 @@ export type GetTaskOk = {
   stalled_at: string | null;
   issue: {
     /**
-     * The plugin it came through; null for one of a GitHub repository entry
+     * The plugin it came through
      */
-    plugin: string | null;
+    plugin: string;
     url: string;
     /**
      * Names it at its tracker (for GitHub, owner/repository#number); tasks with the same plugin and key are one issue's
@@ -4049,12 +4055,6 @@ export type GetTaskOk = {
      * Its author's words
      */
     title: string;
-    /**
-     * Only for a GitHub repository entry's, as are number and labelled_by; use place and key
-     */
-    repository: string | null;
-    number: number | null;
-    labelled_by: string | null;
   } | null;
   origin: {
     task: {
@@ -4133,9 +4133,9 @@ export type ClaimTaskOk = {
   stalled_at: string | null;
   issue: {
     /**
-     * The plugin it came through; null for one of a GitHub repository entry
+     * The plugin it came through
      */
-    plugin: string | null;
+    plugin: string;
     url: string;
     /**
      * Names it at its tracker (for GitHub, owner/repository#number); tasks with the same plugin and key are one issue's
@@ -4149,12 +4149,6 @@ export type ClaimTaskOk = {
      * Its author's words
      */
     title: string;
-    /**
-     * Only for a GitHub repository entry's, as are number and labelled_by; use place and key
-     */
-    repository: string | null;
-    number: number | null;
-    labelled_by: string | null;
   } | null;
   origin: {
     task: {
@@ -4233,9 +4227,9 @@ export type CompleteTaskOk = {
   stalled_at: string | null;
   issue: {
     /**
-     * The plugin it came through; null for one of a GitHub repository entry
+     * The plugin it came through
      */
-    plugin: string | null;
+    plugin: string;
     url: string;
     /**
      * Names it at its tracker (for GitHub, owner/repository#number); tasks with the same plugin and key are one issue's
@@ -4249,12 +4243,6 @@ export type CompleteTaskOk = {
      * Its author's words
      */
     title: string;
-    /**
-     * Only for a GitHub repository entry's, as are number and labelled_by; use place and key
-     */
-    repository: string | null;
-    number: number | null;
-    labelled_by: string | null;
   } | null;
   origin: {
     task: {
@@ -4351,9 +4339,9 @@ export type FailTaskOk = {
   stalled_at: string | null;
   issue: {
     /**
-     * The plugin it came through; null for one of a GitHub repository entry
+     * The plugin it came through
      */
-    plugin: string | null;
+    plugin: string;
     url: string;
     /**
      * Names it at its tracker (for GitHub, owner/repository#number); tasks with the same plugin and key are one issue's
@@ -4367,12 +4355,6 @@ export type FailTaskOk = {
      * Its author's words
      */
     title: string;
-    /**
-     * Only for a GitHub repository entry's, as are number and labelled_by; use place and key
-     */
-    repository: string | null;
-    number: number | null;
-    labelled_by: string | null;
   } | null;
   origin: {
     task: {
@@ -4462,9 +4444,9 @@ export type ReleaseTaskOk = {
   stalled_at: string | null;
   issue: {
     /**
-     * The plugin it came through; null for one of a GitHub repository entry
+     * The plugin it came through
      */
-    plugin: string | null;
+    plugin: string;
     url: string;
     /**
      * Names it at its tracker (for GitHub, owner/repository#number); tasks with the same plugin and key are one issue's
@@ -4478,12 +4460,6 @@ export type ReleaseTaskOk = {
      * Its author's words
      */
     title: string;
-    /**
-     * Only for a GitHub repository entry's, as are number and labelled_by; use place and key
-     */
-    repository: string | null;
-    number: number | null;
-    labelled_by: string | null;
   } | null;
   origin: {
     task: {
@@ -4569,9 +4545,9 @@ export type CancelTaskOk = {
   stalled_at: string | null;
   issue: {
     /**
-     * The plugin it came through; null for one of a GitHub repository entry
+     * The plugin it came through
      */
-    plugin: string | null;
+    plugin: string;
     url: string;
     /**
      * Names it at its tracker (for GitHub, owner/repository#number); tasks with the same plugin and key are one issue's
@@ -4585,12 +4561,6 @@ export type CancelTaskOk = {
      * Its author's words
      */
     title: string;
-    /**
-     * Only for a GitHub repository entry's, as are number and labelled_by; use place and key
-     */
-    repository: string | null;
-    number: number | null;
-    labelled_by: string | null;
   } | null;
   origin: {
     task: {
@@ -4669,9 +4639,9 @@ export type FinishTaskOk = {
   stalled_at: string | null;
   issue: {
     /**
-     * The plugin it came through; null for one of a GitHub repository entry
+     * The plugin it came through
      */
-    plugin: string | null;
+    plugin: string;
     url: string;
     /**
      * Names it at its tracker (for GitHub, owner/repository#number); tasks with the same plugin and key are one issue's
@@ -4685,12 +4655,6 @@ export type FinishTaskOk = {
      * Its author's words
      */
     title: string;
-    /**
-     * Only for a GitHub repository entry's, as are number and labelled_by; use place and key
-     */
-    repository: string | null;
-    number: number | null;
-    labelled_by: string | null;
   } | null;
   origin: {
     task: {
@@ -4784,9 +4748,9 @@ export type ChangeTaskAgentOk = {
   stalled_at: string | null;
   issue: {
     /**
-     * The plugin it came through; null for one of a GitHub repository entry
+     * The plugin it came through
      */
-    plugin: string | null;
+    plugin: string;
     url: string;
     /**
      * Names it at its tracker (for GitHub, owner/repository#number); tasks with the same plugin and key are one issue's
@@ -4800,12 +4764,6 @@ export type ChangeTaskAgentOk = {
      * Its author's words
      */
     title: string;
-    /**
-     * Only for a GitHub repository entry's, as are number and labelled_by; use place and key
-     */
-    repository: string | null;
-    number: number | null;
-    labelled_by: string | null;
   } | null;
   origin: {
     task: {
@@ -5467,72 +5425,8 @@ export type RevokeSetUpKeyOk = {
     addedAt: string;
   }[];
 };
-/** The GitHub repositories whose labelled issues become tasks in the workspace */
-export type ListGithubRepositoriesOk = {
-  repositories: {
-    id: string;
-    workspaceId: string;
-    repository: string;
-    label: string;
-    postsAs: string | null;
-    webhookUrl: string;
-    /**
-     * An ISO 8601 time
-     */
-    createdAt: string;
-  }[];
-};
-/** Connect a GitHub repository; the answer has its webhook address and, this once, the secret */
-export type AddGithubRepositoryOk = {
-  repository: {
-    id: string;
-    workspaceId: string;
-    repository: string;
-    label: string;
-    postsAs: string | null;
-    webhookUrl: string;
-    /**
-     * An ISO 8601 time
-     */
-    createdAt: string;
-  };
-  secret: string;
-};
-/** What addGithubRepository takes in its body. */
-export type AddGithubRepositoryBody = {
-  /**
-   * The GitHub repository as owner/name.
-   */
-  repository: string;
-  /**
-   * The label that makes an issue a task, in any case: "spanwire" unless named. Whoever may label there may post.
-   */
-  label?: string;
-};
-/** Change which label makes an issue a task */
-export type EditGithubRepositoryOk = {
-  id: string;
-  workspaceId: string;
-  repository: string;
-  label: string;
-  postsAs: string | null;
-  webhookUrl: string;
-  /**
-   * An ISO 8601 time
-   */
-  createdAt: string;
-};
-/** What editGithubRepository takes in its body. */
-export type EditGithubRepositoryBody = {
-  /**
-   * The label that makes an issue a task, in any case: "spanwire" unless named. Whoever may label there may post.
-   */
-  label: string;
-};
-/** Disconnect a GitHub repository; its tasks stay */
-export type RemoveGithubRepositoryOk = {
-  removed: true;
-};
+/** Your workspaces' finished and failed tasks by station, agent, model and outcome, in Prometheus' text format (text/plain; version=0.0.4): spanwire_tasks, spanwire_task_duration_seconds, spanwire_task_tokens and spanwire_tasks_without_tokens, and of the pull requests they named spanwire_task_pull_requests, spanwire_task_pull_request_first_ci and spanwire_task_pull_request_later_commits */
+export type ReadMetricsOk = never;
 /** The plugins and whether each is set up, for an operator on a page; empty for anyone else */
 export type ListPluginsOk = {
   /**
@@ -5813,9 +5707,9 @@ export type PickPluginIssueOk = {
     stalled_at: string | null;
     issue: {
       /**
-       * The plugin it came through; null for one of a GitHub repository entry
+       * The plugin it came through
        */
-      plugin: string | null;
+      plugin: string;
       url: string;
       /**
        * Names it at its tracker (for GitHub, owner/repository#number); tasks with the same plugin and key are one issue's
@@ -5829,12 +5723,6 @@ export type PickPluginIssueOk = {
        * Its author's words
        */
       title: string;
-      /**
-       * Only for a GitHub repository entry's, as are number and labelled_by; use place and key
-       */
-      repository: string | null;
-      number: number | null;
-      labelled_by: string | null;
     } | null;
     origin: {
       task: {
@@ -6178,38 +6066,7 @@ export type Operations = {
   listSetUpKeys: { method: "GET"; path: "/set-up-keys"; params: never; query: never; body: never; ok: ListSetUpKeysOk };
   createSetUpKey: { method: "POST"; path: "/set-up-keys"; params: never; query: never; body: CreateSetUpKeyBody; ok: CreateSetUpKeyOk };
   revokeSetUpKey: { method: "DELETE"; path: "/set-up-keys/{setUpKey}"; params: "setUpKey"; query: never; body: never; ok: RevokeSetUpKeyOk };
-  listGithubRepositories: {
-    method: "GET";
-    path: "/workspaces/{workspace}/github-repositories";
-    params: "workspace";
-    query: never;
-    body: never;
-    ok: ListGithubRepositoriesOk;
-  };
-  addGithubRepository: {
-    method: "POST";
-    path: "/workspaces/{workspace}/github-repositories";
-    params: "workspace";
-    query: never;
-    body: AddGithubRepositoryBody;
-    ok: AddGithubRepositoryOk;
-  };
-  editGithubRepository: {
-    method: "PATCH";
-    path: "/github-repositories/{repository}";
-    params: "repository";
-    query: never;
-    body: EditGithubRepositoryBody;
-    ok: EditGithubRepositoryOk;
-  };
-  removeGithubRepository: {
-    method: "DELETE";
-    path: "/github-repositories/{repository}";
-    params: "repository";
-    query: never;
-    body: never;
-    ok: RemoveGithubRepositoryOk;
-  };
+  readMetrics: { method: "GET"; path: "/metrics"; params: never; query: never; body: never; ok: ReadMetricsOk };
   listPlugins: { method: "GET"; path: "/plugins"; params: never; query: never; body: never; ok: ListPluginsOk };
   startPluginSetup: { method: "POST"; path: "/plugins/{plugin}/setup"; params: "plugin"; query: never; body: StartPluginSetupBody; ok: StartPluginSetupOk };
   startPluginConnection: {
@@ -6380,10 +6237,7 @@ export const OPERATIONS = {
   listSetUpKeys: { method: "GET", path: "/set-up-keys" },
   createSetUpKey: { method: "POST", path: "/set-up-keys" },
   revokeSetUpKey: { method: "DELETE", path: "/set-up-keys/{setUpKey}" },
-  listGithubRepositories: { method: "GET", path: "/workspaces/{workspace}/github-repositories" },
-  addGithubRepository: { method: "POST", path: "/workspaces/{workspace}/github-repositories" },
-  editGithubRepository: { method: "PATCH", path: "/github-repositories/{repository}" },
-  removeGithubRepository: { method: "DELETE", path: "/github-repositories/{repository}" },
+  readMetrics: { method: "GET", path: "/metrics" },
   listPlugins: { method: "GET", path: "/plugins" },
   startPluginSetup: { method: "POST", path: "/plugins/{plugin}/setup" },
   startPluginConnection: { method: "POST", path: "/plugins/{plugin}/connect" },
@@ -6731,6 +6585,12 @@ export type LiveSessionsSessions = {
       used: number;
       size: number;
     } | null;
+    tokens?: {
+      input?: number;
+      output?: number;
+      cached?: number;
+      thought?: number;
+    };
     /**
      * @maxItems 200
      */
@@ -7063,9 +6923,9 @@ export type LiveTasksTasks = {
     stalled_at: string | null;
     issue: {
       /**
-       * The plugin it came through; null for one of a GitHub repository entry
+       * The plugin it came through
        */
-      plugin: string | null;
+      plugin: string;
       url: string;
       /**
        * Names it at its tracker (for GitHub, owner/repository#number); tasks with the same plugin and key are one issue's
@@ -7079,12 +6939,6 @@ export type LiveTasksTasks = {
        * Its author's words
        */
       title: string;
-      /**
-       * Only for a GitHub repository entry's, as are number and labelled_by; use place and key
-       */
-      repository: string | null;
-      number: number | null;
-      labelled_by: string | null;
     } | null;
     origin: {
       task: {
@@ -7170,6 +7024,12 @@ export type LiveSessionSession = {
       used: number;
       size: number;
     } | null;
+    tokens?: {
+      input?: number;
+      output?: number;
+      cached?: number;
+      thought?: number;
+    };
     /**
      * @maxItems 200
      */
