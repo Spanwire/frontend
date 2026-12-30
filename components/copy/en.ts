@@ -19,6 +19,11 @@ export const EN = {
   noPage: { title: "Not found", body: "There is nothing at this address." },
   signIn: "Sign in",
   signOut: "Sign out",
+  versionNotice: {
+    behind: "This app is behind the deployed Spanwire web UI. Update the app.",
+    ahead: "This app is ahead of the deployed Spanwire web UI. Some things may not work until the web UI is deployed.",
+    close: "Close",
+  },
   nativeSignIn: {
     title: "Sign in to Spanwire",
     body: "You sign in in your browser; the app gets access to your account without ever seeing your password.",

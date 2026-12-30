@@ -169,9 +169,15 @@ jobs:
             type=ref,event=branch
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
+      # For the image's version.json (#694).
+      - id: commit
+        run: echo "committed-at=$(git show -s --format=%cI HEAD)" >> "$GITHUB_OUTPUT"
       - uses: docker/build-push-action@v6
         with:
           context: .
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            SPANWIRE_WEB_COMMIT=${{ github.sha }}
+            SPANWIRE_WEB_COMMITTED_AT=${{ steps.commit.outputs.committed-at }}

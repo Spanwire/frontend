@@ -3,6 +3,7 @@ import react from "@vitejs/plugin-react";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { defineConfig, type Plugin, type ProxyOptions } from "vite";
+import { buildVersion, webVersion } from "./scripts/web-version";
 
 const here = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 
@@ -41,7 +42,7 @@ function toTheHub(): Record<string, ProxyOptions> {
 // `--mode native` is the build Spanwire's app bundles (npm run build:native): the same pages without the hub's sign-in and consent
 // (app/routes.tsx), in dist-native/.
 export default defineConfig(({ mode }) => ({
-  plugins: [react(), ...(mode === "native" ? [authClientForTheApp()] : [])],
+  plugins: [react(), webVersion(buildVersion(here("."))), ...(mode === "native" ? [authClientForTheApp()] : [])],
   resolve: { alias: { "@": here(".") } },
   build: { outDir: mode === "native" ? "dist-native" : "dist", sourcemap: true },
   server: { proxy: toTheHub() },

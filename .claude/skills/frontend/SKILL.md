@@ -13,6 +13,8 @@ Components are shadcn/ui in `components/ui/` (`components.json`; add one with `n
 
 The brand (theme tokens in light and dark, `Logo`, icons, `design-system.md`) is the `Spanwire/brand-design` submodule at `brand/`; `app/globals.css` imports its `theme.css` (the token mapping for Tailwind v4) and then `workbench.css`, the app's VS Code-like colours.
 
+Every build writes `version.json` (`scripts/web-version.ts`: the commit and when it was committed; the image gets both as build args from CI). In the app, `components/version-notice.ts` compares the build's own with the hub's `/version.json`, asked through the app, and says when the app is behind or ahead (Spanwire/spanwire#694).
+
 The hub checks every input; a refusal is shown with `hubRefusalText` from `components/failure.ts`: its kind in the reader's language (`errors` in the copy), from the HTTP status. A destructive action asks first, in a `Dialog` that says what is at stake.
 
 The web app manifest is `public/manifest.webmanifest`, the home-screen icon `public/apple-icon.png` (drawn from `public/icon.svg`); the service worker is `public/sw.js` (shows a push, opens its `url` on a tap, caches nothing), registered by the Account page's push card.

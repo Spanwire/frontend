@@ -5,6 +5,9 @@ WORKDIR /app
 COPY package.json package-lock.json .npmrc* ./
 RUN npm ci --ignore-scripts
 COPY . .
+# version.json (Spanwire/spanwire#694): the build sees no .git, so CI says which commit this is; without them the image has none.
+ARG SPANWIRE_WEB_COMMIT
+ARG SPANWIRE_WEB_COMMITTED_AT
 RUN npm run build
 
 FROM caddy:2

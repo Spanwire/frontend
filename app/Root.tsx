@@ -4,6 +4,7 @@ import { useDisplay } from "@/client/display";
 import type { Language } from "@/client/language";
 import { FORMAT } from "@/components/dates";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { VersionNotice } from "@/components/VersionNotice";
 
 /** Around every page: the display settings and the tooltips. */
 export function Root({ lang }: { lang: Language }) {
@@ -12,6 +13,7 @@ export function Root({ lang }: { lang: Language }) {
     <DisplaySettings lang={lang} display={display} format={FORMAT}>
       <TooltipProvider delayDuration={300}>
         <Outlet />
+        <VersionNotice lang={lang} />
       </TooltipProvider>
     </DisplaySettings>
   );
