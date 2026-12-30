@@ -34,7 +34,7 @@ jobs:
       - run: npm run format:check
       - run: npm run typecheck
       - run: npm run build
-      # The build Spanwire/native bundles (ADR 0074).
+      # The build native/ bundles (ADR 0074).
       - run: npm run build:native
 
   unit-tests:

@@ -1,52 +1,67 @@
-name: CI
+name: Native
 
-# Most jobs run on GitHub's macOS runners, free for a public repository: the app is built with Xcode's toolchain, and a
-# pull request from outside never runs on one of our Macs. One job builds and tests on Linux; Windows and Android
-# builds come with those platforms.
+# The apps (native/) with the web UI of the same commit (ADR 0144): on every push to main, and on a pull request that touches the apps, the
+# UI's side of the bridge or the UI's build. GitHub's macOS runners, free for a public repository: a pull request from outside never runs on
+# one of our Macs. One job builds and tests on Linux; Windows and Android builds come with those platforms.
 on:
   pull_request:
+    paths:
+      - native/**
+      - client/**
+      - package-lock.json
+      - vite.config.ts
+      - .github/actions/app-ui/**
+      - .github/workflows/native.yml
   push:
     branches: [main]
 
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
 
+defaults:
+  run:
+    working-directory: native
+
 jobs:
   checks:
-    name: Checks
+    name: Native Checks
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v7
+        with: { submodules: true }
+      - uses: ./.github/actions/app-ui
       - uses: Swatinem/rust-cache@v2
-        with: { workspaces: src-tauri }
+        with: { workspaces: native/src-tauri }
       - run: rustup component add rustfmt clippy
       - run: npm ci
       - run: npm run format:check
       - run: cargo clippy --all-targets -- -D warnings
-        working-directory: src-tauri
+        working-directory: native/src-tauri
       - run: cargo clippy --all-targets --features acceptance -- -D warnings
-        working-directory: src-tauri
+        working-directory: native/src-tauri
       # The iPhone's code (sheet.rs, phone.rs, the keychain) builds only for iOS.
       - run: rustup target add aarch64-apple-ios-sim
       - run: cargo clippy --target aarch64-apple-ios-sim --lib -- -D warnings
-        working-directory: src-tauri
+        working-directory: native/src-tauri
       # Notifications through Apple, off in the app until the hub has its half (push.rs).
       - run: cargo clippy --target aarch64-apple-ios-sim --lib --features apple-push -- -D warnings
-        working-directory: src-tauri
+        working-directory: native/src-tauri
 
   test:
-    name: Tests
+    name: Native Tests
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v7
+        with: { submodules: true }
+      - uses: ./.github/actions/app-ui
       - uses: Swatinem/rust-cache@v2
-        with: { workspaces: src-tauri }
+        with: { workspaces: native/src-tauri }
       - run: cargo test
-        working-directory: src-tauri
+        working-directory: native/src-tauri
       - run: node --test src-tauri/src/*.test.mjs scripts/*.test.mjs
 
   acceptance:
@@ -54,47 +69,55 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v7
+        with: { submodules: true }
+      - uses: ./.github/actions/app-ui
       - uses: Swatinem/rust-cache@v2
-        with: { workspaces: src-tauri }
+        with: { workspaces: native/src-tauri }
       - run: npm ci
       # The app in a window against the test's hub.
       - run: npm run acceptance
 
   build:
-    name: Build
+    name: Mac build
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v7
+        with: { submodules: true }
+      - uses: ./.github/actions/app-ui
       - uses: Swatinem/rust-cache@v2
-        with: { workspaces: src-tauri }
+        with: { workspaces: native/src-tauri }
       - run: npm ci
       # Unsigned: only release.yml signs.
-      - run: npm run build
+      - run: npm run tauri -- build --bundles app
 
   linux:
-    name: Linux
+    name: Linux build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with: { submodules: true }
+      - uses: ./.github/actions/app-ui
       - uses: Swatinem/rust-cache@v2
-        with: { workspaces: src-tauri }
+        with: { workspaces: native/src-tauri }
       # The app's build prerequisites on Debian/Ubuntu, plus libdbus-1-dev and pkg-config for the Secret Service (hub.rs).
       - run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev libdbus-1-dev pkg-config
       - run: npm ci
       - run: cargo clippy --all-targets -- -D warnings
-        working-directory: src-tauri
+        working-directory: native/src-tauri
       - run: cargo test
-        working-directory: src-tauri
+        working-directory: native/src-tauri
       # The .deb only: the AppImage takes much longer to build (the README says how).
-      - run: npm run build:linux
+      - run: npm run tauri -- build --bundles deb
 
   ios:
     name: iOS build
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v7
+        with: { submodules: true }
+      - uses: ./.github/actions/app-ui
       - uses: Swatinem/rust-cache@v2
-        with: { workspaces: src-tauri }
+        with: { workspaces: native/src-tauri }
       - run: rustup target add aarch64-apple-ios-sim
       # The app for the iPhone simulator, unsigned: a simulator runs an unsigned app, so this needs no Apple account. The UI test
       # (scripts/ios-simulator.sh ui-test) needs a development hub with test data and runs locally only.

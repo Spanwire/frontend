@@ -1,7 +1,7 @@
 // The iPhone app's half of notifications (Spanwire/spanwire#464, step 3), as the Account page sees it: the app's push bridge on
 // window.spanwireNative.hub (client/hub.ts), the device token this iPhone remembers in its own storage, and the pure decisions the push
 // hook makes with them — which of the hub's devices is this iPhone's, and what the app's branch makes of GET /me/push. The app itself
-// registers the token with the hub (Spanwire/native's push.rs, at each start while notifications are on); the page only turns them on
+// registers the token with the hub (native/'s push.rs, at each start while notifications are on); the page only turns them on
 // or off through the bridge and reads the devices back.
 
 import type { NativePush } from "@/client/hub";
@@ -14,7 +14,7 @@ export type PushDevice = ReadPushOk["devices"][number];
 const TOKEN_KEY = "spanwire:apple:push:token";
 
 /**
- * The app's Apple-push bridge, when the page runs in Spanwire's iPhone app built with notifications (Spanwire/native's bridge.js):
+ * The app's Apple-push bridge, when the page runs in Spanwire's iPhone app built with notifications (native/'s bridge.js):
  * `on` asks the person, registers the device with Apple and gives the hub its token, resolving with it; `off` takes the token back.
  * Undefined in a browser and in an app built without them, where the card keeps the browser's Web Push way.
  */

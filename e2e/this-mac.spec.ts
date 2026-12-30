@@ -17,7 +17,7 @@ const CQSE = "Mac - CQSE";
 const STARTED = "response-start.json";
 const START = "Start session";
 
-/** The app's doors change to `doors`, and the bridge says so, as Spanwire/native does. */
+/** The app's doors change to `doors`, and the bridge says so, as native/ does. */
 async function setDoors(page: Page, doors: unknown) {
   await page.evaluate(doors => {
     (window as unknown as { spanwireNative: { stations: unknown } }).spanwireNative.stations = doors;

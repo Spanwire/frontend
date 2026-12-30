@@ -2,10 +2,10 @@
 
 Spanwire's apps: the web UI, bundled in a [Tauri](https://tauri.app) app, with this machine's stations reached straight through their local doors. macOS first, and the iPhone (below); Windows, Linux and Android later. Why, and what it may and may not do: ADR 0069 in Spanwire/spanwire.
 
-- **The web UI is bundled.** The app shows only its own pages; any other address opens in the system browser, so no code from the hub sees a local station's data. `web/` holds the web UI's app build (Spanwire/web's `npm run build:native`) at the commit in `web/VERSION`; `scripts/web.sh <commit>` brings in another one.
+- **The web UI is bundled.** The app shows only its own pages; any other address opens in the system browser, so no code from the hub sees a local station's data. Every build bundles the web UI of the same commit: `npm run ui` builds it into `../dist-native`, which is never committed.
 - **This machine's stations** open a local door each (station ADR 0017): a Unix socket in `~/Library/Application Support/Spanwire/stations/` that lets in only Spanwire's signed app. `src-tauri/src/door.rs` is the door's client.
 - **The app signs in to the hub** as a native OAuth client (Spanwire/spanwire ADR 0067, 0068): it registers itself once by dynamic client registration, then runs the authorization code flow with PKCE in the system browser, which comes back to a loopback port (RFC 8252). The tokens, for `/api/v1` only, stay in the keychain; the page calls the hub through the app and never holds one. `src-tauri/src/hub.rs` is the hub's client. The hub is `https://app.spanwire.app`, or `SPANWIRE_HUB_URL` for a development hub.
-- **The page sees one bridge**, `window.spanwireNative` (`src-tauri/src/bridge.js`): the stations and their sessions, `spanwire:local` and `spanwire:acp` events, and `request(station, action, args)` for the door's actions; `hub.signedIn`, `hub.signIn()`, `hub.signOut()`, `hub.request(method, path, body)`, `hub.stream(path, events, on, state)` (the hub's live streams under `/api/live`, in the shape of the web UI's `client/hub.ts`), `hub.socket(path, on)` (the hub's ACP WebSocket, `/api/live/acp` only, which the app opens with its token: `send(text)` and `close()`) and `spanwire:hub` events for the hub.
+- **The page sees one bridge**, `window.spanwireNative` (`src-tauri/src/bridge.js`): the stations and their sessions, `spanwire:local` and `spanwire:acp` events, and `request(station, action, args)` for the door's actions; `hub.signedIn`, `hub.signIn()`, `hub.signOut()`, `hub.request(method, path, body)` (`/api/v1`, and `GET /version.json` without the token, so the page can say that the app and the server differ), `hub.stream(path, events, on, state)` (the hub's live streams under `/api/live`, in the shape of the web UI's `client/hub.ts`), `hub.socket(path, on)` (the hub's ACP WebSocket, `/api/live/acp` only, which the app opens with its token: `send(text)` and `close()`) and `spanwire:hub` events for the hub.
 
 ## Installing
 
@@ -20,10 +20,10 @@ Delete an app you built yourself from Applications first: Homebrew doesn't overw
 
 ## Releasing
 
-A tag `vX.Y.Z` on main builds, signs, notarizes and publishes the app and updates the cask (`.github/workflows/release.yml`). The app has its own version numbers, independent of the station's.
+A tag `vX.Y.Z` on main releases the web image, the Mac app and the iPhone app from the same commit (Spanwire/spanwire ADR 0144). For the Mac, [`release.yml`](../.github/workflows/release.yml) builds, signs, notarizes and publishes the app and updates the cask. The versions go on from Spanwire/native's v0.1.0, so the first tag here is at least v0.2.0; they are independent of the station's.
 
 ```sh
-git tag -a v0.1.0 -m "The first release" origin/main && git push origin v0.1.0
+git tag -a v0.2.0 -m "<headline>" origin/main && git push origin v0.2.0
 ```
 
 Once, before the first tag: in this repository under Settings → Environments, make `release`, limit it to tags `v*`, set yourself as required reviewer (a tag runs the workflow of the commit it names, so this is what guards the secrets), and add these secrets:
@@ -40,6 +40,7 @@ Once, before the first tag: in this repository under Settings → Environments, 
 Needs Rust (`brew install rustup && rustup default stable`), Node and Xcode. Homebrew keeps `cargo` out of the PATH: `export PATH="$(brew --prefix rustup)/bin:$PATH"`.
 
 ```sh
+(cd .. && git submodule update --init && npm ci)
 npm ci
 npm run build                     # src-tauri/target/release/bundle/macos/Spanwire.app, unsigned
 (cd src-tauri && cargo test)
@@ -52,12 +53,13 @@ Rust from rustup (`curl https://sh.rustup.rs -sSf | sh`) and Node, then Debian/U
 
 ```sh
 sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev libdbus-1-dev pkg-config
+(cd .. && git submodule update --init && npm ci)
 npm ci
 npm run build:linux               # src-tauri/target/release/bundle/deb/*.deb
 (cd src-tauri && cargo test)
 ```
 
-CI builds only the .deb; the AppImage takes much longer to build: `npx tauri build --bundles appimage`. The tokens stay in the Secret Service (GNOME Keyring, KeePassXC); when none runs, sign-in says so plainly (hub.rs).
+CI builds only the .deb; the AppImage takes much longer to build: `npm run ui && npx tauri build --bundles appimage`. The tokens stay in the Secret Service (GNOME Keyring, KeePassXC); when none runs, sign-in says so plainly (hub.rs).
 
 ## Testing the door locally
 
@@ -84,7 +86,7 @@ The same app runs on an iPhone, built from the same code (Spanwire/spanwire#464,
 1. Install Xcode from the Mac App Store and open it once. It asks to install more components: say yes, and tick **iOS** so the iPhone simulator comes with it (later: Xcode → Settings → Components → iOS).
 2. In Terminal, accept Xcode's licence: `sudo xcodebuild -license accept`.
 3. Rust, as for the Mac app above, then its iPhone targets: `rustup target add aarch64-apple-ios aarch64-apple-ios-sim`.
-4. In this folder: `npm ci`.
+4. `npm ci` in the repository's root (after `git submodule update --init`) and in this folder.
 
 ### In the simulator
 
@@ -124,12 +126,12 @@ It builds the app, signs it, installs it on the connected iPhone and starts it, 
 
 ### TestFlight
 
-The workflow [`testflight.yml`](.github/workflows/testflight.yml) builds the iPhone app for the App Store on one of GitHub's macOS runners, with notifications through Apple (production), and can send it to TestFlight. It builds the page in `web/` as pinned here.
+The workflow [`testflight.yml`](../.github/workflows/testflight.yml) builds the iPhone app for the App Store on one of GitHub's macOS runners, with notifications through Apple (production), and can send it to TestFlight. It bundles the web UI of the same commit.
 
 Once, in Apple's and GitHub's settings:
 
 1. An **App Store Connect API team key with the role Admin**, made by the Account Holder or an Admin in [App Store Connect](https://appstoreconnect.apple.com) under Users and Access → Integrations → App Store Connect API → Team Keys. Admin because the workflow signs with Apple's cloud-managed distribution certificate, which [requires it](https://developer.apple.com/help/account/certificates/cloud-managed-certificates/). The `.p8` file can be downloaded only once.
-2. In this repository under Settings → Environments, an environment `testflight` with **Deployment branches and tags** limited to the branch `main` and the owner as **Required reviewers** (leave **Prevent self-review** off if the owner starts the workflow), so that every run waits for the owner's approval before it gets the secrets. Protecting `main` with a required review is a second line of defence. In the environment go three secrets and one variable. Not in the repository's own Actions secrets: those every workflow on every branch can read, and this key is an Admin's.
+2. In this repository under Settings → Environments, an environment `testflight` with **Deployment branches and tags** limited to the branch `main` and tags `v*`, and the owner as **Required reviewers** (leave **Prevent self-review** off if the owner starts the workflow), so that every run waits for the owner's approval before it gets the secrets. Protecting `main` with a required review is a second line of defence. In the environment go three secrets and one variable. Not in the repository's own Actions secrets: those every workflow on every branch can read, and this key is an Admin's.
 
    | Name               | Kind     | What it is                                                                                              |
    | ------------------ | -------- | ------------------------------------------------------------------------------------------------------- |
@@ -140,8 +142,8 @@ Once, in Apple's and GitHub's settings:
 
 3. Before the first upload, an app record in App Store Connect for the identifier `app.spanwire.ios`.
 
-Then start it from `main` under Actions → TestFlight → **Run workflow**, or with `gh workflow run testflight.yml`. Without `upload` it only builds, signs and checks the `.ipa`; `gh workflow run testflight.yml -f upload=true` (or the tick box) also sends it to TestFlight. The build number is the run's number and attempt (`12.1`); the version stays the one in `src-tauri/tauri.conf.json`.
+A release's tag builds and uploads it. By hand, start it from `main` under Actions → TestFlight → **Run workflow**, or with `gh workflow run testflight.yml`. Without `upload` it only builds, signs and checks the `.ipa`; `gh workflow run testflight.yml -f upload=true` (or the tick box) also sends it to TestFlight. The build number is the run's number and attempt (`12.1`); the version is the tag's on a release, else the one in `src-tauri/tauri.conf.json`.
 
 ## Licence
 
-AGPL-3.0-only ([LICENSE](LICENSE)). Contributions need the [CLA](CLA.md).
+AGPL-3.0-only ([LICENSE](../LICENSE)). Contributions need the [CLA](../CLA.md).

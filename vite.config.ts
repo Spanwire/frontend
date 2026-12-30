@@ -1,4 +1,4 @@
-// The web UI's build (#316, ADR 0073): plain files in dist/, which the web image serves (Dockerfile) and Spanwire/native bundles.
+// The web UI's build (#316, ADR 0073): plain files in dist/, which the web image serves (Dockerfile) and the apps (native/) bundle.
 import react from "@vitejs/plugin-react";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -44,7 +44,8 @@ function toTheHub(): Record<string, ProxyOptions> {
 export default defineConfig(({ mode }) => ({
   plugins: [react(), webVersion(buildVersion(here("."))), ...(mode === "native" ? [authClientForTheApp()] : [])],
   resolve: { alias: { "@": here(".") } },
-  build: { outDir: mode === "native" ? "dist-native" : "dist", sourcemap: true },
-  server: { proxy: toTheHub() },
+  // No source maps in the apps: they would only make them bigger.
+  build: { outDir: mode === "native" ? "dist-native" : "dist", sourcemap: mode !== "native" },
+  server: { proxy: toTheHub(), watch: { ignored: ["**/native/**"] } },
   preview: { proxy: toTheHub() },
 }));

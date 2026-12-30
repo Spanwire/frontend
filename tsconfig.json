@@ -18,5 +18,5 @@
     }
   },
   "include": ["**/*.ts", "**/*.tsx"],
-  "exclude": ["node_modules", "brand", "dist", "dist-native"]
+  "exclude": ["node_modules", "brand", "dist", "dist-native", "native"]
 }

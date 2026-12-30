@@ -54,6 +54,8 @@ PY
 # The Rust library, optimized, with the bundled pages (custom-protocol), where the Xcode project links it for a release build.
 rust() {
   rustup target add "$target" >/dev/null
+  # The web UI of this checkout, which the library bundles.
+  npm --prefix "$root/.." run --silent build:native
   (cd "$root/src-tauri" && IPHONEOS_DEPLOYMENT_TARGET=18.0 cargo build --lib --release --target "$target" --features "$features")
   # The Xcode project bundles the folder assets, empty and so not in git: a fresh clone has none.
   mkdir -p "$root/src-tauri/gen/apple/assets"

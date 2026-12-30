@@ -1,5 +1,5 @@
 // This machine's stations, straight from their local doors, when the UI runs in Spanwire's app (#320, ADR 0065): what the app's bridge
-// gives as window.spanwireNative.stations, and "spanwire:local" on window after every change (Spanwire/native). Nothing of them goes to the
+// gives as window.spanwireNative.stations, and "spanwire:local" on window after every change (native/). Nothing of them goes to the
 // hub: they are read only here, and no call of client/hub.ts takes them.
 import { useEffect, useState } from "react";
 

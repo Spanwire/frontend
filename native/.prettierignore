@@ -2,7 +2,4 @@ src-tauri/target/
 src-tauri/gen/
 src-tauri/icons/
 testdata/
-CLA.md
-LICENSE
 package-lock.json
-web/

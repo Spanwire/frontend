@@ -21,7 +21,7 @@ test("the cask names the release's zip, its checksum and the app", () => {
     'cask "spanwire" do',
     'version "0.1.0"',
     'sha256 "abc123"',
-    'url "https://github.com/Spanwire/native/releases/download/v#{version}/Spanwire_#{version}.zip"',
+    'url "https://github.com/Spanwire/web/releases/download/v#{version}/Spanwire_#{version}.zip"',
     "depends_on macos: :tahoe",
     'app "Spanwire.app"',
   ]) {

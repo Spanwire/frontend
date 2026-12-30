@@ -1,4 +1,4 @@
-// A stand-in for Spanwire/native's bridge (window.spanwireNative), which makes the page Spanwire's app as far as its doors go.
+// A stand-in for native/'s bridge (window.spanwireNative), which makes the page Spanwire's app as far as its doors go.
 import type { Page } from "@playwright/test";
 
 /**

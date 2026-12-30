@@ -1,6 +1,6 @@
 // The UI's one way to the hub (ADR 0073, #316): `request` and `stream`, over one of two transports. In a browser, same-origin fetch and
 // EventSource with the session cookie, and on /api/v1 the page header (ADR 0070), so no token reaches JavaScript. In the app,
-// window.spanwireNative.hub (Spanwire/native, #318), which holds the person's token. `call` and `follow` add the types the hub's
+// window.spanwireNative.hub (native/, #318), which holds the person's token. `call` and `follow` add the types the hub's
 // descriptions give (hub-types.ts). Only .ts files import this: components get data and callbacks from their page's hook.
 import { OPERATIONS, type Operations, type Streams } from "./hub-types";
 import type { DoorStation } from "./local";
@@ -20,7 +20,7 @@ export type SocketEvent = (...event: [kind: "open"] | [kind: "message", text: st
 export type NativeSocket = { send: (data: string) => Promise<unknown>; close: () => void };
 
 /**
- * Notifications through Apple, what Spanwire's iPhone app adds to the hub (Spanwire/native's bridge, push.rs) in a build with them
+ * Notifications through Apple, what Spanwire's iPhone app adds to the hub (native/'s bridge, push.rs) in a build with them
  * (Spanwire/spanwire#464): `on` asks the person, registers the device with Apple and hands the hub its device token, resolving with it;
  * `off` asks Apple to stop and takes the token back from the hub.
  */
@@ -53,12 +53,12 @@ export type NativeHub = {
 declare global {
   /** The browser's window, with what the native app adds to it. */
   interface Window {
-    /** Set by the native app (Spanwire/native): its way to the hub, and this machine's stations by their door's name (client/local.ts). */
+    /** Set by the native app (native/): its way to the hub, and this machine's stations by their door's name (client/local.ts). */
     spanwireNative?: {
       hub: NativeHub;
       platform?: "macos" | "windows" | "linux";
       stations?: Record<string, DoorStation>;
-      /** One request to a station's local door, resolving with its response frame (Spanwire/native's bridge). */
+      /** One request to a station's local door, resolving with its response frame (native/'s bridge). */
       request?: (station: string, action: string, args: Record<string, unknown>) => Promise<{ ok?: boolean; result?: unknown; error?: string }>;
     };
   }

@@ -1,4 +1,4 @@
-// The stations table in WebKit, the engine of Spanwire's app on macOS (Spanwire/native's WKWebView): a row with both of its badges keeps its
+// The stations table in WebKit, the engine of Spanwire's app on macOS (native/'s WKWebView): a row with both of its badges keeps its
 // name readable. In WebKit a cut-short name beside badges that don't shrink once took no room at all, and the name was gone, while Chromium
 // showed it; a text check passes either way, so this one measures the name.
 import { readFileSync } from "node:fs";

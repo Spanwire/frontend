@@ -4,11 +4,12 @@
   "license": "AGPL-3.0-only",
   "scripts": {
     "tauri": "tauri",
-    "build": "tauri build --bundles app",
-    "build:linux": "tauri build --bundles deb",
+    "ui": "npm --prefix .. run build:native",
+    "build": "npm run ui && tauri build --bundles app",
+    "build:linux": "npm run ui && tauri build --bundles deb",
     "format": "prettier --write . && cargo fmt --manifest-path src-tauri/Cargo.toml",
     "format:check": "prettier --check . && cargo fmt --manifest-path src-tauri/Cargo.toml --check",
-    "acceptance:build": "tauri build --debug --no-bundle --features acceptance --config src-tauri/tauri.acceptance.conf.json",
+    "acceptance:build": "npm run ui && tauri build --debug --no-bundle --features acceptance --config src-tauri/tauri.acceptance.conf.json",
     "acceptance": "npm run acceptance:build && node --test acceptance/*.test.mjs"
   },
   "devDependencies": {

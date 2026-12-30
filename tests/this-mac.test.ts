@@ -8,7 +8,7 @@ const HELLO = fixture<NonNullable<DoorStation["hello"]> & { settings: { allowByp
 const SETTINGS = { allowBypass: HELLO.settings.allowBypass, defaultMode: HELLO.settings.defaultMode };
 const SESSIONS = fixture<{ snapshot: { sessions: NonNullable<DoorStation["sessions"]> } }>("local/sessions.json").snapshot.sessions;
 
-/** The bridge's stations, by their door's name, as Spanwire/native's door client gives them. */
+/** The bridge's stations, by their door's name, as native/'s door client gives them. */
 const BRIDGE: Record<string, DoorStation> = {
   personal: { hello: { ...HELLO, name: "personal", boundary: "connected" }, sessions: SESSIONS, error: null },
   cqse: { hello: { ...HELLO, name: "cqse", boundary: "presence" }, sessions: SESSIONS, error: null },

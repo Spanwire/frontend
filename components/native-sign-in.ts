@@ -1,4 +1,4 @@
-// Signing in inside Spanwire's app (#316, #318; Spanwire/native): the app's bundled UI never shows the hub's sign-in or consent pages. It
+// Signing in inside Spanwire's app (#316, #318; native/): the app's bundled UI never shows the hub's sign-in or consent pages. It
 // asks the app, which signs in in the system browser and comes back to its loopback port (RFC 8252), so the person's password never enters
 // the app's web view. The /sign-in page of the app's build is this one button, and back to where the person was after it.
 import { useCallback, useState } from "react";

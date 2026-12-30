@@ -1,4 +1,4 @@
-// The top of Spanwire's app window on macOS (#363), in WebKit as in the app: Spanwire/native puts the window's buttons from 20 px to
+// The top of Spanwire's app window on macOS (#363), in WebKit as in the app: native/ puts the window's buttons from 20 px to
 // 80 px, centered in the 52 px top row. The side bar's mark keeps a 16 px gap after them and sits on their center line; in full screen
 // the buttons are gone and so is their room.
 import type { Page } from "@playwright/test";
@@ -9,7 +9,7 @@ const BUTTONS_END = 80;
 const GAP = 16;
 const ROW_CENTER = 26;
 
-/** The page as the app's bridge marks it on macOS (Spanwire/native's bridge.js), optionally in full screen. */
+/** The page as the app's bridge marks it on macOS (native/'s bridge.js), optionally in full screen. */
 async function asTheMacApp(page: Page, fullscreen = false) {
   // Once the page's own <html> is parsed, as the bridge does.
   await page.addInitScript(full => {

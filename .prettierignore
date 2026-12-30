@@ -9,6 +9,8 @@ live.schema.json
 live.md
 dist/
 dist-native/
+# The apps have Prettier of their own (native/package.json).
+native/
 coverage/
 playwright-report/
 test-results/

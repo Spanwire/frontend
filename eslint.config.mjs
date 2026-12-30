@@ -150,5 +150,5 @@ export default defineConfig([
   prettier,
   // After Prettier, which turns it off: Error-prone Practices/cqse-selection-and-iteration-compound-body wants braces on every body.
   { rules: { curly: ["error", "all"] } },
-  globalIgnores(["dist/**", "dist-native/**", "brand/**", "test-results/**", "playwright-report/**", "coverage/**", "docs/**"]),
+  globalIgnores(["dist/**", "dist-native/**", "brand/**", "test-results/**", "playwright-report/**", "coverage/**", "docs/**", "native/**"]),
 ]);
