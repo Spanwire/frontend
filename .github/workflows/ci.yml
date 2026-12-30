@@ -47,7 +47,7 @@ jobs:
         with: { workspaces: src-tauri }
       - run: cargo test
         working-directory: src-tauri
-      - run: node --test src-tauri/src/*.test.mjs
+      - run: node --test src-tauri/src/*.test.mjs scripts/*.test.mjs
 
   acceptance:
     name: Acceptance
@@ -68,7 +68,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with: { workspaces: src-tauri }
       - run: npm ci
-      # Unsigned: signing waits for the Apple Developer account (Developer ID, notarization).
+      # Unsigned: only release.yml signs.
       - run: npm run build
 
   linux:
