@@ -32,7 +32,7 @@ describe("the build's plugin", () => {
   function built(version: typeof OWN | null) {
     const plugin = webVersion(version);
     const emitFile = vi.fn();
-    (plugin.generateBundle as (this: { emitFile: typeof emitFile }) => void).call({ emitFile });
+    (plugin.generateBundle as unknown as (this: { emitFile: typeof emitFile }) => void).call({ emitFile });
     return { config: (plugin.config as () => unknown)(), emitFile };
   }
 
