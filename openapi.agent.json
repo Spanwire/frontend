@@ -1645,11 +1645,8 @@
                                 "type": "object",
                                 "properties": {
                                   "plugin": {
-                                    "description": "The plugin it came through; null for one of a GitHub repository entry",
-                                    "type": [
-                                      "string",
-                                      "null"
-                                    ]
+                                    "type": "string",
+                                    "description": "The plugin it came through"
                                   },
                                   "url": {
                                     "type": "string"
@@ -1665,31 +1662,6 @@
                                   "title": {
                                     "type": "string",
                                     "description": "Its author's words"
-                                  },
-                                  "repository": {
-                                    "description": "Only for a GitHub repository entry's, as are number and labelled_by; use place and key",
-                                    "type": [
-                                      "string",
-                                      "null"
-                                    ]
-                                  },
-                                  "number": {
-                                    "anyOf": [
-                                      {
-                                        "type": "integer",
-                                        "minimum": -9007199254740991,
-                                        "maximum": 9007199254740991
-                                      },
-                                      {
-                                        "type": "null"
-                                      }
-                                    ]
-                                  },
-                                  "labelled_by": {
-                                    "type": [
-                                      "string",
-                                      "null"
-                                    ]
                                   }
                                 },
                                 "required": [
@@ -1697,10 +1669,7 @@
                                   "url",
                                   "key",
                                   "place",
-                                  "title",
-                                  "repository",
-                                  "number",
-                                  "labelled_by"
+                                  "title"
                                 ],
                                 "additionalProperties": false
                               },
@@ -2395,11 +2364,8 @@
                           "type": "object",
                           "properties": {
                             "plugin": {
-                              "description": "The plugin it came through; null for one of a GitHub repository entry",
-                              "type": [
-                                "string",
-                                "null"
-                              ]
+                              "type": "string",
+                              "description": "The plugin it came through"
                             },
                             "url": {
                               "type": "string"
@@ -2415,31 +2381,6 @@
                             "title": {
                               "type": "string",
                               "description": "Its author's words"
-                            },
-                            "repository": {
-                              "description": "Only for a GitHub repository entry's, as are number and labelled_by; use place and key",
-                              "type": [
-                                "string",
-                                "null"
-                              ]
-                            },
-                            "number": {
-                              "anyOf": [
-                                {
-                                  "type": "integer",
-                                  "minimum": -9007199254740991,
-                                  "maximum": 9007199254740991
-                                },
-                                {
-                                  "type": "null"
-                                }
-                              ]
-                            },
-                            "labelled_by": {
-                              "type": [
-                                "string",
-                                "null"
-                              ]
                             }
                           },
                           "required": [
@@ -2447,10 +2388,7 @@
                             "url",
                             "key",
                             "place",
-                            "title",
-                            "repository",
-                            "number",
-                            "labelled_by"
+                            "title"
                           ],
                           "additionalProperties": false
                         },
@@ -3053,11 +2991,8 @@
                           "type": "object",
                           "properties": {
                             "plugin": {
-                              "description": "The plugin it came through; null for one of a GitHub repository entry",
-                              "type": [
-                                "string",
-                                "null"
-                              ]
+                              "type": "string",
+                              "description": "The plugin it came through"
                             },
                             "url": {
                               "type": "string"
@@ -3073,31 +3008,6 @@
                             "title": {
                               "type": "string",
                               "description": "Its author's words"
-                            },
-                            "repository": {
-                              "description": "Only for a GitHub repository entry's, as are number and labelled_by; use place and key",
-                              "type": [
-                                "string",
-                                "null"
-                              ]
-                            },
-                            "number": {
-                              "anyOf": [
-                                {
-                                  "type": "integer",
-                                  "minimum": -9007199254740991,
-                                  "maximum": 9007199254740991
-                                },
-                                {
-                                  "type": "null"
-                                }
-                              ]
-                            },
-                            "labelled_by": {
-                              "type": [
-                                "string",
-                                "null"
-                              ]
                             }
                           },
                           "required": [
@@ -3105,10 +3015,7 @@
                             "url",
                             "key",
                             "place",
-                            "title",
-                            "repository",
-                            "number",
-                            "labelled_by"
+                            "title"
                           ],
                           "additionalProperties": false
                         },
@@ -3701,11 +3608,8 @@
                           "type": "object",
                           "properties": {
                             "plugin": {
-                              "description": "The plugin it came through; null for one of a GitHub repository entry",
-                              "type": [
-                                "string",
-                                "null"
-                              ]
+                              "type": "string",
+                              "description": "The plugin it came through"
                             },
                             "url": {
                               "type": "string"
@@ -3721,31 +3625,6 @@
                             "title": {
                               "type": "string",
                               "description": "Its author's words"
-                            },
-                            "repository": {
-                              "description": "Only for a GitHub repository entry's, as are number and labelled_by; use place and key",
-                              "type": [
-                                "string",
-                                "null"
-                              ]
-                            },
-                            "number": {
-                              "anyOf": [
-                                {
-                                  "type": "integer",
-                                  "minimum": -9007199254740991,
-                                  "maximum": 9007199254740991
-                                },
-                                {
-                                  "type": "null"
-                                }
-                              ]
-                            },
-                            "labelled_by": {
-                              "type": [
-                                "string",
-                                "null"
-                              ]
                             }
                           },
                           "required": [
@@ -3753,10 +3632,7 @@
                             "url",
                             "key",
                             "place",
-                            "title",
-                            "repository",
-                            "number",
-                            "labelled_by"
+                            "title"
                           ],
                           "additionalProperties": false
                         },
@@ -4388,11 +4264,8 @@
                           "type": "object",
                           "properties": {
                             "plugin": {
-                              "description": "The plugin it came through; null for one of a GitHub repository entry",
-                              "type": [
-                                "string",
-                                "null"
-                              ]
+                              "type": "string",
+                              "description": "The plugin it came through"
                             },
                             "url": {
                               "type": "string"
@@ -4408,31 +4281,6 @@
                             "title": {
                               "type": "string",
                               "description": "Its author's words"
-                            },
-                            "repository": {
-                              "description": "Only for a GitHub repository entry's, as are number and labelled_by; use place and key",
-                              "type": [
-                                "string",
-                                "null"
-                              ]
-                            },
-                            "number": {
-                              "anyOf": [
-                                {
-                                  "type": "integer",
-                                  "minimum": -9007199254740991,
-                                  "maximum": 9007199254740991
-                                },
-                                {
-                                  "type": "null"
-                                }
-                              ]
-                            },
-                            "labelled_by": {
-                              "type": [
-                                "string",
-                                "null"
-                              ]
                             }
                           },
                           "required": [
@@ -4440,10 +4288,7 @@
                             "url",
                             "key",
                             "place",
-                            "title",
-                            "repository",
-                            "number",
-                            "labelled_by"
+                            "title"
                           ],
                           "additionalProperties": false
                         },
@@ -5074,11 +4919,8 @@
                           "type": "object",
                           "properties": {
                             "plugin": {
-                              "description": "The plugin it came through; null for one of a GitHub repository entry",
-                              "type": [
-                                "string",
-                                "null"
-                              ]
+                              "type": "string",
+                              "description": "The plugin it came through"
                             },
                             "url": {
                               "type": "string"
@@ -5094,31 +4936,6 @@
                             "title": {
                               "type": "string",
                               "description": "Its author's words"
-                            },
-                            "repository": {
-                              "description": "Only for a GitHub repository entry's, as are number and labelled_by; use place and key",
-                              "type": [
-                                "string",
-                                "null"
-                              ]
-                            },
-                            "number": {
-                              "anyOf": [
-                                {
-                                  "type": "integer",
-                                  "minimum": -9007199254740991,
-                                  "maximum": 9007199254740991
-                                },
-                                {
-                                  "type": "null"
-                                }
-                              ]
-                            },
-                            "labelled_by": {
-                              "type": [
-                                "string",
-                                "null"
-                              ]
                             }
                           },
                           "required": [
@@ -5126,10 +4943,7 @@
                             "url",
                             "key",
                             "place",
-                            "title",
-                            "repository",
-                            "number",
-                            "labelled_by"
+                            "title"
                           ],
                           "additionalProperties": false
                         },
@@ -5753,11 +5567,8 @@
                           "type": "object",
                           "properties": {
                             "plugin": {
-                              "description": "The plugin it came through; null for one of a GitHub repository entry",
-                              "type": [
-                                "string",
-                                "null"
-                              ]
+                              "type": "string",
+                              "description": "The plugin it came through"
                             },
                             "url": {
                               "type": "string"
@@ -5773,31 +5584,6 @@
                             "title": {
                               "type": "string",
                               "description": "Its author's words"
-                            },
-                            "repository": {
-                              "description": "Only for a GitHub repository entry's, as are number and labelled_by; use place and key",
-                              "type": [
-                                "string",
-                                "null"
-                              ]
-                            },
-                            "number": {
-                              "anyOf": [
-                                {
-                                  "type": "integer",
-                                  "minimum": -9007199254740991,
-                                  "maximum": 9007199254740991
-                                },
-                                {
-                                  "type": "null"
-                                }
-                              ]
-                            },
-                            "labelled_by": {
-                              "type": [
-                                "string",
-                                "null"
-                              ]
                             }
                           },
                           "required": [
@@ -5805,10 +5591,7 @@
                             "url",
                             "key",
                             "place",
-                            "title",
-                            "repository",
-                            "number",
-                            "labelled_by"
+                            "title"
                           ],
                           "additionalProperties": false
                         },
@@ -6411,11 +6194,8 @@
                           "type": "object",
                           "properties": {
                             "plugin": {
-                              "description": "The plugin it came through; null for one of a GitHub repository entry",
-                              "type": [
-                                "string",
-                                "null"
-                              ]
+                              "type": "string",
+                              "description": "The plugin it came through"
                             },
                             "url": {
                               "type": "string"
@@ -6431,31 +6211,6 @@
                             "title": {
                               "type": "string",
                               "description": "Its author's words"
-                            },
-                            "repository": {
-                              "description": "Only for a GitHub repository entry's, as are number and labelled_by; use place and key",
-                              "type": [
-                                "string",
-                                "null"
-                              ]
-                            },
-                            "number": {
-                              "anyOf": [
-                                {
-                                  "type": "integer",
-                                  "minimum": -9007199254740991,
-                                  "maximum": 9007199254740991
-                                },
-                                {
-                                  "type": "null"
-                                }
-                              ]
-                            },
-                            "labelled_by": {
-                              "type": [
-                                "string",
-                                "null"
-                              ]
                             }
                           },
                           "required": [
@@ -6463,10 +6218,7 @@
                             "url",
                             "key",
                             "place",
-                            "title",
-                            "repository",
-                            "number",
-                            "labelled_by"
+                            "title"
                           ],
                           "additionalProperties": false
                         },
@@ -9358,6 +9110,32 @@
                             }
                           ]
                         },
+                        "tokens": {
+                          "type": "object",
+                          "properties": {
+                            "input": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 1000000000000000
+                            },
+                            "output": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 1000000000000000
+                            },
+                            "cached": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 1000000000000000
+                            },
+                            "thought": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 1000000000000000
+                            }
+                          },
+                          "additionalProperties": false
+                        },
                         "subagents": {
                           "default": [],
                           "maxItems": 200,
@@ -10210,6 +9988,32 @@
                               "type": "null"
                             }
                           ]
+                        },
+                        "tokens": {
+                          "type": "object",
+                          "properties": {
+                            "input": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 1000000000000000
+                            },
+                            "output": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 1000000000000000
+                            },
+                            "cached": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 1000000000000000
+                            },
+                            "thought": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 1000000000000000
+                            }
+                          },
+                          "additionalProperties": false
                         },
                         "subagents": {
                           "default": [],

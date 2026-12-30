@@ -280,10 +280,7 @@ describe("tasks of the same issue (#95)", () => {
       key: "acme/app#7",
       place: "acme/app",
       url: "https://github.com/acme/app/issues/7",
-      repository: null,
-      number: null,
       title: "One issue, two tasks",
-      labelled_by: null,
       ...more,
     }) as never;
 
@@ -300,14 +297,7 @@ describe("tasks of the same issue (#95)", () => {
     expect(sibs.map(t => t.id)).toEqual(["earlier", "later"]);
   });
 
-  it("falls back to repository and number for a hub from before plugins, and finds none without an issue", () => {
-    const legacy = { repository: "acme/app", number: 7 } as never;
-    expect(
-      siblingsOf(task({ id: "me", issue: legacy }), [
-        task({ id: "sib", issue: legacy }),
-        task({ id: "other", issue: { repository: "acme/app", number: 8 } as never }),
-      ]).map(t => t.id),
-    ).toEqual(["sib"]);
+  it("finds none without an issue", () => {
     expect(siblingsOf(task(), [task({ id: "x" })])).toEqual([]);
   });
 
