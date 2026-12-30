@@ -3,7 +3,7 @@ import { call } from "@/client/hub";
 import type { Event, Task, TaskWhole } from "@/client/types";
 import { fill } from "@/components/fill";
 import { done, given, type Done } from "../sessions/run-as";
-import type { TasksCopy } from "./board";
+import { siblingsOf, type TasksCopy } from "./board";
 
 /** Adds a task to a workspace: its text, and the station and the agent only when one was chosen (else any that fits). */
 export async function postTask(input: { text: string; workspace: string; station: string; agent: string }) {
@@ -55,6 +55,33 @@ export const finishFor = (t: TasksCopy) => (task: Pick<Task, "id" | "claim">) =>
 export async function readTask(id: string): Promise<TaskWhole | null> {
   const r = await call("getTask", { params: { task: id } });
   return r.ok ? r.value : null;
+}
+
+/** How many pages of listTasks siblingsOfTask reads at most, so the task page never waits through a whole workspace's history. */
+export const SIBLING_PAGES = 5;
+
+/** The other tasks of this task's issue in its workspace, via listTasks (the hub has no operation by issue), paging at most SIBLING_PAGES pages of 200, stopping at a short page. */
+export async function siblingsOfTask(task: TaskWhole): Promise<Task[]> {
+  if (!task.issue) {
+    return [];
+  }
+  const found: Task[] = [];
+  let before: string | undefined;
+  for (let page = 0; page < SIBLING_PAGES; page++) {
+    const r = await call("listTasks", { query: { workspace: task.workspace.id, limit: 200, ...(before ? { before } : {}) } });
+    if (!r.ok) {
+      return found;
+    }
+    found.push(...siblingsOf(task, r.value.tasks));
+    if (r.value.tasks.length < 200) {
+      return found;
+    }
+    before = r.value.tasks.at(-1)?.id;
+    if (!before) {
+      return found;
+    }
+  }
+  return found;
 }
 
 /** What happened to a task: its workspace's task activity, the newest 200 entries, this task's oldest first. */

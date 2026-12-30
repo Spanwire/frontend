@@ -153,13 +153,21 @@ function CardFinish({ finish, t }: { finish: Finish; t: TasksCopy }) {
   );
 }
 
-type CardProps = { task: Task; sessions: SessionView[]; finish?: (task: Task) => Finish; t: TasksCopy; when: (at: string) => string; nameWorkspace?: boolean };
+type CardProps = {
+  task: Task;
+  sessions: SessionView[];
+  finish?: (task: Task) => Finish;
+  t: TasksCopy;
+  when: (at: string) => string;
+  nameWorkspace?: boolean;
+  siblings?: number;
+};
 
 /**
  * One task as a card; the whole card opens the task, "Needs you" and "Stopped without a result" open its session, and a stalled task offers
  * Mark as done and Mark as failed right there (#466). On the board of every workspace (WEB #123) the card names its workspace.
  */
-export function TaskCard({ task, sessions, finish, t, when, nameWorkspace }: CardProps) {
+export function TaskCard({ task, sessions, finish, t, when, nameWorkspace, siblings }: CardProps) {
   const session = task.state === "claimed" ? holderSession(task, sessions) : null;
   const look = holderLook(task, session);
   return (
@@ -171,6 +179,7 @@ export function TaskCard({ task, sessions, finish, t, when, nameWorkspace }: Car
       <Link href={task.path} className="text-sm break-words whitespace-pre-line outline-none after:absolute after:inset-0 after:rounded-xl line-clamp-3">
         {task.issue ? task.issue.title : firstLines(task.text)}
       </Link>
+      {siblings ? <p className="text-label text-muted-foreground">{siblings === 1 ? t.sameIssueOne : fill(t.sameIssueMany, { count: siblings })}</p> : null}
       <Facts task={task} session={session} t={t} when={when} nameWorkspace={nameWorkspace} />
       {(look || task.state !== "open") && (
         <div className="flex flex-wrap gap-2 empty:hidden">
