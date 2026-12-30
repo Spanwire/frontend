@@ -14,7 +14,7 @@ afterEach(() => vi.unstubAllGlobals());
 describe("the MCP install command", () => {
   it("names the hub's endpoint and the agent's token", () => {
     expect(claudeMcpAdd("https://hub.example", "sw_abc")).toBe(
-      'claude mcp add --transport http spanwire https://hub.example/mcp --header "Authorization: Bearer sw_abc"',
+      'claude mcp add --scope user --transport http spanwire https://hub.example/mcp --header "Authorization: Bearer sw_abc"',
     );
   });
 
