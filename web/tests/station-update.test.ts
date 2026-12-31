@@ -89,7 +89,7 @@ describe("above the stations (#67)", () => {
   });
 
   it("says what looking for a new version came to, in both languages", () => {
-    expect(releaseFound({ latest: "0.25.0", error: null }, EN)).toEqual({ ok: true, text: "The latest station version is 0.25.0." });
+    expect(releaseFound({ latest: "0.25.0", error: null }, EN)).toEqual({ ok: true, text: "The latest spanwire version is 0.25.0." });
     expect(releaseFound({ latest: "0.25.0", error: null }, DE)).toEqual({ ok: true, text: "Die neueste Version der Station ist 0.25.0." });
     expect(releaseFound({ latest: null, error: null }, EN)).toEqual({ ok: true, text: "Spanwire knows no station version yet." });
     expect(releaseFound({ latest: "0.25.0", error: "GitHub didn't answer" }, EN)).toEqual({ ok: false, text: EN.checkFailed });

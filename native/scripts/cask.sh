@@ -3,7 +3,7 @@
 set -eu
 cat <<CASK
 # Written by Spanwire/frontend's release workflow. Do not edit.
-cask "spanwire" do
+cask "spanwire-app" do
   version "${1:?version}"
   sha256 "${2:?sha256}"
 

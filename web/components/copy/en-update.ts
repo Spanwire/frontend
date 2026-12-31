@@ -10,7 +10,7 @@ export const EN_UPDATE = {
   updateAllDone: "All {total} stations are up to date now.",
   updateAllPartly: "{done} of {total} stations are up to date now.",
   checkNow: "Check for a new version",
-  checkedLatest: "The latest station version is {version}.",
+  checkedLatest: "The latest spanwire version is {version}.",
   checkedNone: "Spanwire knows no station version yet.",
   checkFailed: "GitHub didn't answer. Try again in a minute.",
   updateRefused: "{name} wasn't updated. {error}",

@@ -16,7 +16,7 @@ async function connectStation(page: Page, baseURL: string): Promise<FakeStation>
   await page.getByRole("dialog").getByRole("button", { name: "Add station" }).click();
   const install = (await page.getByTestId("install-command").textContent())!;
   await page.getByRole("dialog").getByRole("button", { name: "Close" }).click();
-  const st = new FakeStation(req => fetch(req), baseURL, install.match(/STATION_TOKEN=(\S+)/)![1]!);
+  const st = new FakeStation(req => fetch(req), baseURL, install.match(/SPANWIRE_STATION_TOKEN=(\S+)/)![1]!);
   expect((await st.connect()).status).toBe(200);
   expect((await st.sendSnapshot(fixture("snapshot-driven.json"))).status).toBe(204);
   return st;

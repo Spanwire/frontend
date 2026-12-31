@@ -12,8 +12,8 @@ Spanwire's apps: the web UI, bundled in a [Tauri](https://tauri.app) app, with t
 On a Mac with macOS 26 or later:
 
 ```sh
-brew install --cask spanwire/tap/spanwire
-brew upgrade --cask spanwire       # later
+brew install --cask spanwire/tap/spanwire-app
+brew upgrade --cask spanwire-app       # later
 ```
 
 Delete an app you built yourself from Applications first: Homebrew doesn't overwrite it.
@@ -72,12 +72,12 @@ A station's door lets in only an app signed with the Team ID and app identifier 
 3. Build a station whose door expects it, from Spanwire/station's `station/` folder:
 
    ```sh
-   M=github.com/Spanwire/station/station/internal/door
+   M=github.com/Spanwire/cli/station/internal/door
    CGO_ENABLED=1 go build -o /tmp/station-door -ldflags "-X $M.TeamID=<Team ID> -X $M.AppID=app.spanwire.native" ./cmd/station
    ```
 
 4. Run it with a configuration of its own whose `boundary` is `local` (no `url`, no `token`, its own `dataDir`): `/tmp/station-door run --name door-test --config <file>`. Its log says `local door open … signed=true`, and the app shows it under "This Mac".
-5. It installs a launchd service for its driven sessions; remove it afterwards: `launchctl bootout gui/$(id -u)/spanwire-station-sessions-door-test` and delete `~/Library/LaunchAgents/spanwire-station-sessions-door-test.plist`.
+5. It installs a launchd service for its driven sessions; remove it afterwards: `launchctl bootout gui/$(id -u)/spanwire-sessions-door-test` and delete `~/Library/LaunchAgents/spanwire-sessions-door-test.plist`.
 
 ## The app on the iPhone
 

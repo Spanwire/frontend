@@ -16,7 +16,7 @@ async function addStation(page: Page, email = "bea@example.com"): Promise<string
   await page.getByRole("dialog").getByRole("button", { name: "Add station" }).click();
   const install = (await page.getByTestId("install-command").textContent())!;
   await page.getByRole("dialog").getByRole("button", { name: "Close" }).click();
-  return install.match(/STATION_TOKEN=(\S+)/)![1]!;
+  return install.match(/SPANWIRE_STATION_TOKEN=(\S+)/)![1]!;
 }
 
 /** What the question of the batch asks. */

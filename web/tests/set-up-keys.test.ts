@@ -94,9 +94,9 @@ describe("making a set-up key (#77)", () => {
 
   it("shows the key once, with the command that uses it and where it belongs", () => {
     const out = render(createElement(MadeKeyView, { made: { name: "lab", key: KEY }, origin: ORIGIN, close: noop, t: EN }));
-    expect(setUpCommand(KEY, ORIGIN)).toBe(`STATION_SET_UP_KEY=${KEY} station install --url ${ORIGIN}`);
+    expect(setUpCommand(KEY, ORIGIN)).toBe(`SPANWIRE_SET_UP_KEY=${KEY} spanwire install --url ${ORIGIN}`);
     expect(out).toMatch(new RegExp(`data-testid="set-up-key"[^>]*>${KEY}</code>`));
-    expect(out).toMatch(new RegExp(`data-testid="set-up-command"[^>]*>STATION_SET_UP_KEY=${KEY} station install --url https://spanwire\\.example</code>`));
+    expect(out).toMatch(new RegExp(`data-testid="set-up-command"[^>]*>SPANWIRE_SET_UP_KEY=${KEY} spanwire install --url https://spanwire\\.example</code>`));
     expect(out).toContain(EN.shownOnce);
     expect(out).toContain(EN.vault);
     expect(list([made.setUpKey])).not.toContain(KEY);
