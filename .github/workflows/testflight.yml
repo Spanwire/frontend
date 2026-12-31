@@ -30,7 +30,7 @@ jobs:
       - uses: actions/checkout@v7
         with: { submodules: true, persist-credentials: false }
       - uses: ./.github/actions/app-ui
-      - uses: actions/cache/save@v4
+      - uses: actions/cache/save@v6
         with:
           path: web/dist-native
           key: testflight-ui-${{ github.run_id }}-${{ github.run_attempt }}
@@ -71,7 +71,7 @@ jobs:
       # No build cache: what is signed is built anew.
       - uses: actions/checkout@v7
       - name: Get the web UI
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: web/dist-native
           key: testflight-ui-${{ github.run_id }}-${{ github.run_attempt }}

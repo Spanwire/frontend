@@ -115,7 +115,7 @@ jobs:
           sed "s|^SF:$GITHUB_WORKSPACE/|SF:|" "$RUNNER_TEMP/rust.info" > ../coverage/lcov.info
         working-directory: native/src-tauri
       # For Coverage Upload, through the Actions cache, as in ci.yml.
-      - uses: actions/cache/save@v4
+      - uses: actions/cache/save@v6
         with:
           path: native/coverage/lcov.info
           key: native-lcov-${{ github.run_id }}-${{ github.run_attempt }}
@@ -129,7 +129,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/cache/restore@v4
+      - uses: actions/cache/restore@v6
         with:
           path: native/coverage/lcov.info
           key: native-lcov-${{ github.run_id }}-${{ github.run_attempt }}
