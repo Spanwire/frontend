@@ -20,7 +20,7 @@ function tap(t) {
   git(join(dir, "one"), "commit", "-qm", "start");
   git(join(dir, "one"), "push", "-q", "origin", "HEAD:main");
   git(dir, "clone", "-q", "origin.git", "two");
-  return { dir, one: join(dir, "one"), two: join(dir, "two"), cask: () => git(join(dir, "origin.git"), "show", "main:Casks/spanwire.rb") };
+  return { dir, one: join(dir, "one"), two: join(dir, "two"), cask: () => git(join(dir, "origin.git"), "show", "main:Casks/spanwire-app.rb") };
 }
 
 test("the cask reaches the tap although another release pushed to it meanwhile", (t) => {

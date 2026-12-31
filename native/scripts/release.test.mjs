@@ -18,7 +18,7 @@ test("any other tag is refused", () => {
 test("the cask names the release's zip, its checksum and the app", () => {
   const cask = run("cask.sh", "0.1.0", "abc123");
   for (const line of [
-    'cask "spanwire" do',
+    'cask "spanwire-app" do',
     'version "0.1.0"',
     'sha256 "abc123"',
     'url "https://github.com/Spanwire/frontend/releases/download/v#{version}/Spanwire_#{version}.zip"',

@@ -12,8 +12,8 @@ Spanwire's apps: the web UI, bundled in a [Tauri](https://tauri.app) app, with t
 On a Mac with macOS 26 or later:
 
 ```sh
-brew install --cask spanwire/tap/spanwire
-brew upgrade --cask spanwire       # later
+brew install --cask spanwire/tap/spanwire-app
+brew upgrade --cask spanwire-app       # later
 ```
 
 Delete an app you built yourself from Applications first: Homebrew doesn't overwrite it.
