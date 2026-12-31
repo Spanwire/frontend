@@ -8,6 +8,7 @@ on:
     paths:
       - native/**
       - web/client/**
+      - web/scripts/**
       - web/package-lock.json
       - web/vite.config.ts
       - .github/actions/app-ui/**
@@ -104,10 +105,42 @@ jobs:
       - run: npm ci
       - run: cargo clippy --all-targets -- -D warnings
         working-directory: native/src-tauri
-      - run: cargo test
+      # With coverage for Teamscale: the same tests as on macOS, run once here. Its paths start at the repository's root, as the web's do.
+      - run: rustup component add llvm-tools-preview
+      - uses: taiki-e/install-action@v2
+        with: { tool: cargo-llvm-cov }
+      - run: |
+          cargo llvm-cov --lcov --output-path "$RUNNER_TEMP/rust.info"
+          mkdir -p ../coverage
+          sed "s|^SF:$GITHUB_WORKSPACE/|SF:|" "$RUNNER_TEMP/rust.info" > ../coverage/lcov.info
         working-directory: native/src-tauri
+      # For Coverage Upload, through the Actions cache, as in ci.yml.
+      - uses: actions/cache/save@v4
+        with:
+          path: native/coverage/lcov.info
+          key: native-lcov-${{ github.run_id }}-${{ github.run_attempt }}
       # The .deb only: the AppImage takes much longer to build (the README says how).
       - run: npm run tauri -- build --bundles deb
+
+  # A job of its own, so Teamscale's key is never on a runner that ran the crates' build scripts.
+  coverage-upload:
+    name: Coverage Upload (Native Tests)
+    needs: linux
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache/restore@v4
+        with:
+          path: native/coverage/lcov.info
+          key: native-lcov-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: native-lcov-${{ github.run_id }}-
+          fail-on-cache-miss: true
+      - uses: ./.github/actions/teamscale-coverage
+        with:
+          lcov-dir: native/coverage
+          partition: Native Tests
+          user: ${{ vars.TEAMSCALE_USER }}
+          accesskey: ${{ secrets.TEAMSCALE_ACCESS_KEY }}
 
   ios:
     name: iOS build

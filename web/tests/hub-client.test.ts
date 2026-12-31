@@ -1,11 +1,7 @@
 // The UI's hub client (#316, ADR 0073): in a browser, same-origin fetch with the page header and EventSource; in the app, the native
-// transport; typed calls by operationId with their path, query and body; and the generated types kept up to date with the descriptions.
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+// transport; and typed calls by operationId with their path, query and body.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { call, CHANGED, follow, once, pathOf, request, stream } from "@/client/hub";
-// @ts-expect-error: a plain module without types
-import { hubTypes } from "@/scripts/hub-types.mjs";
 
 /** An EventSource that records its listeners, so a test can send it events. */
 class FakeSource {
@@ -108,12 +104,6 @@ describe("in Spanwire's app", () => {
     const on = vi.fn();
     expect(stream("/api/live/notifications", ["notifications"], on)).toBe(stop);
     expect(hub.stream).toHaveBeenCalledWith("/api/live/notifications", ["notifications"], on, expect.any(Function));
-  });
-});
-
-describe("client/hub-types.ts", () => {
-  it("is what openapi.json and live.schema.json give (npm run generate)", async () => {
-    expect(readFileSync(join(import.meta.dirname, "..", "client", "hub-types.ts"), "utf8")).toBe(await hubTypes());
   });
 });
 

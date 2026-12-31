@@ -47,6 +47,8 @@ npm run build                     # src-tauri/target/release/bundle/macos/Spanwi
 npm run format:check && (cd src-tauri && cargo clippy --all-targets -- -D warnings)
 ```
 
+The web UI's build and `cargo test` first fetch the hub's API files from `Spanwire/api`, so both need the network; `SPANWIRE_API_DIR` takes them from a folder instead ([web/README.md](../web/README.md#the-hubs-api)).
+
 ### On Linux
 
 Rust from rustup (`curl https://sh.rustup.rs -sSf | sh`) and Node, then Debian/Ubuntu's build prerequisites:
