@@ -24,7 +24,7 @@
     "test": "vitest run",
     "pretest:e2e": "npm run generate",
     "test:e2e": "playwright test",
-    "generate": "node scripts/hub-api.mjs && node scripts/hub-types.mjs"
+    "generate": "node --use-system-ca scripts/hub-api.mjs && node scripts/hub-types.mjs"
   },
   "dependencies": {
     "@agentclientprotocol/sdk": "2.16.0",

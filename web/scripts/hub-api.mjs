@@ -4,9 +4,10 @@
 // none of them behind.
 //
 // The last download is kept in the user's cache folder (cacheRoot()), outside the repository: a run whose main is the cached commit takes it
-// from there. When GitHub can't be reached at all (no HTTP answer: DNS, connection, TLS, timeout), a developer's computer takes the cached
-// commit with a warning; CI (CI set, as GitHub Actions does in every workflow) and the image's build (Dockerfile sets CI) fail instead. An
-// HTTP error answer, a main that can't be found, a broken archive or one that lacks a file is never "offline": that fails everywhere.
+// from there. When GitHub doesn't say which commit main is at (no HTTP answer: DNS, connection, timeout), a developer's computer takes the
+// cached commit with a warning; CI (CI set, as GitHub Actions does in every workflow) and the image's build (Dockerfile sets CI) fail
+// instead. A certificate that isn't trusted, an HTTP error answer, a main that can't be found, and an archive that can't be downloaded, is
+// broken or lacks a file are never "offline": that fails everywhere. Run it with --use-system-ca, so a CA the computer trusts is trusted here.
 // It imports only Node's own modules, so the apps' tests can run it too (native/src-tauri/src/door.rs).
 import { execFileSync } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
@@ -21,7 +22,39 @@ const WEB = join(import.meta.dirname, "..");
 const MANIFEST = "manifest.json";
 const CURRENT = "current";
 
-/** GitHub gave no HTTP answer at all: the only failure a developer's computer may answer with the cached download. */
+// Node's codes for a certificate it doesn't accept (https://nodejs.org/api/tls.html#x509-certificate-error-codes, and the host name's).
+const CERTIFICATE_ERRORS = new Set([
+  "CERT_CHAIN_TOO_LONG",
+  "CERT_HAS_EXPIRED",
+  "CERT_NOT_YET_VALID",
+  "CERT_REJECTED",
+  "CERT_REVOKED",
+  "CERT_SIGNATURE_FAILURE",
+  "CERT_UNTRUSTED",
+  "CRL_HAS_EXPIRED",
+  "CRL_NOT_YET_VALID",
+  "CRL_SIGNATURE_FAILURE",
+  "DEPTH_ZERO_SELF_SIGNED_CERT",
+  "ERROR_IN_CERT_NOT_AFTER_FIELD",
+  "ERROR_IN_CERT_NOT_BEFORE_FIELD",
+  "ERROR_IN_CRL_LAST_UPDATE_FIELD",
+  "ERROR_IN_CRL_NEXT_UPDATE_FIELD",
+  "ERR_TLS_CERT_ALTNAME_INVALID",
+  "HOSTNAME_MISMATCH",
+  "INVALID_CA",
+  "INVALID_PURPOSE",
+  "PATH_LENGTH_EXCEEDED",
+  "SELF_SIGNED_CERT_IN_CHAIN",
+  "UNABLE_TO_DECODE_ISSUER_PUBLIC_KEY",
+  "UNABLE_TO_DECRYPT_CERT_SIGNATURE",
+  "UNABLE_TO_DECRYPT_CRL_SIGNATURE",
+  "UNABLE_TO_GET_CRL",
+  "UNABLE_TO_GET_ISSUER_CERT",
+  "UNABLE_TO_GET_ISSUER_CERT_LOCALLY",
+  "UNABLE_TO_VERIFY_LEAF_SIGNATURE",
+]);
+
+/** GitHub gave no HTTP answer at all; for the ref listing, the only failure a developer's computer may answer with the cached download. */
 export class Unreachable extends Error {}
 
 /** Where the user's caches go: ~/Library/Caches on a Mac, %LOCALAPPDATA% on Windows, else $XDG_CACHE_HOME or ~/.cache. */
@@ -40,7 +73,7 @@ export function isCI(env = process.env) {
   return ci !== "" && ci !== "0" && ci !== "false";
 }
 
-/** The body of a successful GET; no answer at all throws Unreachable, an answer other than 2xx a plain Error. */
+/** The body of a successful GET; no answer at all throws Unreachable, a refused certificate or an answer other than 2xx a plain Error. */
 async function get(fetcher, url) {
   let body;
   try {
@@ -51,6 +84,9 @@ async function get(fetcher, url) {
       body = Buffer.from(await res.arrayBuffer());
     }
   } catch (error) {
+    if (CERTIFICATE_ERRORS.has(error.cause?.code)) {
+      throw new Error(`${url}: its certificate is not trusted (${error.cause.code})`, { cause: error });
+    }
     throw new Unreachable(`${url} could not be reached: ${error.cause?.code ?? error.cause?.message ?? error.message}`, { cause: error });
   }
   if (body instanceof Error) {
@@ -76,6 +112,15 @@ function walk(folder, under = folder) {
     .sort();
 }
 
+/** The API files `folder` lacks. */
+const missingIn = folder => FILES.filter(file => !existsSync(join(folder, file)));
+
+/** `folder`, if it has every API file; else fails, naming what `origin` lacks. */
+function complete(folder, origin) {
+  const missing = missingIn(folder);
+  return missing.length ? fail(`${origin} lacks ${missing.join(", ")}`) : folder;
+}
+
 const sha256 = file => createHash("sha256").update(readFileSync(file)).digest("hex");
 
 /** The cached download, if whole: the commit `current` names, with every file the manifest lists and nothing changed. Else null. */
@@ -92,7 +137,7 @@ function readCache(cache) {
     const whole =
       manifest.commit === commit &&
       JSON.stringify(files) === JSON.stringify(listed) &&
-      FILES.every(file => existsSync(join(folder, "files", file))) &&
+      missingIn(join(folder, "files")).length === 0 &&
       files.every(file => sha256(join(folder, "files", file)) === manifest.files[file]);
     return whole ? { commit, folder: join(folder, "files"), downloadedAt: new Date(manifest.downloadedAt) } : null;
   } catch {
@@ -109,10 +154,7 @@ function unpack(staging, archive, commit, now) {
   } catch (error) {
     throw new Error(`${REPOSITORY} ${commit}: the archive is broken (${String(error.stderr ?? error.message).trim()})`);
   }
-  const missing = FILES.filter(file => !existsSync(join(unpacked, file)));
-  if (missing.length) {
-    throw new Error(`${REPOSITORY} ${commit} lacks ${missing.join(", ")}`);
-  }
+  complete(unpacked, `${REPOSITORY} ${commit}`);
   const entry = join(staging, "entry");
   for (const file of FILES) {
     cpSync(join(unpacked, file), join(entry, "files", file), { recursive: true });
@@ -162,18 +204,14 @@ export function age(then, now) {
   return `${n} ${unit}${n === 1 ? "" : "s"}`;
 }
 
-/** The newest main, from the cache when it holds that commit; on a developer's computer without GitHub, the cached one with a warning. */
+/** The newest main, from the cache when it holds that commit; when a developer's computer can't ask for it, the cached one with a warning. */
 async function newest({ fetcher, cache, mayFallBack, now, warn }) {
+  const cached = readCache(cache);
+  let commit;
   try {
-    const commit = await newestCommit(fetcher);
-    const cached = readCache(cache);
-    if (cached?.commit === commit) {
-      return { origin: `${REPOSITORY} ${commit} (cached)`, folder: cached.folder };
-    }
-    return { origin: `${REPOSITORY} ${commit}`, folder: (await download(fetcher, cache, commit, now)).folder };
+    commit = await newestCommit(fetcher);
   } catch (error) {
-    const cached = error instanceof Unreachable && mayFallBack ? readCache(cache) : null;
-    if (!cached) {
+    if (!(error instanceof Unreachable && mayFallBack && cached)) {
       throw error;
     }
     warn(
@@ -182,6 +220,10 @@ async function newest({ fetcher, cache, mayFallBack, now, warn }) {
     );
     return { origin: `${REPOSITORY} ${cached.commit} (cached, GitHub unreachable)`, folder: cached.folder };
   }
+  if (cached?.commit === commit) {
+    return { origin: `${REPOSITORY} ${commit} (cached)`, folder: cached.folder };
+  }
+  return { origin: `${REPOSITORY} ${commit}`, folder: (await download(fetcher, cache, commit, now)).folder };
 }
 
 /**
@@ -200,11 +242,9 @@ export async function fetchHubApi({
   for (const file of FILES) {
     rmSync(join(to, file), { recursive: true, force: true });
   }
-  const { origin, folder } = from ? { origin: resolve(from), folder: resolve(from) } : await newest({ fetcher, cache, mayFallBack, now, warn });
-  const missing = FILES.filter(file => !existsSync(join(folder, file)));
-  if (missing.length) {
-    throw new Error(`${origin} lacks ${missing.join(", ")}`);
-  }
+  const { origin, folder } = from
+    ? { origin: resolve(from), folder: complete(resolve(from), resolve(from)) }
+    : await newest({ fetcher, cache, mayFallBack, now, warn });
   try {
     for (const file of FILES) {
       cpSync(join(folder, file), join(to, file), { recursive: true });
