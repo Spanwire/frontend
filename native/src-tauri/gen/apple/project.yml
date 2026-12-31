@@ -45,6 +45,8 @@ targets:
       path: spanwire_iOS/Info.plist
       properties:
         LSRequiresIPhoneOS: true
+        # Only the encryption of Apple's systems (TLS) and hashing, so an upload asks no export question (#694).
+        ITSAppUsesNonExemptEncryption: false
         UILaunchStoryboardName: LaunchScreen
         UIRequiredDeviceCapabilities: [arm64, metal]
         UISupportedInterfaceOrientations:
