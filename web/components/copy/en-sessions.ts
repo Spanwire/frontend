@@ -82,7 +82,7 @@ export const EN_SESSIONS = {
   updateStation: "Update this station: it speaks an old protocol",
   revoke: "Revoke",
   revokeTitle: "Revoke {name}?",
-  revokeBody: "Its token stops working and it is disconnected at once. Sessions on the server keep running; agents bound to it are unbound.",
+  revokeBody: "Its token stops working at once. Sessions keep running, except those in containers: they stop, and their files stay. Agents are unbound.",
   keepIt: "Keep it",
   revokeConfirm: "Revoke {name}",
   revoked: "Revoked {name}.",

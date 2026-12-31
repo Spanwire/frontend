@@ -85,7 +85,7 @@ export const DE_SESSIONS: Copy["sessions"] = {
   updateStation: "Aktualisiere diese Station: Sie spricht ein altes Protokoll",
   revoke: "Widerrufen",
   revokeTitle: "{name} widerrufen?",
-  revokeBody: "Ihr Token gilt sofort nicht mehr, und sie wird getrennt. Die Sitzungen auf dem Server laufen weiter; an sie gebundene Agenten werden gelöst.",
+  revokeBody: "Ihr Token gilt nicht mehr, sie wird getrennt. Sitzungen laufen weiter, die in Containern stoppen, ihre Dateien bleiben. Agenten werden gelöst.",
   keepIt: "Behalten",
   revokeConfirm: "{name} widerrufen",
   revoked: "{name} widerrufen.",
