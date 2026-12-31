@@ -1,6 +1,6 @@
 //! The client of this machine's stations' local doors (station ADR 0017). Each station opens a Unix socket in one
 //! folder; only a process signed as Spanwire's app gets in. Over it, one JSON frame per line (Spanwire's local-door
-//! wire, `testdata/wire/local`): the station says `hello` and its `sessions`, then pushes `sessions` and `acp` frames
+//! wire, `wire/fixtures/local` of Spanwire/api): the station says `hello` and its `sessions`, then pushes `sessions` and `acp` frames
 //! as they change and answers each `request` with a `response` of the same id.
 
 use serde_json::{json, Map, Value};
@@ -300,11 +300,19 @@ mod tests {
     use std::sync::atomic::{AtomicUsize, Ordering};
     use std::sync::mpsc::Receiver;
 
-    /// A fixture of Spanwire's local-door wire.
+    /// A fixture of Spanwire's local-door wire, fetched anew once per test run (web/scripts/hub-api.mjs).
     fn fixture(name: &str) -> Value {
-        let path = Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../testdata/wire/local")
-            .join(name);
+        static FETCH: std::sync::Once = std::sync::Once::new();
+        let web = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../web");
+        FETCH.call_once(|| {
+            let status = std::process::Command::new("node")
+                .arg("scripts/hub-api.mjs")
+                .current_dir(&web)
+                .status()
+                .expect("node runs");
+            assert!(status.success(), "the hub's API files were not fetched");
+        });
+        let path = web.join("wire/fixtures/local").join(name);
         serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap()
     }
 

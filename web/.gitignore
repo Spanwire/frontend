@@ -1,0 +1,7 @@
+# The hub's API files and the types made from them: fetched from Spanwire/api before every build and test (scripts/hub-api.mjs).
+openapi.json
+openapi.agent.json
+live.schema.json
+live.md
+wire/fixtures/
+client/hub-types.ts

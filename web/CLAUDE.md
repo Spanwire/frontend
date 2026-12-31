@@ -13,14 +13,14 @@ npm run format            # Prettier (format:check in CI)
 npm run typecheck
 npm test                  # Vitest: hooks against a fake hub, components, the hub client
 npm run build             # dist/, what the web image serves; npm run build:native → dist-native/ for the app
-npm run generate          # client/hub-types.ts from openapi.json and live.schema.json
+npm run generate          # fetches the hub's API files and writes client/hub-types.ts; dev, build, typecheck and the tests run it first
 npm run test:e2e          # Playwright: the hub image, Postgres and Mailpit in Docker (e2e/compose.yaml), the built UI in front
 ```
 
 ## Rules that break things when missed
 
 - The UI imports nothing of the hub: it calls it through `client/hub.ts`, and only from `.ts` hooks, never a `.tsx` component (ESLint enforces it).
-- `openapi.json`, `openapi.agent.json`, `live.schema.json`, `live.md` and `wire/fixtures/` are the hub's, copied unchanged from `Spanwire/spanwire` (README, "The hub's API"); change them there, copy them here, then `npm run generate`.
+- `openapi.json`, `openapi.agent.json`, `live.schema.json`, `live.md`, `wire/fixtures/` and `client/hub-types.ts` are not in git: every `npm run` that needs them fetches the newest from `Spanwire/api` first (README, "The hub's API"), so run tests and builds through `npm run`, not `npx`. Never edit or commit them: a change is made in the hub (`Spanwire/spanwire`), and `SPANWIRE_API_DIR` points at its output meanwhile.
 - The Caddyfile's `@hub` paths are the hub's (`HUB_PATHS` in Spanwire's `backend/hub/paths.ts`); Vite's proxy reads them from there.
 - UI text comes from `components/copy/en.ts` and `de.ts`, never inline.
 - next-app-kit is never patched here: what it lacks is an issue on `Marceltov/next-app-kit` and an ADR on the workaround (ADR 0074).

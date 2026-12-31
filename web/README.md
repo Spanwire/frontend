@@ -16,6 +16,10 @@ web:
 
 ## The hub's API
 
-The UI is written against the hub's descriptions, copied unchanged from `Spanwire/spanwire`: `openapi.json` and `openapi.agent.json` (REST), `live.schema.json` and `live.md` (the live streams) and `wire/fixtures/` (the stations' wire, which the e2e tests' fake stations speak). `npm run generate` writes `client/hub-types.ts` from them. Copied from Spanwire/spanwire 33dde49.
+The UI is written against the hub's descriptions: `openapi.json` and `openapi.agent.json` (REST), `live.schema.json` and `live.md` (the live streams) and `wire/fixtures/` (the stations' wire, which the fake stations of the tests speak). The hub is their only source: it publishes them to the public repository [`Spanwire/api`](https://github.com/Spanwire/api), and this repository keeps no copy (Spanwire/spanwire#706).
+
+`npm run generate` fetches the newest `main` of `Spanwire/api` (`scripts/hub-api.mjs`, no credential needed) and writes `client/hub-types.ts` from it. `npm run dev`, `build`, `build:native`, `typecheck`, `test` and `test:e2e` run it first, so they need the network, and fail when the fetch fails. The image's build fetches them too (`Dockerfile`).
+
+With `SPANWIRE_API_DIR` set to a folder laid out like `Spanwire/api`, the files come from there instead: the hub's CI tests its pull requests that way, and so does a change that spans both repositories. For the image: `docker build --build-context api="$SPANWIRE_API_DIR" web`.
 
 The e2e tests run against the hub image (`ghcr.io/spanwire/spanwire:main`, or `SPANWIRE_HUB_IMAGE`) in Docker.

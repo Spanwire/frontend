@@ -8,6 +8,7 @@ on:
     paths:
       - native/**
       - web/client/**
+      - web/scripts/**
       - web/package-lock.json
       - web/vite.config.ts
       - .github/actions/app-ui/**

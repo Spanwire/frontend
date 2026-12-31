@@ -1,8 +1,9 @@
 // Writes client/hub-types.ts from the hub's descriptions (openapi.json, live.schema.json), so the UI knows the hub only as any client does
 // (ADR 0073, #316): each operation's path, method, query, body and success, and each live stream's events. `npm run generate` runs it;
-// tests/hub-types.test.ts fails when the file is out of date.
+// The descriptions are fetched first (hub-api.mjs); the file is made anew before every build and test and is not committed.
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { compile } from "json-schema-to-typescript";
 import { format, resolveConfig } from "prettier";
 
@@ -79,6 +80,6 @@ export async function hubTypes() {
   return format(out.join("\n"), { ...(await resolveConfig(file)), filepath: file });
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   writeFileSync(join(ROOT, "client", "hub-types.ts"), await hubTypes());
 }

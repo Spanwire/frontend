@@ -1,4 +1,0 @@
-{
-  "ok": false,
-  "error": "refused: /srv/other is not under a root this machine allows (/home/you/projects)"
-}
