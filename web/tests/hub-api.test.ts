@@ -32,23 +32,32 @@ const read = (file: string) => readFileSync(join(to, file), "utf8");
 const present = () => FILES.filter(file => existsSync(join(to, file)));
 
 /** An archive of Spanwire/api whose files each say `text`, as codeload's bytes. */
-function archive(text: string) {
+function archive(text: string, without?: string) {
   const folder = mkdtempSync(join(root, "archive-"));
   publish(join(folder, "api-main"), text);
+  if (without) {
+    rmSync(join(folder, "api-main", without));
+  }
   execFileSync("tar", ["-czf", TARBALL, "api-main"], { cwd: folder });
   return readFileSync(join(folder, TARBALL));
 }
 
+/** How fetch rejects when it gets no answer. */
+const noAnswer = (code: string) => new TypeError("fetch failed", { cause: Object.assign(new Error(code), { code }) });
+
 /** GitHub as a fake: main at `commit`, each commit's archive from `archives`; `down` makes every request fail without an answer. */
-function github({ commit = COMMIT, archives = {} as Record<string, Buffer | Response>, down = false } = {}) {
+function github({ commit = COMMIT, archives = {} as Record<string, Buffer | Response | Error>, down = false } = {}) {
   return vi.fn(async (url: string) => {
     if (down) {
-      throw new TypeError("fetch failed", { cause: Object.assign(new Error("getaddrinfo ENOTFOUND github.com"), { code: "ENOTFOUND" }) });
+      throw noAnswer("ENOTFOUND");
     }
     if (url.includes("info/refs")) {
       return new Response(`003f${commit} refs/heads/main\n0000`);
     }
     const body = archives[url.split("/").pop()!];
+    if (body instanceof Error) {
+      throw body;
+    }
     if (body instanceof Response) {
       return body;
     }
@@ -136,19 +145,6 @@ describe("the cache of the last download", () => {
     expect(warn.mock.calls[0]![0]).toMatch(new RegExp(`WARNING: .*ENOTFOUND.*${COMMIT}, downloaded 3 days ago`));
   });
 
-  it("serves the cached one when only the archive of a newer main can't be reached", async () => {
-    await run(github({ archives: { [COMMIT]: archive("first") } }));
-    const fetcher = vi.fn(async (url: string) => {
-      if (url.includes("info/refs")) {
-        return new Response(`003f${OTHER} refs/heads/main\n0000`);
-      }
-      throw new TypeError("fetch failed");
-    });
-    const warn = vi.fn();
-    expect(await run(fetcher as never, { warn })).toBe(`Spanwire/api ${COMMIT} (cached, GitHub unreachable)`);
-    expect(warn).toHaveBeenCalledOnce();
-  });
-
   it("is never taken when falling back is off, as in CI", async () => {
     await run(github({ archives: { [COMMIT]: archive("first") } }));
     await expect(run(github({ down: true }), { mayFallBack: false })).rejects.toThrow("could not be reached: ENOTFOUND");
@@ -163,6 +159,10 @@ describe("the cache of the last download", () => {
   it.each([
     ["an HTTP error", () => github({ commit: OTHER, archives: { [OTHER]: new Response("", { status: 500 }) } }), "answered 500"],
     ["a broken archive", () => github({ commit: OTHER, archives: { [OTHER]: Buffer.from("not a tarball") } }), "archive is broken"],
+    ["an archive that lacks a file", () => github({ commit: OTHER, archives: { [OTHER]: archive("second", "live.md") } }), "lacks live.md"],
+    ["no answer for the archive of a newer main", () => github({ commit: OTHER, archives: { [OTHER]: noAnswer("ECONNRESET") } }), UNREACHABLE],
+    ["a certificate from an unknown CA", () => vi.fn().mockRejectedValue(noAnswer("SELF_SIGNED_CERT_IN_CHAIN")), "certificate is not trusted"],
+    ["a certificate for another host", () => vi.fn().mockRejectedValue(noAnswer("ERR_TLS_CERT_ALTNAME_INVALID")), "certificate is not trusted"],
     ["a ref listing without main", () => vi.fn(async () => new Response("0000")), "has no branch main"],
   ])("is not taken after %s, which is not being offline", async (_, fetcher, message) => {
     await run(github({ archives: { [COMMIT]: archive("first") } }));
@@ -171,6 +171,14 @@ describe("the cache of the last download", () => {
     expect(warn).not.toHaveBeenCalled();
     expect(present()).toEqual([]);
     expect(readFileSync(join(cache, "current"), "utf8").trim()).toBe(COMMIT);
+  });
+});
+
+describe("the system's trusted CAs", () => {
+  it.each(["../package.json", "../../native/src-tauri/src/door.rs"])("are used wherever the script is run: %s", file => {
+    const runs = readFileSync(join(import.meta.dirname, file), "utf8").match(/^.*[" ]scripts\/hub-api\.mjs.*$/gm);
+    expect(runs).toHaveLength(1);
+    expect(runs![0]).toContain("--use-system-ca");
   });
 });
 

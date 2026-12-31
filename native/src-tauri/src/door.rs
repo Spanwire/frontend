@@ -307,7 +307,7 @@ mod tests {
         let web = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../web");
         FETCH.call_once(|| {
             let status = std::process::Command::new("node")
-                .arg("scripts/hub-api.mjs")
+                .args(["--use-system-ca", "scripts/hub-api.mjs"])
                 .current_dir(&web)
                 .status()
                 .expect("node runs");
