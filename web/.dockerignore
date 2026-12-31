@@ -8,3 +8,10 @@ playwright-report
 coverage
 dist
 dist-native
+# Fetched in the build itself (Dockerfile), never taken from this machine.
+openapi.json
+openapi.agent.json
+live.schema.json
+live.md
+wire
+client/hub-types.ts

@@ -1,1 +1,0 @@
-{ "jsonrpc": "2.0", "method": "_spanwire.app/sessions", "params": { "snapshot": { "sessions": [] } } }

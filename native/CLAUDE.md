@@ -9,7 +9,7 @@ npm ci
 npm run ui                                      # the web UI's app build, ../web/dist-native; cargo needs it once, npm run build makes it anew
 npm run build                                   # the macOS app, unsigned
 npm run build:linux                             # the .deb, on Linux
-(cd src-tauri && cargo test)                    # the door client against testdata/wire/local, the hub client against a fake hub
+(cd src-tauri && cargo test)                    # the door client against the hub's wire fixtures (fetched by the test; web/README.md), the hub client against a fake hub
 git tag -a vX.Y.Z -m "<headline>" origin/main    # then push the tag: releases the web image and the apps (README, Releasing)
 node --test scripts/*.test.mjs              # the release's scripts
 node --test src-tauri/src/*.test.mjs        # the bridge's live streams against a fake of Tauri's IPC; that the app logs nothing
@@ -29,5 +29,5 @@ Rust comes from Homebrew's rustup: `export PATH="$(brew --prefix rustup)/bin:$PA
 - The `acceptance` feature (tokens in memory, no browser, `acceptance/driver.js` injected into every page, the `acceptance_report` command) is for `npm run acceptance` only, never a release build.
 - Public platform APIs only (no `macOSPrivateApi`, no transparent window), so the App Store stays possible.
 - The app adds no styles to the web UI: its look inside the app is the web UI's own CSS under `html.spanwire-native`.
-- `testdata/wire/local` is a copy of Spanwire/spanwire's `wire/fixtures/local`: Spanwire owns the wire; a change goes there first.
+- The local door's fixtures are the hub's `wire/fixtures/local`, from `Spanwire/api`: the Rust tests fetch them into `../web/wire/` (`../web/scripts/hub-api.mjs`, `SPANWIRE_API_DIR` as in web/README.md). No copy is committed; the hub owns the wire, so a change goes there first.
 - Branches and commits are named as in the rest of the repository (`../CLAUDE.md`).
