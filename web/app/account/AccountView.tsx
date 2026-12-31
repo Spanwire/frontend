@@ -9,6 +9,7 @@ import { PageHeader } from "@/components/shell/PageHeader";
 import { SIGN_IN_PAGE } from "@/components/shell/useShell";
 import { deleteAccount } from "./account";
 import { AgentTasksCard } from "./AgentTasksCard";
+import { ClaudeTokenCard } from "./ClaudeTokenCard";
 import { DeleteAccount } from "./DeleteAccount";
 import { GithubCard } from "./GithubCard";
 import { OldTokenLinks } from "./OldTokenLinks";
@@ -53,6 +54,7 @@ export function AccountView({ lang }: { lang: Language }) {
             t={{ title: t.agentTasksAtOnce, hint: t.agentTasksAtOnceHint, unlimited: t.agentTasksUnlimited, save: t.agentTasksSave }}
             agentTasks={agentTasks}
           />
+          <ClaudeTokenCard lang={lang} />
           <RulesCard lang={lang} />
           <GithubCard lang={lang} />
           {account && (

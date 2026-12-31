@@ -247,6 +247,7 @@ describe("an agent's room for another task (#490)", () => {
     speed: null,
     room: r,
     repositoryTokens: false,
+    userToken: false,
   });
 
   it("says an agent with room takes another task, in English and German", () => {
