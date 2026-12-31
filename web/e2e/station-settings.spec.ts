@@ -14,7 +14,7 @@ async function addStation(page: Page): Promise<string> {
   await page.getByRole("dialog").getByRole("button", { name: "Add station" }).click();
   const install = (await page.getByTestId("install-command").textContent())!;
   await page.getByRole("dialog").getByRole("button", { name: "Close" }).click();
-  return install.match(/STATION_TOKEN=(\S+)/)![1]!;
+  return install.match(/SPANWIRE_STATION_TOKEN=(\S+)/)![1]!;
 }
 
 /** A protocol-4 station that refuses a root outside its own and applies everything else as sent. */

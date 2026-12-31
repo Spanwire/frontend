@@ -36,10 +36,10 @@ async function addStation(page: Page): Promise<string> {
   await page.getByRole("dialog").getByRole("button", { name: "Add station" }).click();
   const install = (await page.getByTestId("install-command").textContent())!;
   expect(install).toMatch(
-    /^STATION_TOKEN=sta_\S+ station install --url http:\/\/localhost:\d+ --name e2e-box --start-dir \/srv\/work --claude apple-claude --claude-config-dir ~\/\.claude-apple --allow-http$/,
+    /^SPANWIRE_STATION_TOKEN=sta_\S+ spanwire install --url http:\/\/localhost:\d+ --name e2e-box --start-dir \/srv\/work --claude apple-claude --claude-config-dir ~\/\.claude-apple --allow-http$/,
   );
   await page.getByRole("dialog").getByRole("button", { name: "Close" }).click();
-  return install.match(/STATION_TOKEN=(\S+)/)![1]!;
+  return install.match(/SPANWIRE_STATION_TOKEN=(\S+)/)![1]!;
 }
 
 /** Connects a fake station with the token and checks that the page shows its sessions live. */

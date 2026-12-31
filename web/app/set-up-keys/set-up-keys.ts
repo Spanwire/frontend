@@ -59,4 +59,4 @@ export async function revokeKey(id: string) {
 }
 
 /** The command that adds a machine as a station with the key, against the hub at `origin` (this page's). */
-export const setUpCommand = (key: string, origin: string) => `STATION_SET_UP_KEY=${key} station install --url ${origin}`;
+export const setUpCommand = (key: string, origin: string) => `SPANWIRE_SET_UP_KEY=${key} spanwire install --url ${origin}`;
