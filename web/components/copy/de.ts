@@ -1,4 +1,5 @@
 import type { Copy } from "./en";
+import { DE_CLAUDE } from "./de-claude";
 import { DE_CHAT } from "./de-chat";
 import { DE_AGENT_GRANTS } from "./de-grants";
 import { DE_GITHUB } from "./de-github";
@@ -170,6 +171,7 @@ export const DE: Copy = {
   tasks: DE_TASKS,
   pair: DE_PAIR,
   setUpKeys: DE_SET_UP_KEYS,
+  claude: DE_CLAUDE,
   github: DE_GITHUB,
   rules: DE_RULES,
 };

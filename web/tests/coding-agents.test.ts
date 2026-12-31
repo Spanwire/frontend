@@ -53,6 +53,7 @@ const CLAUDE: CodingAgent = {
   speed: null,
   room: null,
   repositoryTokens: false,
+  userToken: false,
 };
 const QWEN: CodingAgent = {
   id: QWEN_ID,
@@ -71,6 +72,7 @@ const QWEN: CodingAgent = {
   speed: null,
   room: null,
   repositoryTokens: false,
+  userToken: false,
 };
 /** What a station of protocol 12 offers, as the hub fills it in: Claude Code, its modes not reported. */
 const OLD: CodingAgent = { ...CLAUDE, modes: [] };

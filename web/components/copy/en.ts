@@ -1,3 +1,4 @@
+import { EN_CLAUDE } from "./en-claude";
 import { EN_CHAT } from "./en-chat";
 import { EN_AGENT_GRANTS } from "./en-grants";
 import { EN_GITHUB } from "./en-github";
@@ -167,6 +168,7 @@ export const EN = {
   tasks: EN_TASKS,
   pair: EN_PAIR,
   setUpKeys: EN_SET_UP_KEYS,
+  claude: EN_CLAUDE,
   github: EN_GITHUB,
   rules: EN_RULES,
 };
