@@ -300,7 +300,8 @@ mod tests {
     use std::sync::atomic::{AtomicUsize, Ordering};
     use std::sync::mpsc::Receiver;
 
-    /// A fixture of Spanwire's local-door wire, fetched anew once per test run (web/scripts/hub-api.mjs).
+    /// A fixture of Spanwire's local-door wire, fetched once per test run (web/scripts/hub-api.mjs: the newest main, from the
+    /// user's cache when that holds it).
     fn fixture(name: &str) -> Value {
         static FETCH: std::sync::Once = std::sync::Once::new();
         let web = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../web");

@@ -6,6 +6,8 @@ FROM scratch AS api
 ADD https://github.com/Spanwire/api.git#main /
 
 FROM node:26-trixie-slim AS build
+# An image is never built from an old copy of the API files: CI turns off scripts/hub-api.mjs's offline fallback, whoever builds it.
+ENV CI=true
 WORKDIR /app
 COPY package.json package-lock.json .npmrc* ./
 RUN npm ci --ignore-scripts
